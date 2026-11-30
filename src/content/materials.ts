@@ -6,7 +6,7 @@ const cat = (id: string, name: string): MaterialCategory => ({ id, name, items: 
 
 export const materialCategories: MaterialCategory[] = [
   cat("post", "기둥"),
-  cat("perforated", "타공앵글 자재"),
+  cat("perforated", "조립식앵글 자재"),
   cat("crossbar", "가로 지지대"),
   cat("beam", "빔"),
   cat("shelf", "선반"),

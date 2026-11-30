@@ -5,7 +5,7 @@ import { ButtonLink, Container, PageTitle } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "자재 판매",
-  description: "기둥, 타공앵글 자재, 빔, 선반, 합판, 철판, 볼트·너트, 보강대 등 앵글 관련 자재 판매와 절단 가공.",
+  description: "기둥, 조립식앵글 자재, 빔, 선반, 합판, 철판, 볼트·너트, 보강대 등 앵글 관련 자재 판매와 절단 가공.",
   alternates: { canonical: "/materials" },
 };
 

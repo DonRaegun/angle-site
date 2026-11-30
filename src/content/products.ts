@@ -19,7 +19,7 @@ export type Product = {
 export const products: Product[] = [
   {
     slug: "perforated-angle",
-    name: "타공앵글",
+    name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
     features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "맞춤 제작에 적합"],
     sections: [

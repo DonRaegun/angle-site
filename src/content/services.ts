@@ -3,7 +3,7 @@ export const services = [
   {
     no: "01",
     title: "기성 제품 판매",
-    body: "타공앵글, 무볼트앵글, 경량랙, 중량랙 기성 제품을 판매합니다.",
+    body: "조립식앵글, 무볼트앵글, 경량랙, 중량랙 기성 제품을 판매합니다.",
     href: "/products",
     link: "제품 보기",
   },

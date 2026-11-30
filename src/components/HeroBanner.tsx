@@ -1,15 +1,27 @@
 "use client";
 
 // 메인 배너 — 디자인·그림은 ChatGPT가 시안 이미지를 바탕으로 작성한 코드를 이 프로젝트에 맞게 옮긴 것.
-// 그림은 구조 개념도이며 실제 제품 사진·도면이 아니다.
+// 선반·결합부 이미지는 생성한 제품 예시 이미지이며 실제 제품 사진·도면이 아니다.
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
 import { products } from "@/content/products";
 
 const slides = [
-  { name: "무볼트앵글", feature: "볼트 없이 결합", lines: ["전면에서 끼워 결합하는", "무볼트 방식"], href: "/products/boltless-angle", bolt: false },
-  { name: "타공앵글", feature: "볼트·너트 체결", lines: ["볼트와 너트로 체결하는", "기본형 앵글"], href: "/products/perforated-angle", bolt: true },
+  {
+    name: "무볼트앵글",
+    feature: "전면 끼움 방식",
+    desc: "볼트 없이 전면에서 끼워 결합하는 조립 구조",
+    href: "/products/boltless-angle",
+    bolt: false,
+  },
+  {
+    name: "조립식앵글",
+    feature: "볼트·너트 체결",
+    desc: "타공된 철제 앵글을 볼트와 너트로 연결하는 구조",
+    href: "/products/perforated-angle",
+    bolt: true,
+  },
 ];
 
 // 브라우저 설정(움직임 줄이기)·탭 숨김 상태 구독 — effect 안에서 setState 하지 않도록 외부 저장소로 읽는다
@@ -24,155 +36,291 @@ const subscribeVisibility = (cb: () => void) => {
   return () => document.removeEventListener("visibilitychange", cb);
 };
 
-function Rack({ bolt }: { bolt: boolean }) {
-  const id = useId();
-  const metal = bolt ? "#64859c" : "#f0f1ef";
-  const side = bolt ? "#39566d" : "#aeb6bc";
-  const edge = bolt ? "#9db6c7" : "#ffffff";
-  const levels = [48, 145, 242, 339];
+// 선반·결합부 이미지(투명 배경 선반 800×1200, 결합부 4:3). 실제 사진이 생기면 같은 경로의 파일만 교체한다.
+const img = {
+  rack: { true: "/hero/bolted-rack.webp", false: "/hero/boltless-rack.webp" },
+  joint: {
+    true: "/hero/bolted-joint.webp",
+    false: "/hero/boltless-joint.webp",
+  },
+} as const;
+
+// 이미지에서 잰 기둥 위치(viewBox 100×150 = 이미지 800×1200 픽셀 ÷ 8)
+// L: 왼쪽(먼 쪽) 기둥, FR: 앞 오른쪽(가까운) 기둥, BR: 뒤 오른쪽 기둥, joint: 확대 카드가 보여 주는 결합 위치
+const rackGeo = {
+  true: {
+    L: { x: 12.4, top: 15.4, bottom: 137.9 },
+    FR: { x: 80.3, bottom: 145.8 },
+    BR: { x: 87.6, bottom: 135.4 },
+    joint: [77.6, 16.5], // 맨 위 앞 모서리(삼각 보강판·볼트)
+  },
+  false: {
+    L: { x: 3.9, top: 28.3, bottom: 138.5 },
+    FR: { x: 84.1, bottom: 145.8 },
+    BR: { x: 95.8, bottom: 130.9 },
+    joint: [80.9, 63.8], // 두 번째 단 가로대와 앞 기둥
+  },
+} as const;
+
+const LINE = "#a9b3be";
+
+/** 치수선 한 줄: 양 끝 짧은 수직 눈금 + 라벨 */
+function Dim({
+  x1,
+  y1,
+  x2,
+  y2,
+  label,
+  lx,
+  ly,
+  anchor = "middle",
+}: {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+  lx: number;
+  ly: number;
+  anchor?: "start" | "middle" | "end";
+}) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const nx = (-(y2 - y1) / len) * 1.6;
+  const ny = ((x2 - x1) / len) * 1.6;
   return (
-    <svg viewBox="0 0 390 430" className="h-full w-full" role="img" aria-label={`${bolt ? "타공" : "무볼트"}앵글 전체 구조 예시`}>
-      <defs>
-        <marker id={id} viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M7 1L1 4L7 7" fill="none" stroke="#e5ebf1" strokeWidth="1.3" />
-        </marker>
-      </defs>
-      {[
-        [110, 18],
-        [340, 18],
-      ].map(([x, y]) => (
-        <g key={x}>
-          <path d={`M${x} ${y}h9v335h-9z`} fill={side} stroke={edge} strokeWidth=".7" />
-          {Array.from({ length: 27 }, (_, i) => (
-            <rect key={i} x={x + 3} y={y + 8 + i * 12} width="3" height="6" rx="1" fill="#233746" />
-          ))}
-        </g>
-      ))}
-      {levels.map((y) => (
-        <g key={y}>
-          <path d={`M58 ${y}L110 ${y - 30}H349L297 ${y}Z`} fill="#b8a184" stroke="#e1d2bb" strokeWidth="1" />
-          <path d={`M58 ${y}H297V${y + (bolt ? 10 : 17)}H58Z`} fill={metal} stroke={edge} strokeWidth=".8" />
-          <path d={`M297 ${y}L349 ${y - 30}V${y - 30 + (bolt ? 10 : 17)}L297 ${y + (bolt ? 10 : 17)}Z`} fill={side} stroke={edge} strokeWidth=".8" />
-          {bolt &&
-            Array.from({ length: 18 }, (_, i) => (
-              <rect key={i} x={65 + i * 12.5} y={y + 3} width="8" height="3.5" rx="1.7" fill="#233746" />
-            ))}
-        </g>
-      ))}
-      {[58, 287].map((x) => (
-        <g key={x}>
-          <path d={`M${x} 43h10v321h-10z`} fill={metal} stroke={edge} strokeWidth="1" />
-          <path d={`M${x + 10} 43l7 -4v321l-7 4z`} fill={side} stroke={edge} strokeWidth=".6" />
-          {Array.from({ length: 26 }, (_, i) => (
-            <g key={i}>
-              <rect x={x + 3} y={49 + i * 12} width="4" height="6" rx={bolt ? 2 : 0.7} fill="#344858" />
-              <path d={`M${x + 12} ${48 + i * 12}l3 -2v5l-3 2z`} fill="#344858" />
-            </g>
-          ))}
-          {levels.map((y) =>
-            bolt ? (
-              <g key={y}>
-                <circle cx={x + 5} cy={y + 5} r="4" fill="#c4ccd2" stroke="#425563" />
-                <path d={`M${x + 3} ${y + 5}h4`} stroke="#687783" />
-              </g>
-            ) : (
-              <g key={y}>
-                <rect x={x === 58 ? x : x - 15} y={y - 1} width="25" height="18" rx="1" fill={metal} stroke={side} strokeWidth=".6" />
-                <path d={`M${x === 58 ? x + 8 : x - 12} ${y + 5}h10m-10 6h10`} stroke={side} strokeWidth="1.4" />
-                <rect x={x + 3} y={y + 3} width="4" height="4" fill={side} />
-              </g>
-            ),
-          )}
-          <path d={`M${x - 2} 362h16v5h-16z`} fill="#66717b" />
-        </g>
-      ))}
-      <g fill="none" stroke="#e5ebf1" strokeWidth="1.3" markerStart={`url(#${id})`} markerEnd={`url(#${id})`}>
-        <path d="M32 44V365" />
-        <path d="M58 386H297" />
-        <path d="M310 379L359 350" />
-      </g>
-      <g fill="#fff" fontSize="15" fontWeight="600" textAnchor="middle">
-        <text x="18" y="200">
-          높이
-        </text>
-        <text x="177" y="407">
-          가로
-        </text>
-        <text x="354" y="390">
-          깊이
-        </text>
-      </g>
-    </svg>
+    <g>
+      <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={LINE} strokeWidth=".45" />
+      <path
+        d={`M${x1 - nx} ${y1 - ny}L${x1 + nx} ${y1 + ny}M${x2 - nx} ${y2 - ny}L${x2 + nx} ${y2 + ny}`}
+        stroke={LINE}
+        strokeWidth=".45"
+      />
+      <text
+        x={lx}
+        y={ly}
+        textAnchor={anchor}
+        fill="#e1e6eb"
+        fontSize="4.2"
+        fontWeight="600"
+      >
+        {label}
+      </text>
+    </g>
   );
 }
 
-function Joint({ bolt }: { bolt: boolean }) {
-  const metal = bolt ? "#688ba3" : "#f4f4f0";
-  const side = bolt ? "#38576e" : "#b8bfc3";
+/** 선반 이미지 + 외곽에 맞춘 높이·가로·깊이 치수선 + (넓은 화면) 결합부 점과 카드까지 지시선 */
+function Rack({ bolt, eager }: { bolt: boolean; eager: boolean }) {
+  const { L, FR, BR, joint } = rackGeo[`${bolt}`];
+  const [jx, jy] = joint;
+  const hx = L.x - 5; // 높이선
+  const off = 6; // 가로선을 바닥에서 띄우는 거리
   return (
-    <svg viewBox="0 0 280 205" className="block h-full w-full" role="img" aria-label={bolt ? "볼트 너트 체결부 개념도" : "전면 끼움 결합부 개념도"}>
-      <rect width="280" height="205" fill="#66645e" />
-      <path d="M0 75L180 75L280 25H100Z" fill="#b6a18a" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <path key={i} d={`M${i * 24 - 80} 75l100 -50`} stroke="#9b8770" strokeWidth=".7" />
-      ))}
-      <path d="M180 0H211V205H180Z" fill={metal} stroke={side} />
-      <path d="M211 0L235 -12V193L211 205Z" fill={side} />
-      {Array.from({ length: 9 }, (_, i) => (
-        <g key={i}>
-          <rect x="189" y={5 + i * 23} width="11" height="14" rx={bolt ? 5 : 1.5} fill="#4c5358" />
-          <path d={`M218 ${5 + i * 23}l8 -4v13l-8 4z`} fill="#535c62" />
-        </g>
-      ))}
-      <path d="M211 76L280 41V91L211 126Z" fill={side} stroke="#8d989e" />
-      <path d="M0 75H211V126H0Z" fill={metal} stroke={side} />
-      <path d="M0 76H211" stroke="#fff" strokeWidth="2" />
-      {bolt ? (
-        <g>
-          {[12, 53, 94, 135].map((x) => (
-            <rect key={x} x={x} y="91" width="30" height="10" rx="5" fill="#344858" stroke="#9fb5c4" />
-          ))}
-          <circle cx="195" cy="100" r="19" fill="#aab4bd" stroke="#edf0f2" strokeWidth="2" />
-          <path d="M185 84H205L215 100L205 116H185L175 100Z" fill="#d7dce0" stroke="#626e77" strokeWidth="2" />
-          <circle cx="195" cy="100" r="9" fill="#9da8b0" stroke="#f1f3f4" />
-        </g>
-      ) : (
-        <g>
-          <path d="M158 75H211V126H158Z" fill="#e8eae7" stroke="#b8bfc3" />
-          <path d="M120 88H180M120 108H180" stroke="#aeb6bb" strokeWidth="5" strokeLinecap="round" />
-          <path d="M120 86H180M120 106H180" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-          <rect x="192" y="82" width="10" height="11" rx="1" fill="#8c9499" />
-          <rect x="192" y="105" width="10" height="11" rx="1" fill="#8c9499" />
-        </g>
-      )}
-    </svg>
+    // 왼쪽·아래 여백은 치수 라벨 자리. 넓은 화면에서는 오른쪽에 붙여 지시선이 옆 카드에 닿게 한다.
+    <div className="flex h-full justify-center pb-8 pl-9 lg:justify-end">
+      <div className="relative aspect-[2/3] h-full">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 webp, Next 이미지 최적화 미사용(D-08) */}
+        <img
+          src={img.rack[`${bolt}`]}
+          alt={`${bolt ? "조립식앵글" : "무볼트앵글"} 선반 예시 이미지`}
+          width={800}
+          height={1200}
+          loading={eager ? "eager" : "lazy"}
+          className="h-full w-full object-contain"
+        />
+        <svg
+          viewBox="0 0 100 150"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          aria-hidden="true"
+        >
+          <g stroke={LINE} strokeWidth=".3" strokeDasharray="1 1" opacity=".7">
+            <path d={`M${hx - 1.5} ${L.top}H${L.x - 1}`} />
+            <path d={`M${hx - 1.5} ${L.bottom}H${L.x - 1}`} />
+            <path d={`M${L.x} ${L.bottom + 1}V${L.bottom + off + 1.5}`} />
+            <path d={`M${FR.x} ${FR.bottom + 1}V${FR.bottom + off + 1.5}`} />
+            <path
+              d={`M${BR.x + 0.5} ${BR.bottom + 1}L${BR.x + 3} ${BR.bottom + 5.5}`}
+            />
+          </g>
+          <Dim
+            x1={hx}
+            y1={L.top}
+            x2={hx}
+            y2={L.bottom}
+            label="높이"
+            lx={hx - 2.5}
+            ly={(L.top + L.bottom) / 2 + 1.5}
+            anchor="end"
+          />
+          <Dim
+            x1={L.x}
+            y1={L.bottom + off}
+            x2={FR.x}
+            y2={FR.bottom + off}
+            label="가로"
+            lx={(L.x + FR.x) / 2}
+            ly={(L.bottom + FR.bottom) / 2 + off + 6.5}
+          />
+          <Dim
+            x1={FR.x + 2.5}
+            y1={FR.bottom + 4.5}
+            x2={BR.x + 2.5}
+            y2={BR.bottom + 4.5}
+            label="깊이"
+            lx={BR.x + 1}
+            ly={BR.bottom + 11}
+            anchor="start"
+          />
+        </svg>
+        {/* 결합부 표시 점 + 오른쪽 카드까지 가는 지시선 (카드와 나란히 놓이는 넓은 화면만) */}
+        <span
+          aria-hidden="true"
+          className="absolute hidden h-px bg-white lg:block"
+          style={{
+            left: `${jx}%`,
+            top: `${(jy / 150) * 100}%`,
+            width: `calc(${100 - jx}% + 24px)`,
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute hidden size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-navy-deep lg:block"
+          style={{ left: `${jx}%`, top: `${(jy / 150) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** 결합부 확대 카드. 좁은 화면에서는 이미지 왼쪽·글 오른쪽 가로형 */
+function JointCard({ slide }: { slide: (typeof slides)[number] }) {
+  return (
+    <Link
+      href={slide.href}
+      className="grid grid-cols-[40%_minmax(0,1fr)] items-center gap-3 rounded-[2px] border border-[#A9B3BE]/70 bg-navy-deep p-[14px] hover:border-white lg:block lg:w-full lg:max-w-[300px]"
+    >
+      <span className="block lg:hidden">
+        <JointImage bolt={slide.bolt} />
+      </span>
+      <span className="block">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-[18px] font-bold lg:text-[20px]">
+            {slide.name}
+          </span>
+          <span className="text-[13px] text-[#d3d9df]">| {slide.feature}</span>
+        </span>
+        <span className="mt-3 hidden lg:block">
+          <JointImage bolt={slide.bolt} />
+        </span>
+        <span className="mt-2 line-clamp-2 block break-keep text-[15px] leading-[1.5] lg:mt-3">
+          {slide.desc}
+        </span>
+        <span className="mt-2 block text-[11px] text-[#d3d9df]">
+          제품 예시 이미지 · 실제 제품과 다를 수 있음
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function JointImage({ bolt }: { bolt: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- 정적 webp, Next 이미지 최적화 미사용(D-08)
+    <img
+      src={img.joint[`${bolt}`]}
+      alt={
+        bolt
+          ? "조립식앵글 볼트·너트 체결부 예시 이미지"
+          : "무볼트앵글 전면 끼움 결합부 예시 이미지"
+      }
+      width={900}
+      height={675}
+      loading="lazy"
+      className="block aspect-[4/3] w-full rounded-[2px] border border-[#A9B3BE]/50 object-cover"
+    />
   );
 }
 
 export function HeroBanner() {
-  const [index, setIndex] = useState(0);
+  // 무한 회전: 트랙 = [마지막 복제, ...slides, 첫 번째 복제]. 실제 슬라이드 i는 pos i+1.
+  // 복제 칸으로 미끄러진 뒤 전환 없이 실제 칸으로 순간 이동해서 항상 같은 방향으로 돈다.
+  const n = slides.length;
+  const [pos, setPos] = useState(1);
+  const [animate, setAnimate] = useState(true);
+  const index = (pos - 1 + n) % n;
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   // 서버 렌더에서는 자동 전환 없음으로 시작
-  const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCE).matches, () => true);
-  const visible = useSyncExternalStore(subscribeVisibility, () => !document.hidden, () => true);
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCE).matches,
+    () => true,
+  );
+  const visible = useSyncExternalStore(
+    subscribeVisibility,
+    () => !document.hidden,
+    () => true,
+  );
   const carouselId = useId();
   const running = !paused && !hovered && !focused && !reduced && visible;
 
   useEffect(() => {
     if (!running) return;
-    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % slides.length), 6000);
+    const timer = window.setTimeout(() => {
+      setAnimate(true);
+      setPos((p) => Math.min(p + 1, n + 1));
+    }, 6000);
     return () => window.clearTimeout(timer);
-  }, [running, index]);
+  }, [running, pos, n]);
 
-  const move = (delta: number) => setIndex((i) => (i + delta + slides.length) % slides.length);
+  // 복제 칸에 도착하면(전환 500ms 뒤) 전환 없이 실제 칸으로 순간 이동.
+  // transitionend는 탭이 숨겨져 있으면 오지 않을 수 있어 타이머로 처리한다.
+  useEffect(() => {
+    if (pos !== 0 && pos !== n + 1) return;
+    const t = window.setTimeout(() => {
+      setAnimate(false);
+      setPos(pos === 0 ? n : 1);
+    }, 520);
+    return () => window.clearTimeout(t);
+  }, [pos, n]);
+
+  // 순간 이동 다음 프레임에 전환 효과를 다시 켠다
+  useEffect(() => {
+    if (animate) return;
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setAnimate(true)),
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [animate]);
+
+  const goTo = (i: number) => {
+    setAnimate(!reduced);
+    setPos(i + 1);
+  };
+  const move = (delta: number) => {
+    // 움직임 줄이기: 전환 없이 바로 바꾼다 (transitionend가 오지 않으므로 복제 칸을 쓰지 않음)
+    if (reduced) return goTo((index + delta + n) % n);
+    if (pos <= 0 || pos >= n + 1) return; // 순간 이동 직전에는 무시
+    setAnimate(true);
+    setPos((p) => p + delta);
+  };
+  const track = [
+    { slide: slides[n - 1], real: -1 },
+    ...slides.map((slide, i) => ({ slide, real: i })),
+    { slide: slides[0], real: -1 },
+  ];
 
   return (
-    <section aria-label={`${business.name} 제품 소개`} className="on-dark bg-navy-deep text-white">
-      <div className="relative mx-auto grid max-w-[1440px] items-center gap-5 px-5 py-10 lg:min-h-[500px] lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] lg:gap-4 lg:px-16 lg:py-8 xl:px-[88px]">
+    <section
+      aria-label={`${business.name} 제품 소개`}
+      className="on-dark bg-navy-deep text-white"
+    >
+      <div className="relative mx-auto grid max-w-[1320px] items-center gap-6 px-5 py-10 lg:min-h-[520px] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:px-8 lg:py-6 xl:px-10">
         <div className="relative z-10">
-          <p className="mb-4 text-[14px] font-semibold text-[#d3d9df] sm:text-[16px]">― 대전 대덕구 · 철제앵글·랙 전문</p>
+          <p className="mb-4 text-[14px] font-semibold text-[#d3d9df] sm:text-[16px]">
+            ― 대전 대덕구 · 철제앵글·랙 전문
+          </p>
           <h1 className="break-keep text-[34px] leading-[1.2] font-extrabold tracking-[-0.045em] sm:text-[44px] xl:text-[52px]">
             공간에 맞춘
             <br />
@@ -218,92 +366,69 @@ export function HeroBanner() {
           }}
           className="min-w-0"
         >
-          <div id={carouselId} aria-live={running ? "off" : "polite"} className="overflow-hidden">
+          <div
+            id={carouselId}
+            aria-live={running ? "off" : "polite"}
+            className="overflow-hidden"
+          >
             <div
-              className="flex transition-transform duration-500 ease-in-out motion-reduce:transition-none"
-              style={{ transform: `translateX(-${index * 100}%)` }}
+              className={`flex ${animate ? "transition-transform duration-500 ease-in-out" : ""}`}
+              style={{ transform: `translateX(-${pos * 100}%)` }}
             >
-              {slides.map((slide, i) => (
+              {track.map(({ slide, real }, t) => (
                 <div
-                  key={slide.name}
-                  role="group"
-                  aria-roledescription="슬라이드"
-                  aria-label={`${i + 1} / ${slides.length}: ${slide.name}`}
-                  aria-hidden={i !== index}
-                  inert={i !== index}
-                  className="relative grid w-full shrink-0 grid-cols-[55%_45%] items-center gap-0 lg:grid-cols-[56%_44%]"
+                  key={t}
+                  role={real < 0 ? undefined : "group"}
+                  aria-roledescription={real < 0 ? undefined : "슬라이드"}
+                  aria-label={
+                    real < 0 ? undefined : `${real + 1} / ${n}: ${slide.name}`
+                  }
+                  aria-hidden={real !== index}
+                  inert={real !== index}
+                  className="relative w-full shrink-0 overflow-hidden px-1"
                 >
-                  <div className="h-[215px] min-w-0 sm:h-[320px] xl:h-[400px]">
-                    <Rack bolt={slide.bolt} />
-                  </div>
-                  <svg
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
-                  >
-                    <path d="M42.5 56L49 42H57" fill="none" stroke="white" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-                    <ellipse cx="42.5" cy="56" rx=".7" ry="1.1" fill="white" />
-                  </svg>
-                  <Link
-                    href={slide.href}
-                    className="relative z-20 ml-1 block rounded-[2px] border border-[#A9B3BE] p-2 hover:border-white sm:p-3 xl:ml-2 xl:p-4"
-                  >
-                    <h2 className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-tight font-bold sm:text-[19px] xl:text-[22px]">
-                      {slide.name}
-                      <span className="text-[11px] font-medium text-[#d3d9df] sm:text-[13px] xl:text-[15px]">| {slide.feature}</span>
-                    </h2>
-                    <div className="aspect-[4/3] overflow-hidden rounded-[2px] border border-[#A9B3BE]">
-                      <Joint bolt={slide.bolt} />
+                  <div className="grid gap-4 lg:grid-cols-[minmax(0,35fr)_minmax(0,25fr)] lg:items-start lg:gap-6">
+                    <div className="h-[280px] min-w-0 sm:h-[380px] lg:h-[440px]">
+                      <Rack bolt={slide.bolt} eager={real === 0} />
                     </div>
-                    <p className="mt-2 break-keep text-[12px] leading-[1.5] font-medium sm:text-[15px] xl:text-[17px]">
-                      {slide.lines[0]}
-                      <br />
-                      {slide.lines[1]}
-                    </p>
-                    <p className="mt-2 text-[10px] text-[#d3d9df] sm:text-xs">제품 예시 이미지 · 구조 개념도</p>
-                  </Link>
+                    <div className="lg:mt-6">
+                      <JointCard slide={slide} />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-3" aria-label="슬라이드 조작">
-            <button
-              type="button"
-              onClick={() => move(-1)}
-              aria-label="이전 제품"
-              aria-controls={carouselId}
-              className="grid size-11 place-items-center rounded-full border border-white/25 bg-white/5 text-xl hover:bg-white/15 lg:absolute lg:top-1/2 lg:left-3 lg:-translate-y-1/2"
-            >
-              ‹
-            </button>
+          <div
+            className="mt-2 flex items-center justify-center gap-3"
+            aria-label="슬라이드 조작"
+          >
             {slides.map((s, i) => (
               <button
                 key={s.name}
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => goTo(i)}
                 aria-label={`${s.name} 보기`}
                 aria-current={index === i ? "true" : undefined}
                 aria-controls={carouselId}
                 className="grid size-8 place-items-center"
               >
-                <span className={`size-2.5 rounded-full ${index === i ? "bg-white" : "bg-[#718296]"}`} />
+                <span
+                  className={`size-2.5 rounded-full ${index === i ? "bg-white" : "bg-[#718296]"}`}
+                />
               </button>
             ))}
             <button
               type="button"
-              onClick={() => move(1)}
-              aria-label="다음 제품"
-              aria-controls={carouselId}
-              className="grid size-11 place-items-center rounded-full border border-white/25 bg-white/5 text-xl hover:bg-white/15 lg:absolute lg:top-1/2 lg:right-3 lg:-translate-y-1/2"
-            >
-              ›
-            </button>
-            <button
-              type="button"
               disabled={reduced}
               onClick={() => setPaused((p) => !p)}
-              aria-label={reduced ? "모션 감소 설정으로 자동 전환 꺼짐" : paused ? "자동 전환 재생" : "자동 전환 일시 정지"}
+              aria-label={
+                reduced
+                  ? "모션 감소 설정으로 자동 전환 꺼짐"
+                  : paused
+                    ? "자동 전환 재생"
+                    : "자동 전환 일시 정지"
+              }
               className="grid size-9 place-items-center text-sm text-[#d3d9df] hover:text-white disabled:opacity-40"
             >
               {paused || reduced ? "▶" : "Ⅱ"}

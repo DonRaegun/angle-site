@@ -4,7 +4,7 @@ import { ProductCatalog } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "제품 안내",
-  description: "타공앵글, 무볼트앵글, 경량랙, 중량랙 제품 안내.",
+  description: "조립식앵글, 무볼트앵글, 경량랙, 중량랙 제품 안내.",
   alternates: { canonical: "/products" },
 };
 
