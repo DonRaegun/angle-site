@@ -3,14 +3,14 @@
 export const TBD = "[미확정]";
 
 export const business = {
-  name: "[미확정] 업체명",
-  shortName: "[미확정] 업체명",
+  name: "대한앵글",
+  shortName: "대한앵글",
   tagline: "앵글·랙 제작, 자재 판매, 출장 설치",
   phone: "", // 예: "0212345678" — 비어 있으면 전화 버튼 대신 안내 문구 표시
   phoneDisplay: TBD,
   address: TBD,
   addressDetail: "",
-  mapUrlNaver: "", // 네이버 지도 장소 링크
+  mapUrlNaver: "https://map.naver.com/p/entry/place/16006303", // 네이버 지도 장소 링크
   mapUrlKakao: "", // 카카오맵 장소 링크
   hours: [
     { label: "평일", value: TBD },
