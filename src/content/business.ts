@@ -2,6 +2,11 @@
 // "[미확정]" 값은 사업주 확인 전 자리표시자다. `npm run check:launch`가 남은 자리표시자를 찾아낸다.
 export const TBD = "[미확정]";
 
+/** 화면 표시용: 미확정 값은 손님에게 "[미확정]" 대신 안내 문구로 보여 준다. 원본 TBD는 그대로 두어 check:launch가 계속 잡아낸다. */
+export const isTBD = (v: string) => v.includes(TBD);
+export const orElse = (v: string, fallback: string) => (isTBD(v) ? fallback : v);
+export const CONSULT = "상담 시 안내해 드립니다.";
+
 export const business = {
   name: "대한앵글",
   shortName: "대한앵글",

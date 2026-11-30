@@ -2,28 +2,43 @@ import Link from "next/link";
 import { business } from "@/content/business";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
-import { ButtonLink, Container, Photo, TextLink } from "./ui";
+import { ButtonLink, Container, Eyebrow, Photo, TextLink } from "./ui";
 
-/** 서비스 4종 — 번호·제목·설명이 있는 구획 (메인·업체 소개 공용) */
-export function ServiceGrid() {
+/** 서비스 4종 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
+export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: string }) {
   return (
-    <ol className="grid border-t-2 border-navy sm:grid-cols-2 lg:grid-cols-4">
-      {services.map((s, i) => (
-        <li
-          key={s.title}
-          className={`flex flex-col border-b border-line py-6 sm:px-6 lg:border-b-0 lg:py-2 ${
-            i % 2 === 0 ? "sm:pl-0" : "sm:border-l"
-          } lg:border-l lg:first:border-l-0 lg:first:pl-0`}
-        >
-          <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
-          <h3 className="mt-2 text-xl font-bold">{s.title}</h3>
-          <p className="mt-2 flex-1 text-muted">{s.body}</p>
-          <TextLink href={s.href} className="mt-3 self-start">
-            {s.link}
-          </TextLink>
-        </li>
-      ))}
-    </ol>
+    <div className="grid gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+      <div>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 className="text-[26px] font-extrabold lg:text-[34px]">
+          판매부터 제작,
+          <br />
+          설치까지 한 곳에서
+        </h2>
+        <p className="mt-4 text-muted">
+          완성된 제품은 물론, 필요한 자재만 구매하거나 공간에 맞춘 제작과 출장 설치를 상담하실 수 있습니다.
+        </p>
+      </div>
+      <ol className="border-t-2 border-navy">
+        {services.map((s) => (
+          <li key={s.title} className="border-b border-line">
+            <Link
+              href={s.href}
+              className="group grid min-h-[88px] grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-4"
+            >
+              <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
+              <span>
+                <span className="block text-xl font-bold group-hover:text-navy">{s.title}</span>
+                <span className="mt-1 block text-[15px] text-muted">{s.body}</span>
+              </span>
+              <span aria-hidden="true" className="font-bold text-navy">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -71,14 +86,16 @@ export function CustomerPaths() {
   const paths = [
     {
       who: "개인 고객",
-      title: "생활 공간을 효율적으로",
-      body: "베란다, 다용도실, 가정용 창고 등 필요한 공간에 맞춘 선반. 기성 제품 구매와 맞춤 제작, 자재만 따로 구매하는 것도 가능합니다.",
-      link: { href: "/products", label: "제품·맞춤 제작 안내", variant: "secondary" as const },
+      title: "생활 공간에 맞춘 수납",
+      places: "베란다 · 다용도실 · 가정용 창고",
+      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다. 기성 제품이나 자재만 따로 구매하는 것도 가능합니다.",
+      link: { href: "/design", label: "맞춤 제작 안내", variant: "secondary" as const },
     },
     {
       who: "사업체 고객",
-      title: "작업 환경에 맞춘 보관 설비",
-      body: "매장, 창고, 작업장 등 사업장 환경에 맞춘 랙 제작과 연결형 구성, 현장 방문 상담과 출장 조립·설치.",
+      title: "사업장에 맞춘 보관 설비",
+      places: "매장 · 물류창고 · 작업장",
+      body: "상품 진열과 물품 보관 등 작업 환경에 맞는 앵글과 랙을 상담해 드립니다. 현장 방문 상담과 출장 조립·설치도 가능합니다.",
       link: { href: "/quote?type=custom", label: "사업체 견적 상담", variant: "accent" as const },
     },
   ];
@@ -90,34 +107,15 @@ export function CustomerPaths() {
           className={`flex flex-col p-6 sm:p-10 ${i === 1 ? "border-t border-line bg-paper lg:border-t-0 lg:border-l" : ""}`}
         >
           <p className="text-sm font-bold text-navy">{p.who}</p>
-          <h3 className="mt-2 text-[22px] font-bold lg:text-[26px]">{p.title}</h3>
-          <p className="mt-3 flex-1 text-muted">{p.body}</p>
+          <h3 className="mt-2 text-[22px] font-bold lg:text-[24px]">{p.title}</h3>
+          <p className="mt-3 font-bold text-ink">{p.places}</p>
+          <p className="mt-2 flex-1 text-muted">{p.body}</p>
           <ButtonLink href={p.link.href} variant={p.link.variant} className="mt-6 self-start">
             {p.link.label}
           </ButtonLink>
         </section>
       ))}
     </div>
-  );
-}
-
-/** 실제 시공사례가 없을 때 대신 보여 주는 일반적인 활용 공간 */
-export function UsageSpaces() {
-  const spaces = [
-    { title: "가정용 수납", body: "베란다, 다용도실, 창고 정리" },
-    { title: "매장 진열·보관", body: "상품 진열과 재고 보관" },
-    { title: "창고 보관", body: "박스·물품 적재와 정리" },
-    { title: "작업장 정리", body: "공구·부품·자재 보관" },
-  ];
-  return (
-    <ul className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
-      {spaces.map((s) => (
-        <li key={s.title} className="bg-white p-5 sm:p-7">
-          <p className="text-lg font-bold">{s.title}</p>
-          <p className="mt-1 text-[15px] text-muted">{s.body}</p>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -142,13 +140,13 @@ export function DesignTeaser({ headingLevel = "h2", compact = false }: { heading
   if (compact)
     return (
       <section className="on-dark bg-navy-deep text-white">
-        <Container className="grid gap-6 py-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center lg:py-14">
+        <Container className="grid gap-6 py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center lg:py-10">
           <div>
             {status}
-            <H className="mt-4 text-[24px] font-bold lg:text-[32px]">내 공간에 맞는 선반을 직접 설계해 보세요</H>
-            <p className="mt-3 max-w-[600px] text-steel-300">
-              가로·깊이·높이와 선반 단수를 입력해 3D로 확인하는 기능을 준비하고 있습니다. 지금은 전화로 맞춤 제작 상담이
-              가능합니다.
+            <H className="mt-4 text-[24px] font-bold lg:text-[28px]">원하는 앵글을 직접 설계하는 기능을 준비하고 있습니다</H>
+            <p className="mt-3 max-w-[640px] text-steel-300">
+              앵글 종류와 크기, 선반 단수를 정해 완성된 형태를 3D로 확인하는 맞춤 설계 기능을 개발하고 있습니다. 현재는 전화로
+              맞춤 제작 상담이 가능합니다.
             </p>
           </div>
           <div className="flex flex-col items-start gap-1 lg:items-end">
@@ -196,6 +194,34 @@ export function DesignTeaser({ headingLevel = "h2", compact = false }: { heading
         <ShelfDrawing tone="dark" />
       </Container>
     </section>
+  );
+}
+
+/** 맞춤 제작 문의 시 필요한 치수 안내 (견적 문의·맞춤 제작 페이지 공용) */
+export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
+  const H = headingLevel;
+  const dimensions = [
+    { title: "가로", body: "설치할 공간의 너비" },
+    { title: "깊이", body: "물품을 올리는 데 필요한 폭" },
+    { title: "높이", body: "원하는 선반 전체 높이" },
+    { title: "단수", body: "필요한 선반 개수" },
+  ];
+  return (
+    <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div>
+        <H className="text-[24px] font-extrabold lg:text-[28px]">맞춤 제작 문의 시 필요한 치수</H>
+        <p className="mt-2 text-muted">단위는 mm로 재 주세요. 정확하지 않아도 대략적인 크기면 상담할 수 있습니다.</p>
+        <dl className="mt-6 border-t-2 border-navy">
+          {dimensions.map((d) => (
+            <div key={d.title} className="grid grid-cols-[5rem_1fr] border-b border-line py-4">
+              <dt className="font-bold">{d.title}</dt>
+              <dd className="text-muted">{d.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
+    </div>
   );
 }
 

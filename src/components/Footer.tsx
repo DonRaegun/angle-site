@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { business } from "@/content/business";
+import { business, isTBD } from "@/content/business";
 import { navItems } from "./nav";
 
 export function Footer() {
@@ -44,8 +44,13 @@ export function Footer() {
             <dd>{business.name}</dd>
             <dt>대표</dt>
             <dd>{business.ownerName}</dd>
-            <dt>사업자등록번호</dt>
-            <dd>{business.bizRegNo}</dd>
+            {/* 확인 전에는 표시하지 않음 — 공개 배포는 check:launch가 막는다 */}
+            {!isTBD(business.bizRegNo) && (
+              <>
+                <dt>사업자등록번호</dt>
+                <dd>{business.bizRegNo}</dd>
+              </>
+            )}
             <dt>주소</dt>
             <dd>{business.address}</dd>
             <dt>전화</dt>

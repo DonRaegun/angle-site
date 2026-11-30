@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { business, TBD } from "@/content/business";
+import { business, CONSULT, TBD } from "@/content/business";
 import { productBySlug, products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
 import { ButtonLink, Container, Eyebrow, Photo, SectionHead, TextLink } from "@/components/ui";
@@ -81,7 +81,8 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             {p.sections.map((s) => (
               <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
                 <dt className="font-bold">{s.title}</dt>
-                <dd className={s.body === TBD ? "text-muted" : ""}>{s.body}</dd>
+                {/* 미확정 항목은 "[미확정]" 대신 상담 안내로 표시 */}
+                <dd className={s.body === TBD ? "text-muted" : ""}>{s.body === TBD ? CONSULT : s.body.replace(TBD, CONSULT)}</dd>
               </div>
             ))}
           </dl>

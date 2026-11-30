@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
 import { business } from "@/content/business";
 import { Container, PageTitle, TextLink } from "@/components/ui";
-import { ShelfDrawing } from "@/components/sections";
-
-const dimensions = [
-  { title: "가로", body: "설치할 공간의 너비" },
-  { title: "깊이", body: "물품을 올리는 데 필요한 폭" },
-  { title: "높이", body: "원하는 선반 전체 높이" },
-  { title: "단수", body: "필요한 선반 개수" },
-];
+import { DimensionGuide } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "견적 문의",
@@ -17,18 +10,18 @@ export const metadata: Metadata = {
 };
 
 const checklist = [
-  { title: "제품 종류", body: "타공앵글, 무볼트앵글, 경량랙, 중량랙, 자재" },
-  { title: "크기와 수량", body: "가로·깊이·높이(mm), 선반 단수, 필요한 대수" },
-  { title: "보관할 물건과 장소", body: "무엇을 얼마나 올릴지, 어디에 설치할지" },
-  { title: "배송·설치", body: "배송 또는 출장 설치 여부, 설치 지역, 희망 일정" },
-  { title: "현장 사진", body: "설치할 곳 사진이 있으면 상담이 빠릅니다" },
+  { title: "제품 종류", body: "타공앵글, 무볼트앵글, 경량랙, 중량랙 중 원하는 제품을 알려 주세요. 제품을 정하지 못하셨다면 용도부터 말씀해 주세요." },
+  { title: "설치 크기", body: "설치할 공간의 가로, 깊이, 높이를 알려 주세요." },
+  { title: "선반 구성", body: "필요한 선반 단수와 제작 수량을 알려 주세요." },
+  { title: "사용 목적", body: "보관할 물품과 사용 환경을 알려 주세요. 설치할 곳 사진이 있으면 상담이 빠릅니다." },
+  { title: "설치 여부", body: "제품이나 자재 구매만 필요한지, 출장 설치가 필요한지 알려 주세요." },
 ];
 
 // Phase 2에서 온라인 문의 양식(사진 첨부·DB 저장)으로 교체한다. 그 전까지는 동작하지 않는 양식을 두지 않는다.
 export default function QuotePage() {
   return (
     <>
-      <PageTitle eyebrow="견적 문의" lead="원하는 제품, 크기, 수량, 설치 지역을 알려 주시면 확인 후 견적을 드립니다.">
+      <PageTitle eyebrow="견적 문의" lead="제품 종류, 규격, 사용 자재와 출장 설치 여부에 따라 견적이 달라집니다. 정확한 비용은 상담 후 안내해 드립니다.">
         견적 문의
       </PageTitle>
       <Container className="grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-16">
@@ -93,20 +86,8 @@ export default function QuotePage() {
       </Container>
 
       <section className="border-t border-line bg-paper">
-        <Container className="grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:py-16">
-          <div>
-            <h2 className="text-[24px] font-extrabold lg:text-[28px]">맞춤 제작 문의 시 필요한 치수</h2>
-            <p className="mt-2 text-muted">단위는 mm로 재 주세요. 정확하지 않아도 대략적인 크기면 상담할 수 있습니다.</p>
-            <dl className="mt-6 border-t-2 border-navy">
-              {dimensions.map((d) => (
-                <div key={d.title} className="grid grid-cols-[5rem_1fr] border-b border-line py-4">
-                  <dt className="font-bold">{d.title}</dt>
-                  <dd className="text-muted">{d.body}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
+        <Container className="py-12 lg:py-16">
+          <DimensionGuide />
         </Container>
       </section>
     </>

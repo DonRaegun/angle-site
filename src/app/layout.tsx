@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+// Pretendard 셀프 호스팅: 글자 범위별로 나눈 파일이라 페이지에 쓰인 글자 묶음만 내려받는다
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { business, siteUrl } from "@/content/business";
 import { Header } from "@/components/Header";

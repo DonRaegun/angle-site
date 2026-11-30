@@ -20,7 +20,7 @@
   --color-line: var(--color-steel-200);
   --color-paper: var(--color-steel-50);
 
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --radius-sm: 2px;
   --radius: 2px;
 }
