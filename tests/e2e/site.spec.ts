@@ -75,6 +75,24 @@ test("데스크톱 메뉴로 이동", async ({ page, viewport }) => {
   await expect(page).toHaveURL(/\/about$/);
 });
 
+test("메인 배너 주력 제품 탭: 클릭·방향키로 전환, 자동 넘김 멈춤", async ({ page }) => {
+  await page.goto("/");
+  const bolt = page.getByRole("tab", { name: /타공앵글/ });
+  const boltless = page.getByRole("tab", { name: /무볼트앵글/ });
+  const panel = page.getByRole("tabpanel");
+  await expect(bolt).toHaveAttribute("aria-selected", "true");
+  await expect(panel.getByRole("link", { name: /타공앵글 보기/ })).toBeVisible();
+
+  await boltless.click();
+  await expect(boltless).toHaveAttribute("aria-selected", "true");
+  await expect(panel.getByRole("link", { name: /무볼트앵글 보기/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "자동 넘김 시작" })).toBeVisible();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(bolt).toHaveAttribute("aria-selected", "true");
+  await expect(bolt).toBeFocused();
+});
+
 test("시공사례 필터", async ({ page }) => {
   await page.goto("/cases?product=heavy-rack");
   await expect(page.getByRole("link", { name: /예시 사례 2/ })).toBeVisible();

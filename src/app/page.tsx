@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { business, mapUrl } from "@/content/business";
-import { heroImage } from "@/content/images";
 import { products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
-import { ButtonLink, Container, Eyebrow, Photo, SectionHead, TextLink } from "@/components/ui";
-import { CustomerPaths, DesignTeaser, ProductCatalog, ServiceSection, ShelfDrawing } from "@/components/sections";
+import { ButtonLink, Container, Eyebrow, SectionHead, TextLink } from "@/components/ui";
+import { CustomerPaths, DesignTeaser, ProductCatalog, ServiceSection } from "@/components/sections";
+import { HeroProductTabs } from "@/components/HeroProductTabs";
 import { CaseList } from "@/components/CaseList";
 import { ContactInfo } from "@/components/ContactInfo";
 
@@ -15,9 +15,9 @@ export default function Home() {
 
   return (
     <>
-      {/* 메인 배너: 왼쪽 헤드라인, 오른쪽 대표 사진(없으면 구조 설명 그림) */}
+      {/* 메인 배너: 왼쪽 헤드라인, 오른쪽 주력 제품 2종 탭(타공앵글·무볼트앵글, 자동 넘김) */}
       <section className="on-dark bg-navy-deep text-white">
-        <div className="grid lg:min-h-[500px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
+        <div className="grid lg:min-h-[540px] lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
           <div className="flex flex-col justify-center px-4 py-12 sm:px-6 lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-1200px)/2+1.5rem))]">
             <Eyebrow dark>대전 대덕구 · 철제앵글·랙 전문</Eyebrow>
             <h1 className="text-[34px] font-extrabold leading-[1.2] sm:text-[44px] lg:text-[52px]">
@@ -26,8 +26,8 @@ export default function Home() {
               철제 앵글·랙 제작
             </h1>
             <p className="mt-5 max-w-[540px] text-[17px] text-steel-300">
-              필요한 크기와 용도에 맞춰 제작합니다.
-              <br className="hidden sm:inline" /> 제품 및 자재 판매부터 출장 설치까지 상담해 드립니다.
+              볼트로 조립하는 타공앵글과 끼워 조립하는 무볼트앵글을 필요한 크기와 용도에 맞춰 제작합니다. 경량랙·중량랙, 자재
+              판매, 출장 설치도 상담해 드립니다.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/quote" variant="accent" className="min-h-[52px] px-8">
@@ -43,13 +43,9 @@ export default function Home() {
               )}
             </div>
           </div>
-          {heroImage ? (
-            <Photo img={heroImage} eager ratio="aspect-[4/3] lg:aspect-auto lg:h-full" />
-          ) : (
-            <div className="hidden items-center justify-center bg-white/[0.04] px-10 py-10 lg:flex">
-              <ShelfDrawing tone="dark" className="max-w-[340px]" caption="맞춤 제작 치수 안내용 개념도" />
-            </div>
-          )}
+          <div className="bg-white/[0.04] px-4 pt-2 pb-6 sm:px-6 lg:py-8 lg:pr-[max(1.5rem,calc((100vw-1200px)/2+1.5rem))] lg:pl-10">
+            <HeroProductTabs />
+          </div>
         </div>
         {/* 제품 바로가기 — 배너 아래 전체 폭 */}
         <nav aria-label="제품 바로가기" className="border-t border-white/10">

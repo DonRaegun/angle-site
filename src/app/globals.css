@@ -50,6 +50,25 @@ h3 {
   line-height: 1.25;
 }
 
+/* 메인 배너 제품 탭 자동 넘김 진행 막대 */
+@keyframes hero-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.hero-progress {
+  animation: hero-progress linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-progress {
+    animation: none;
+    width: 100%;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-navy);
   outline-offset: 2px;
