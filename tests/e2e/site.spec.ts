@@ -75,21 +75,21 @@ test("데스크톱 메뉴로 이동", async ({ page, viewport }) => {
   await expect(page).toHaveURL(/\/about$/);
 });
 
-test("메인 배너 주력 제품 슬라이드: 멈춤, 다음·점 버튼으로 전환", async ({ page }) => {
+test("메인 배너 슬라이드: 멈춤, 다음·점 버튼으로 전환", async ({ page }) => {
   await page.goto("/");
-  const carousel = page.getByRole("region", { name: "주력 제품" });
-  const card = (href: string) => carousel.locator(`a[href="${href}"]`);
-  await carousel.getByRole("button", { name: "자동 넘김 멈춤" }).click();
-  await expect(carousel.getByRole("button", { name: "자동 넘김 시작" })).toBeVisible();
-  await expect(card("/products/boltless-angle")).toBeVisible();
+  const carousel = page.getByRole("region", { name: "앵글 결합 방식 비교" });
+  const current = (name: string) => carousel.getByRole("button", { name: `${name} 보기` });
+  await carousel.getByRole("button", { name: "자동 전환 일시 정지" }).click();
+  await expect(carousel.getByRole("button", { name: "자동 전환 재생" })).toBeVisible();
+  await expect(current("무볼트앵글")).toHaveAttribute("aria-current", "true");
 
-  // 화면 폭에 따라 화살표 위치가 달라 보이는 쪽을 누른다
-  await carousel.getByRole("button", { name: "다음 제품" }).locator("visible=true").click();
-  await expect(card("/products/perforated-angle")).toBeVisible();
-  await expect(card("/products/boltless-angle")).toHaveCount(0);
+  await carousel.getByRole("button", { name: "다음 제품" }).click();
+  await expect(current("타공앵글")).toHaveAttribute("aria-current", "true");
+  await expect(carousel.locator('a[href="/products/perforated-angle"]')).toBeVisible();
 
-  await carousel.getByRole("button", { name: "무볼트앵글 보기" }).click();
-  await expect(card("/products/boltless-angle")).toBeVisible();
+  await current("무볼트앵글").click();
+  await expect(current("무볼트앵글")).toHaveAttribute("aria-current", "true");
+  await expect(carousel.locator('a[href="/products/boltless-angle"]')).toBeVisible();
 });
 
 test("시공사례 필터", async ({ page }) => {

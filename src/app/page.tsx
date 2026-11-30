@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { business, mapUrl } from "@/content/business";
-import { products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
-import { ButtonLink, Container, Eyebrow, SectionHead, TextLink } from "@/components/ui";
+import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
 import { CustomerPaths, DesignTeaser, ProductCatalog, ServiceSection } from "@/components/sections";
-import { HeroCarousel } from "@/components/HeroCarousel";
+import { HeroBanner } from "@/components/HeroBanner";
 import { CaseList } from "@/components/CaseList";
 import { ContactInfo } from "@/components/ContactInfo";
 
@@ -15,59 +13,7 @@ export default function Home() {
 
   return (
     <>
-      {/* 메인 배너: 왼쪽 헤드라인, 오른쪽 주력 제품 2종 슬라이드(무볼트앵글·타공앵글) */}
-      <section className="on-dark bg-navy-deep text-white">
-        <div className="relative">
-          <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-10 sm:px-6 lg:min-h-[460px] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:py-8 xl:px-20">
-            <div>
-              <Eyebrow dark>대전 대덕구 · 철제앵글·랙 전문</Eyebrow>
-              <h1 className="text-[34px] font-extrabold leading-[1.2] sm:text-[44px] lg:text-[52px]">
-                공간에 맞춘
-                <br />
-                철제 앵글·랙 제작
-              </h1>
-              <p className="mt-5 text-[17px] text-steel-300">
-                필요한 크기와 용도에 맞춰 제작합니다.
-                <br />
-                제품 및 자재 판매부터 출장 설치까지 상담해 드립니다.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/quote" variant="accent" className="min-h-[52px] px-8 text-[17px]">
-                  견적 문의
-                </ButtonLink>
-                {business.phone && (
-                  <a
-                    href={`tel:${business.phone}`}
-                    className="inline-flex min-h-[52px] items-center justify-center rounded border-2 border-white px-6 text-[17px] font-bold tabular-nums hover:bg-white/10"
-                  >
-                    전화 상담 {business.phoneDisplay}
-                  </a>
-                )}
-              </div>
-            </div>
-            <HeroCarousel />
-          </div>
-        </div>
-        {/* 제품 바로가기 — 배너 아래 전체 폭 */}
-        <nav aria-label="제품 바로가기" className="bg-navy">
-          <ul className="mx-auto grid max-w-[1200px] grid-cols-2 sm:grid-cols-4 sm:py-2">
-            {products.map((p, i) => (
-              <li
-                key={p.slug}
-                className={`border-white/25 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t sm:border-t-0" : ""} sm:border-l sm:first:border-l-0`}
-              >
-                <Link
-                  href={`/products/${p.slug}`}
-                  className="flex min-h-12 items-center justify-center gap-3 text-[17px] font-bold text-white hover:underline sm:text-[19px]"
-                >
-                  {p.name}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
+      <HeroBanner />
 
       <section>
         <Container className="py-12 lg:py-20">
