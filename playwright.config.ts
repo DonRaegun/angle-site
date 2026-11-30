@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // 화면 구간 기준(docs/UI_UX.md 3장). shortcut: Chromium만 사용 — iOS Safari·삼성 인터넷은 Phase 6 실기기 테스트로 확인.
 const sizes = [
   { name: "m320", width: 320, height: 568, mobile: true },
+  { name: "m360", width: 360, height: 780, mobile: true },
   { name: "m375", width: 375, height: 667, mobile: true },
   { name: "m390", width: 390, height: 844, mobile: true },
   { name: "m412", width: 412, height: 915, mobile: true },

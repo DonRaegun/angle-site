@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseBySlug, cases } from "@/content/cases";
 import { productBySlug } from "@/content/products";
-import { ButtonLink, Container, PageTitle, PhotoPlaceholder, SampleBadge } from "@/components/ui";
+import { ButtonLink, Container, Eyebrow, Photo, SampleBadge, TextLink } from "@/components/ui";
 
 // 모든 실제 slug는 generateStaticParams로 미리 생성됨. 없는 주소만 블로킹 렌더(404 화면).
 export const instant = false;
@@ -29,28 +29,55 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
   const c = caseBySlug((await props.params).slug);
   if (!c) notFound();
   const product = productBySlug(c.product);
+  const [main, ...rest] = c.images;
 
   return (
-    <Container>
-      <PageTitle>
+    <Container className="py-10 lg:py-14">
+      <Eyebrow>
+        <Link href="/cases" className="hover:text-navy hover:underline">
+          시공사례
+        </Link>
+      </Eyebrow>
+      <h1 className="text-[28px] font-extrabold lg:text-[40px]">
         {c.title}
         {c.isSample && <SampleBadge />}
-      </PageTitle>
-      <div className="grid gap-8 py-6 lg:grid-cols-[1fr_20rem]">
+      </h1>
+      <p className="mt-2 text-muted">
+        {product?.name} · {c.purpose} · {c.region}
+      </p>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
         <div className="grid gap-4">
-          {c.images.length === 0 && <PhotoPlaceholder />}
-          {c.images.map((img) => (
-            // 사진을 누르면 원본을 열어 확대(모바일은 기본 핀치 확대)
-            <a key={img.src} href={img.src} target="_blank" rel="noopener">
-              {/* eslint-disable-next-line @next/next/no-img-element -- D-08 */}
-              <img src={img.src} alt={img.alt} loading="lazy" className="w-full" />
+          {/* 사진을 누르면 원본을 열어 확대(모바일은 기본 핀치 확대) */}
+          {main ? (
+            <a href={main.src} target="_blank" rel="noopener">
+              <Photo img={main} eager ratio="aspect-[4/3]" />
             </a>
-          ))}
+          ) : (
+            <Photo label="시공 사진 준비 중" />
+          )}
+          {rest.length > 0 && (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {rest.map((img) => (
+                <li key={img.src}>
+                  <a href={img.src} target="_blank" rel="noopener">
+                    <Photo img={img} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <aside>
-          <dl className="grid grid-cols-[5rem_1fr] gap-y-2 border-y border-line py-4">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <dl className="grid grid-cols-[5rem_1fr] gap-y-3 border-t-2 border-navy pt-5">
             <dt className="font-bold">제품</dt>
-            <dd>{product && <Link href={`/products/${product.slug}`} className="text-navy underline">{product.name}</Link>}</dd>
+            <dd>
+              {product && (
+                <Link href={`/products/${product.slug}`} className="font-bold text-navy underline">
+                  {product.name}
+                </Link>
+              )}
+            </dd>
             <dt className="font-bold">용도</dt>
             <dd>{c.purpose}</dd>
             <dt className="font-bold">지역</dt>
@@ -58,20 +85,20 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
             <dt className="font-bold">규격</dt>
             <dd>{c.spec}</dd>
             <dt className="font-bold">등록일</dt>
-            <dd>{c.date}</dd>
+            <dd className="tabular-nums">{c.date}</dd>
           </dl>
-          <h2 className="mt-4 font-bold">작업 내용</h2>
-          <p className="mt-1">{c.work}</p>
-          <ButtonLink href="/quote" className="mt-6 w-full">
+          <div className="mt-6 border-t border-line pt-5">
+            <h2 className="font-bold">작업 내용</h2>
+            <p className="mt-2 text-muted">{c.work}</p>
+          </div>
+          <ButtonLink href="/quote" variant="accent" className="mt-8 w-full">
             비슷한 제작 견적 문의
           </ButtonLink>
+          <TextLink href="/cases" className="mt-3">
+            목록으로
+          </TextLink>
         </aside>
       </div>
-      <p className="pb-6">
-        <Link href="/cases" className="inline-flex min-h-11 items-center text-navy underline">
-          목록으로
-        </Link>
-      </p>
     </Container>
   );
 }

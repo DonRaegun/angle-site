@@ -31,14 +31,14 @@ export function MobileActionBar() {
   return (
     <div
       data-testid="action-bar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white shadow-[0_-2px_8px_rgba(15,29,48,0.08)] lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto grid h-[var(--action-bar-h)] max-w-[1200px] grid-cols-2 gap-2 px-4 py-2">
+      <div className="mx-auto grid h-[var(--action-bar-h)] max-w-[1200px] grid-cols-2 gap-2 px-4 py-2 sm:px-6">
         {business.phone ? (
           <a
             href={`tel:${business.phone}`}
-            className="flex items-center justify-center rounded border border-navy font-bold text-navy"
+            className="flex items-center justify-center rounded bg-navy font-bold text-white"
           >
             전화 문의
           </a>
@@ -47,7 +47,7 @@ export function MobileActionBar() {
             전화번호 준비 중
           </span>
         )}
-        <Link href="/quote" className="flex items-center justify-center rounded bg-navy font-bold text-white">
+        <Link href="/quote" className="flex items-center justify-center rounded bg-accent font-bold text-white">
           견적 문의
         </Link>
       </div>

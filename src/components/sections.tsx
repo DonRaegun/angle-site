@@ -1,0 +1,273 @@
+import Link from "next/link";
+import { business } from "@/content/business";
+import { products } from "@/content/products";
+import { services } from "@/content/services";
+import { ButtonLink, Container, Photo, TextLink } from "./ui";
+
+/** 서비스 4종 — 번호·제목·설명이 있는 구획 (메인·업체 소개 공용) */
+export function ServiceGrid() {
+  return (
+    <ol className="grid border-t-2 border-navy sm:grid-cols-2 lg:grid-cols-4">
+      {services.map((s, i) => (
+        <li
+          key={s.title}
+          className={`flex flex-col border-b border-line py-6 sm:px-6 lg:border-b-0 lg:py-2 ${
+            i % 2 === 0 ? "sm:pl-0" : "sm:border-l"
+          } lg:border-l lg:first:border-l-0 lg:first:pl-0`}
+        >
+          <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
+          <h3 className="mt-2 text-xl font-bold">{s.title}</h3>
+          <p className="mt-2 flex-1 text-muted">{s.body}</p>
+          <TextLink href={s.href} className="mt-3 self-start">
+            {s.link}
+          </TextLink>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 제품 카탈로그 — 사진·이름·특징. 모바일은 가로형 목록으로 짧게 */
+export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
+  const H = headingLevel;
+  return (
+    <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
+      {products.map((p) => (
+        <li key={p.slug} className="border-b border-line pb-5 last:border-0 sm:border-0 sm:pb-0">
+          <Link href={`/products/${p.slug}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-4 sm:block">
+            <div className="overflow-hidden">
+              <Photo
+                img={p.image}
+                label={`${p.name} 사진 자리`}
+                className="text-xs transition-transform duration-300 group-hover:scale-[1.02] sm:text-sm"
+              />
+            </div>
+            <div>
+              <div className="flex items-baseline justify-between gap-4 sm:mt-[18px] sm:border-b sm:border-line sm:pb-3">
+                <H className="text-lg font-bold group-hover:text-navy sm:text-[22px]">{p.name}</H>
+                <span aria-hidden="true" className="font-bold text-navy">
+                  →
+                </span>
+              </div>
+              <p className="mt-1 line-clamp-2 text-[15px] text-muted sm:mt-3 sm:line-clamp-none sm:text-base">{p.summary}</p>
+              <ul className="mt-4 hidden gap-1 text-[15px] font-bold text-ink sm:grid">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2">
+                    <span aria-hidden="true" className="h-[2px] w-3 bg-navy" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 개인·사업체 고객별 이용 경로 */
+export function CustomerPaths() {
+  const paths = [
+    {
+      who: "개인 고객",
+      title: "생활 공간을 효율적으로",
+      body: "베란다, 다용도실, 가정용 창고 등 필요한 공간에 맞춘 선반. 기성 제품 구매와 맞춤 제작, 자재만 따로 구매하는 것도 가능합니다.",
+      link: { href: "/products", label: "제품·맞춤 제작 안내", variant: "secondary" as const },
+    },
+    {
+      who: "사업체 고객",
+      title: "작업 환경에 맞춘 보관 설비",
+      body: "매장, 창고, 작업장 등 사업장 환경에 맞춘 랙 제작과 연결형 구성, 현장 방문 상담과 출장 조립·설치.",
+      link: { href: "/quote?type=custom", label: "사업체 견적 상담", variant: "accent" as const },
+    },
+  ];
+  return (
+    <div className="grid border border-line lg:grid-cols-2">
+      {paths.map((p, i) => (
+        <section
+          key={p.who}
+          className={`flex flex-col p-6 sm:p-10 ${i === 1 ? "border-t border-line bg-paper lg:border-t-0 lg:border-l" : ""}`}
+        >
+          <p className="text-sm font-bold text-navy">{p.who}</p>
+          <h3 className="mt-2 text-[22px] font-bold lg:text-[26px]">{p.title}</h3>
+          <p className="mt-3 flex-1 text-muted">{p.body}</p>
+          <ButtonLink href={p.link.href} variant={p.link.variant} className="mt-6 self-start">
+            {p.link.label}
+          </ButtonLink>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** 실제 시공사례가 없을 때 대신 보여 주는 일반적인 활용 공간 */
+export function UsageSpaces() {
+  const spaces = [
+    { title: "가정용 수납", body: "베란다, 다용도실, 창고 정리" },
+    { title: "매장 진열·보관", body: "상품 진열과 재고 보관" },
+    { title: "창고 보관", body: "박스·물품 적재와 정리" },
+    { title: "작업장 정리", body: "공구·부품·자재 보관" },
+  ];
+  return (
+    <ul className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
+      {spaces.map((s) => (
+        <li key={s.title} className="bg-white p-5 sm:p-7">
+          <p className="text-lg font-bold">{s.title}</p>
+          <p className="mt-1 text-[15px] text-muted">{s.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * 3D 맞춤 설계 소개 — 개발 중임을 분명히 표시 (완성된 기능처럼 보이지 않게).
+ * compact: 메인용 짧은 띠 / 기본: /design 페이지용 전체 설명
+ */
+export function DesignTeaser({ headingLevel = "h2", compact = false }: { headingLevel?: "h1" | "h2"; compact?: boolean }) {
+  const H = headingLevel;
+  const status = (
+    <p className="inline-flex items-center border border-steel-300/60 px-3 py-1 text-sm font-bold text-steel-300">
+      개발 중 · 아직 사용할 수 없습니다
+    </p>
+  );
+  const call = (className: string) =>
+    business.phone && (
+      <a href={`tel:${business.phone}`} className={className}>
+        맞춤 제작 상담 {business.phoneDisplay}
+      </a>
+    );
+
+  if (compact)
+    return (
+      <section className="on-dark bg-navy-deep text-white">
+        <Container className="grid gap-6 py-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center lg:py-14">
+          <div>
+            {status}
+            <H className="mt-4 text-[24px] font-bold lg:text-[32px]">내 공간에 맞는 선반을 직접 설계해 보세요</H>
+            <p className="mt-3 max-w-[600px] text-steel-300">
+              가로·깊이·높이와 선반 단수를 입력해 3D로 확인하는 기능을 준비하고 있습니다. 지금은 전화로 맞춤 제작 상담이
+              가능합니다.
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-1 lg:items-end">
+            {call("inline-flex min-h-11 items-center font-bold tabular-nums text-white hover:underline")}
+            <TextLink href="/design" className="text-white">
+              설계 기능 안내
+            </TextLink>
+          </div>
+        </Container>
+      </section>
+    );
+
+  const steps = [
+    { no: "1", title: "제품과 크기 입력", body: "제품을 고르고 가로·깊이·높이(mm)와 선반 단수를 입력합니다." },
+    { no: "2", title: "3D로 구조 확인", body: "입력한 크기대로 선반 구조를 돌려 보며 확인합니다." },
+    { no: "3", title: "설계 그대로 견적 요청", body: "확인한 설계가 견적 문의에 자동으로 첨부됩니다." },
+  ];
+  return (
+    <section className="on-dark bg-navy-deep text-white">
+      <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center lg:py-20">
+        <div>
+          {status}
+          <H className="mt-5 text-[28px] font-extrabold lg:text-[40px]">
+            크기를 입력하면
+            <br />
+            3D로 확인하는 맞춤 설계
+          </H>
+          <p className="mt-4 max-w-[560px] text-[17px] text-steel-300">
+            원하는 크기의 선반을 직접 설계하고 그대로 견적을 요청하는 기능을 준비하고 있습니다. 지금은 전화로 크기를 알려
+            주시면 확인 후 안내해 드립니다.
+          </p>
+          <ol className="mt-8 grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
+            {steps.map((s) => (
+              <li key={s.no}>
+                <span className="text-[15px] font-bold tabular-nums text-steel-300">단계 {s.no}</span>
+                <p className="mt-1 font-bold">{s.title}</p>
+                <p className="mt-1 text-[15px] text-steel-300">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          {call(
+            "mt-10 inline-flex min-h-12 items-center justify-center rounded border border-white/60 px-6 font-bold tabular-nums text-white hover:bg-white/10",
+          )}
+        </div>
+        <ShelfDrawing tone="dark" />
+      </Container>
+    </section>
+  );
+}
+
+/** 선반 구조·치수 설명 그림 (사진이 아닌 개념도). tone: 배경 밝기 */
+export function ShelfDrawing({
+  tone = "light",
+  caption = "설명용 그림 · 실제 제품 도면이 아닙니다",
+  className = "",
+}: {
+  tone?: "light" | "dark";
+  caption?: string;
+  className?: string;
+}) {
+  const shelves = [70, 170, 270, 370];
+  const dark = tone === "dark";
+  return (
+    <figure className={`mx-auto w-full max-w-[420px] ${className}`}>
+      <svg
+        viewBox="0 0 400 460"
+        className={`w-full ${dark ? "text-steel-300" : "text-steel-600"}`}
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        {/* 뒤쪽 기둥·선반 (깊이) */}
+        <g strokeOpacity="0.35" strokeWidth="1.5">
+          <line x1="150" y1="30" x2="150" y2="370" />
+          <line x1="330" y1="30" x2="330" y2="370" />
+          {shelves.map((y) => (
+            <line key={y} x1="150" y1={y - 40} x2="330" y2={y - 40} />
+          ))}
+        </g>
+        {/* 깊이 연결선 */}
+        <g strokeOpacity="0.5" strokeWidth="1.5">
+          {shelves.map((y) => (
+            <g key={y}>
+              <line x1="90" y1={y} x2="150" y2={y - 40} />
+              <line x1="270" y1={y} x2="330" y2={y - 40} />
+            </g>
+          ))}
+        </g>
+        {/* 앞쪽 기둥·선반 */}
+        <g stroke={dark ? "#fff" : "var(--color-navy)"} strokeWidth="3">
+          <line x1="90" y1="70" x2="90" y2="410" />
+          <line x1="270" y1="70" x2="270" y2="410" />
+          {shelves.map((y) => (
+            <line key={y} x1="90" y1={y} x2="270" y2={y} />
+          ))}
+        </g>
+        {/* 치수선 */}
+        <g strokeWidth="1">
+          <line x1="90" y1="440" x2="270" y2="440" />
+          <line x1="90" y1="432" x2="90" y2="448" />
+          <line x1="270" y1="432" x2="270" y2="448" />
+          <line x1="50" y1="70" x2="50" y2="410" />
+          <line x1="42" y1="70" x2="58" y2="70" />
+          <line x1="42" y1="410" x2="58" y2="410" />
+          <line x1="280" y1="425" x2="340" y2="385" />
+        </g>
+        <g fill="currentColor" stroke="none" fontSize="15" fontWeight="700">
+          <text x="180" y="432" textAnchor="middle">
+            가로
+          </text>
+          <text x="42" y="245" textAnchor="end">
+            높이
+          </text>
+          <text x="350" y="388">
+            깊이
+          </text>
+        </g>
+      </svg>
+      <figcaption className={`mt-3 text-center text-sm ${dark ? "text-steel-300" : "text-muted"}`}>{caption}</figcaption>
+    </figure>
+  );
+}

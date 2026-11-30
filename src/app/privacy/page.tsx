@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 // 초안 — 법률 검토 전. 사업주 확인 후 확정한다 (docs/SECURITY.md 5·7장).
 export default function PrivacyPage() {
   return (
-    <Container>
+    <>
       <PageTitle>개인정보처리방침</PageTitle>
-      <div className="grid max-w-[720px] gap-6 py-6">
+      <Container className="grid max-w-[720px] gap-8 py-12 lg:py-16 [&_h2]:text-lg [&_h2]:font-extrabold [&_p]:mt-1">
         <section>
           <h2 className="font-bold">1. 수집 항목</h2>
           <p>필수: 이름, 연락처 / 선택: 업체명, 이메일, 설치 지역, 현장 사진, 요청 내용</p>
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
             {business.privacyOfficer} · 전화 {business.phoneDisplay}
           </p>
         </section>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }

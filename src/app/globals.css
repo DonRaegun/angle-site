@@ -1,17 +1,28 @@
 @import "tailwindcss";
 
-/* 디자인 토큰 — 로고·브랜드 색을 받으면 여기만 바꾼다 */
+/* 디자인 토큰 — 로고·브랜드 색을 받으면 여기만 바꾼다.
+   기본: 딥 네이비 · 스틸 그레이 · 화이트. 포인트(accent)는 견적 문의 버튼 전용. */
 @theme {
-  --color-ink: #2b2f33;
-  --color-navy: #1f3a5f;
-  --color-navy-dark: #162b47;
-  --color-muted: #5b6470;
-  --color-line: #d9dde1;
-  --color-paper: #f4f5f6;
+  --color-ink: #17202c;
+  --color-navy-deep: #0f1d30; /* 메인 배너·푸터·설계 섹션 배경 */
+  --color-navy: #1b3556; /* 주요 링크·보조 버튼 */
+  --color-navy-dark: #132a46;
+  --color-steel-50: #f3f5f7; /* 구역 배경 */
+  --color-steel-100: #e7eaee; /* 사진 자리 */
+  --color-steel-200: #d3d9df; /* 구분선 */
+  --color-steel-300: #a9b3be; /* 어두운 배경 위 보조 글자 */
+  --color-steel-600: #535e6b; /* 본문 보조 글자 (흰 배경 대비 6:1) */
+  --color-accent: #c2410c; /* 견적 문의 전용 (흰 글자 대비 5.2:1) */
+  --color-accent-dark: #9a3412;
   --color-warn: #b45309;
+  /* 기존 이름 유지 */
+  --color-muted: var(--color-steel-600);
+  --color-line: var(--color-steel-200);
+  --color-paper: var(--color-steel-50);
+
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --radius-sm: 2px;
-  --radius: 4px;
+  --radius: 2px;
 }
 
 :root {
@@ -27,20 +38,31 @@ body {
   background: #fff;
   color: var(--color-ink);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.65;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-navy);
   outline-offset: 2px;
 }
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
 
 /* 하단 고정바가 본문 끝을 가리지 않도록 같은 높이만큼 여백 (lg 이상은 고정바 없음) */
 @media (max-width: 1023px) {
   body {
-    padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom));
+    /* +1px = 고정바 상단 테두리 */
+    padding-bottom: calc(var(--action-bar-h) + 1px + env(safe-area-inset-bottom));
   }
   body.keyboard-open {
     padding-bottom: 0;

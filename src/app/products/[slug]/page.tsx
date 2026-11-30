@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { business, TBD } from "@/content/business";
 import { productBySlug, products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
-import { ButtonLink, Container, PageTitle, PhotoPlaceholder } from "@/components/ui";
+import { ButtonLink, Container, Eyebrow, Photo, SectionHead, TextLink } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
 
 // 모든 실제 slug는 generateStaticParams로 미리 생성됨. 없는 주소만 블로킹 렌더(404 화면).
@@ -29,39 +31,93 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   const related = filterCases(cases, p.slug).slice(0, 3);
 
   return (
-    <Container>
-      <PageTitle lead={p.summary}>{p.name}</PageTitle>
-      <div className="grid gap-8 py-6 lg:grid-cols-[1fr_20rem]">
-        <div>
-          <PhotoPlaceholder label="제품 사진 준비 중" />
-          <dl className="mt-6 divide-y divide-line border-y border-line">
+    <>
+      <section className="border-b border-line bg-paper">
+        <Container className="grid gap-8 py-10 lg:grid-cols-2 lg:gap-14 lg:py-14">
+          <div className="lg:order-2 lg:self-center">
+            <Eyebrow>
+              <Link href="/products" className="hover:text-navy hover:underline">
+                제품 안내
+              </Link>
+            </Eyebrow>
+            <h1 className="text-[32px] font-extrabold lg:text-[40px]">{p.name}</h1>
+            <p className="mt-4 text-[17px] text-muted lg:text-lg">{p.summary}</p>
+            <ul className="mt-6 grid gap-2 border-t border-line pt-6 font-bold">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-center gap-3">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-navy" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/quote" variant="accent" className="px-8">
+                견적 문의
+              </ButtonLink>
+              {business.phone && (
+                <a
+                  href={`tel:${business.phone}`}
+                  className="inline-flex min-h-12 items-center justify-center rounded border border-navy px-6 font-bold tabular-nums text-navy hover:bg-white"
+                >
+                  전화 {business.phoneDisplay}
+                </a>
+              )}
+            </div>
+            <p className="mt-5 text-[15px] text-muted">
+              원하는 크기로 맞춤 제작할 수 있습니다. 크기를 입력해 3D로 확인하는 설계 기능은 준비 중입니다.{" "}
+              <Link href={`/design?product=${p.slug}`} className="font-bold text-navy underline">
+                설계 기능 안내
+              </Link>
+            </p>
+          </div>
+          <Photo img={p.image} label={`${p.name} 대표 사진 자리`} eager className="lg:order-1" />
+        </Container>
+      </section>
+
+      <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_16rem] lg:py-20">
+        <section>
+          <SectionHead eyebrow="제품 정보" title="구조와 규격" />
+          <dl className="border-t-2 border-navy">
             {p.sections.map((s) => (
-              <div key={s.title} className="py-4 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4">
+              <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
                 <dt className="font-bold">{s.title}</dt>
-                <dd className="mt-1 sm:mt-0">{s.body}</dd>
+                <dd className={s.body === TBD ? "text-muted" : ""}>{s.body}</dd>
               </div>
             ))}
           </dl>
-        </div>
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <div className="border border-line p-4">
-            <p className="font-bold">원하는 크기로 제작할 수 있습니다</p>
-            <p className="mt-1 text-sm text-muted">크기와 단수를 알려 주시면 확인 후 견적을 드립니다.</p>
-            <div className="mt-4 grid gap-2">
-              <ButtonLink href={`/design?product=${p.slug}`}>이 제품으로 설계하기</ButtonLink>
-              <ButtonLink href="/quote" variant="secondary">
-                견적 문의
-              </ButtonLink>
-            </div>
-          </div>
-        </aside>
-      </div>
+          <p className="mt-4 text-[15px] text-muted">세부 규격은 확인 후 안내해 드립니다. 궁금한 점은 전화로 문의해 주세요.</p>
+        </section>
+        <nav aria-label="다른 제품" className="lg:pt-2">
+          <p className="font-bold">다른 제품</p>
+          <ul className="mt-3 border-t border-line">
+            {products
+              .filter((o) => o.slug !== p.slug)
+              .map((o) => (
+                <li key={o.slug} className="border-b border-line">
+                  <Link href={`/products/${o.slug}`} className="flex min-h-12 items-center justify-between font-bold hover:text-navy">
+                    {o.name}
+                    <span aria-hidden="true" className="text-navy">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      </Container>
+
       {related.length > 0 && (
-        <section className="py-6">
-          <h2 className="mb-4 text-xl font-bold">{p.name} 시공사례</h2>
-          <CaseList items={related} />
+        <section className="border-t border-line">
+          <Container className="py-14 lg:py-20">
+            <SectionHead
+              eyebrow="시공사례"
+              title={`${p.name} 시공사례`}
+              action={<TextLink href={`/cases?product=${p.slug}`}>전체 보기</TextLink>}
+            />
+            <CaseList items={related} />
+          </Container>
         </section>
       )}
-    </Container>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, Container, PageTitle } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { DesignTeaser, ProductCatalog } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "맞춤 설계",
@@ -10,14 +11,18 @@ export const metadata: Metadata = {
 // Phase 3에서 3D 설계 화면으로 교체한다. three.js는 이 라우트에서만 동적으로 불러온다.
 export default function DesignPage() {
   return (
-    <Container>
-      <PageTitle lead="원하는 크기와 선반 단수를 입력하면 3D로 확인할 수 있는 기능을 준비하고 있습니다.">맞춤 설계</PageTitle>
-      <div className="py-6">
-        <p>지금은 견적 문의로 원하는 크기를 알려 주시면 확인 후 안내해 드립니다.</p>
-        <ButtonLink href="/quote" className="mt-4">
-          견적 문의
-        </ButtonLink>
-      </div>
-    </Container>
+    <>
+      <DesignTeaser headingLevel="h1" />
+      <Container className="py-14 lg:py-20">
+        <h2 className="text-[24px] font-extrabold lg:text-[30px]">설계 기능이 열리기 전에는</h2>
+        <p className="mt-3 max-w-[680px] text-muted">
+          제품 안내에서 구조를 확인하고, 원하는 크기와 단수를 전화나 견적 문의로 알려 주세요. 확인 후 맞춤 제작 견적을 안내해
+          드립니다.
+        </p>
+        <div className="mt-10">
+          <ProductCatalog />
+        </div>
+      </Container>
+    </>
   );
 }

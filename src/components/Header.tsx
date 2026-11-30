@@ -17,34 +17,50 @@ export function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const current = (href: string) => (pathname.startsWith(href) ? "page" : undefined);
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4">
-        <Link href="/" className="text-lg font-bold text-ink">
-          {business.shortName}
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-[72px]">
+        <Link href="/" className="flex items-baseline gap-2 text-ink">
+          <span className="text-xl font-extrabold tracking-tight lg:text-[22px]">{business.shortName}</span>
+          <span className="hidden text-[13px] font-bold text-muted sm:inline">철제앵글·랙</span>
         </Link>
 
         <nav aria-label="주 메뉴" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-                  className="block px-3 py-2 text-[15px] text-ink hover:text-navy aria-[current=page]:font-bold aria-[current=page]:text-navy"
-                >
-                  {item.label}
-                </Link>
+          <ul className="flex items-center">
+            {navItems
+              .filter((item) => item.href !== "/quote")
+              .map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={current(item.href)}
+                    className="relative block px-3 py-6 text-[15px] font-semibold text-ink hover:text-navy aria-[current=page]:text-navy aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-[2px] aria-[current=page]:after:bg-navy"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            {business.phone && (
+              <li className="ml-4 border-l border-line pl-5">
+                <a href={`tel:${business.phone}`} className="block leading-tight">
+                  <span className="block text-xs text-muted">전화 상담</span>
+                  <span className="text-[17px] font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
+                </a>
               </li>
-            ))}
+            )}
+            <li className="ml-5">
+              <Link
+                href="/quote"
+                aria-current={current("/quote")}
+                className="inline-flex min-h-[42px] items-center rounded bg-accent px-5 font-bold text-white hover:bg-accent-dark"
+              >
+                견적 문의
+              </Link>
+            </li>
           </ul>
         </nav>
-
-        {business.phone && (
-          <a href={`tel:${business.phone}`} className="hidden font-bold text-navy lg:block">
-            {business.phoneDisplay}
-          </a>
-        )}
 
         <button
           type="button"
@@ -62,15 +78,31 @@ export function Header() {
 
       {open && (
         <nav id="mobile-menu" aria-label="모바일 메뉴" className="border-t border-line bg-white lg:hidden">
-          <ul className="mx-auto max-w-[1200px] px-4 py-2">
+          <ul className="mx-auto max-w-[1200px] px-4 py-2 sm:px-6">
             {navItems.map((item) => (
               <li key={item.href} className="border-b border-line last:border-0">
-                <Link href={item.href} className="block py-3 text-[17px]" onClick={() => setOpen(false)}>
+                <Link
+                  href={item.href}
+                  aria-current={current(item.href)}
+                  className="flex min-h-14 items-center justify-between text-[18px] font-bold aria-[current=page]:text-navy"
+                  onClick={() => setOpen(false)}
+                >
                   {item.label}
+                  <span aria-hidden="true" className="text-steel-300">
+                    →
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
+          {business.phone && (
+            <div className="border-t border-line bg-paper px-4 py-4 sm:px-6">
+              <a href={`tel:${business.phone}`} className="block">
+                <span className="block text-sm text-muted">전화 상담</span>
+                <span className="text-xl font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
+              </a>
+            </div>
+          )}
         </nav>
       )}
     </header>

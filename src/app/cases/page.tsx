@@ -34,10 +34,11 @@ function FilterLinks({
     return s ? `/cases?${s}` : "/cases";
   };
   const chip =
-    "inline-flex min-h-11 items-center rounded border px-3 text-[15px] border-line aria-[current=true]:border-navy aria-[current=true]:bg-navy aria-[current=true]:text-white";
+    "inline-flex min-h-11 items-center border px-4 text-[15px] font-bold border-line bg-white hover:border-navy aria-[current=true]:border-navy aria-[current=true]:bg-navy aria-[current=true]:text-white";
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="w-12 shrink-0 text-sm font-bold">{label}</span>
+    <div className="grid gap-2 sm:grid-cols-[4rem_1fr] sm:items-center">
+      <span className="text-sm font-bold text-muted">{label}</span>
+      <div className="flex flex-wrap gap-2">
       <Link href={href(undefined)} aria-current={!current[name]} className={chip}>
         전체
       </Link>
@@ -46,6 +47,7 @@ function FilterLinks({
           {o.label}
         </Link>
       ))}
+      </div>
     </div>
   );
 }
@@ -54,14 +56,18 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 
 export default function CasesPage(props: PageProps<"/cases">) {
   return (
-    <Container>
-      <PageTitle lead="직접 제작하고 설치한 사례입니다.">시공사례</PageTitle>
+    <>
+      <PageTitle eyebrow="시공사례" lead="직접 제작하고 설치한 현장 사진입니다. 제품과 용도로 골라 볼 수 있습니다.">
+        시공사례
+      </PageTitle>
+      <Container>
       {/* 필터는 요청 시점 값(searchParams)이므로 정적 껍데기 안에서 스트리밍 */}
       {/* fallback에 전체 목록을 두면 필터 결과 전에 다른 사례가 잠깐 보이므로 빈 자리만 둔다 */}
       <Suspense fallback={<div className="min-h-[50vh]" />}>
         <FilteredResults searchParams={props.searchParams} />
       </Suspense>
-    </Container>
+      </Container>
+    </>
   );
 }
 
@@ -74,7 +80,7 @@ function Results({ current }: { current: Filter }) {
   const list = filterCases(cases, current.product, current.purpose);
   return (
     <>
-      <nav aria-label="시공사례 필터" className="grid gap-3 py-4">
+      <nav aria-label="시공사례 필터" className="grid gap-4 border-b border-line py-8">
         <FilterLinks
           label="제품"
           name="product"
@@ -83,7 +89,8 @@ function Results({ current }: { current: Filter }) {
         />
         <FilterLinks label="용도" name="purpose" current={current} options={purposes.map((p) => ({ value: p, label: p }))} />
       </nav>
-      <div className="py-4">
+      <p className="pt-8 text-[15px] text-muted">{list.length}건</p>
+      <div className="pt-4 pb-16 lg:pb-24">
         <CaseList items={list} />
       </div>
     </>
