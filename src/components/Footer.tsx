@@ -10,7 +10,10 @@ export function Footer() {
           대표 {business.ownerName} · 사업자등록번호 {business.bizRegNo}
         </p>
         <p>주소 {business.address}</p>
-        <p>전화 {business.phoneDisplay}</p>
+        <p>
+          전화 {business.phoneDisplay}
+          {business.shopPhone && ` · 가게 ${business.shopPhoneDisplay}`}
+        </p>
         <p className="mt-3">
           <Link href="/privacy" className="font-bold text-ink underline">
             개인정보처리방침

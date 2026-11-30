@@ -14,6 +14,14 @@ export function ContactInfo() {
         ) : (
           business.phoneDisplay
         )}
+        {business.shopPhone && (
+          <>
+            {" · 가게 "}
+            <a href={`tel:${business.shopPhone}`} className="text-navy underline">
+              {business.shopPhoneDisplay}
+            </a>
+          </>
+        )}
       </dd>
       <dt className="font-bold">영업시간</dt>
       <dd>
