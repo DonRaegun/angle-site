@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { business } from "@/content/business";
+
+const isTextInput = (el: EventTarget | null) =>
+  el instanceof HTMLElement && (el.matches("input, textarea, select") || el.isContentEditable);
+
+/** 모바일 하단 고정 전화·견적 버튼. 입력 중(키보드 열림)에는 숨겨 양식을 가리지 않는다. */
+export function MobileActionBar() {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const onIn = (e: FocusEvent) => isTextInput(e.target) && setHidden(true);
+    const onOut = () => setHidden(false);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle("keyboard-open", hidden);
+  }, [hidden]);
+
+  if (hidden) return null;
+
+  return (
+    <div
+      data-testid="action-bar"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white lg:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="mx-auto grid h-[var(--action-bar-h)] max-w-[1200px] grid-cols-2 gap-2 px-4 py-2">
+        {business.phone ? (
+          <a
+            href={`tel:${business.phone}`}
+            className="flex items-center justify-center rounded border border-navy font-bold text-navy"
+          >
+            전화 문의
+          </a>
+        ) : (
+          <span className="flex items-center justify-center rounded border border-line text-sm text-muted">
+            전화번호 준비 중
+          </span>
+        )}
+        <Link href="/quote" className="flex items-center justify-center rounded bg-navy font-bold text-white">
+          견적 문의
+        </Link>
+      </div>
+    </div>
+  );
+}

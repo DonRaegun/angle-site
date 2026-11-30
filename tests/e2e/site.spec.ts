@@ -1,0 +1,118 @@
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  "/",
+  "/products",
+  "/products/perforated-angle",
+  "/products/boltless-angle",
+  "/products/light-rack",
+  "/products/heavy-rack",
+  "/materials",
+  "/cases",
+  "/cases?product=heavy-rack",
+  "/cases/sample-1",
+  "/about",
+  "/quote",
+  "/design",
+  "/privacy",
+];
+
+const isMobileWidth = (w: number) => w < 1024;
+
+for (const path of pages) {
+  test(`${path}: 가로 스크롤 없음, 제목·canonical 있음`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  });
+}
+
+test("하단 고정바가 페이지 마지막 내용을 가리지 않음", async ({ page, viewport }) => {
+  await page.goto("/");
+  const bar = page.getByTestId("action-bar");
+  if (!isMobileWidth(viewport!.width)) {
+    await expect(bar).toBeHidden();
+    return;
+  }
+  await expect(bar).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footerBottom = await page.locator("footer").evaluate((el) => el.getBoundingClientRect().bottom);
+  const barTop = await bar.evaluate((el) => el.getBoundingClientRect().top);
+  expect(footerBottom).toBeLessThanOrEqual(barTop + 1);
+});
+
+test("하단 고정바 버튼이 터치하기 충분히 큼", async ({ page, viewport }) => {
+  test.skip(!isMobileWidth(viewport!.width), "데스크톱은 고정바 없음");
+  await page.goto("/");
+  const box = await page.getByTestId("action-bar").getByRole("link", { name: "견적 문의" }).boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+});
+
+test("모바일 메뉴: 열기, 이동, Esc 닫기", async ({ page, viewport }) => {
+  test.skip(!isMobileWidth(viewport!.width), "데스크톱은 상단 메뉴");
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "메뉴 열기" });
+  await toggle.click();
+  const menu = page.locator("#mobile-menu");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await menu.getByRole("link", { name: "시공사례" }).click();
+  await expect(page).toHaveURL(/\/cases$/);
+  await expect(menu).toBeHidden();
+});
+
+test("데스크톱 메뉴로 이동", async ({ page, viewport }) => {
+  test.skip(isMobileWidth(viewport!.width), "모바일은 햄버거 메뉴");
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "업체 소개" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test("시공사례 필터", async ({ page }) => {
+  await page.goto("/cases?product=heavy-rack");
+  await expect(page.getByRole("link", { name: /예시 사례 2/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /예시 사례 1/ })).toHaveCount(0);
+  await page.goto("/cases?product=heavy-rack&purpose=가정");
+  await expect(page.getByText("등록된 시공사례가 없습니다.")).toBeVisible();
+});
+
+// 스트리밍 시작 후 notFound()는 상태 200 + noindex가 Next.js 16 동작(docs: not-found.md "Status codes")
+test("없는 제품 주소는 찾을 수 없음 + noindex", async ({ page }) => {
+  await page.goto("/products/nope");
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+  await expect(page.getByText(/could not be found|찾을 수 없/)).toBeVisible();
+});
+
+test("SEO: sitemap·robots·구조화 데이터, 예시 사례는 sitemap 제외·noindex", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/products/heavy-rack");
+  expect(sitemap).not.toContain("/cases/sample-1");
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("sitemap.xml");
+
+  await page.goto("/");
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(ld["@type"]).toBe("LocalBusiness");
+  expect(JSON.stringify(ld)).not.toContain("미확정");
+
+  await page.goto("/cases/sample-1");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
+
+test("일반 페이지는 3D 라이브러리를 불러오지 않음", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("response", async (r) => {
+    if (r.request().resourceType() === "script") scripts.push(await r.text().catch(() => ""));
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(scripts.some((s) => s.includes("WebGLRenderer"))).toBe(false);
+});

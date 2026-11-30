@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
+/* 디자인 토큰 — 로고·브랜드 색을 받으면 여기만 바꾼다 */
+@theme {
+  --color-ink: #2b2f33;
+  --color-navy: #1f3a5f;
+  --color-navy-dark: #162b47;
+  --color-muted: #5b6470;
+  --color-line: #d9dde1;
+  --color-paper: #f4f5f6;
+  --color-warn: #b45309;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --radius-sm: 2px;
+  --radius: 4px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* 모바일 하단 고정바 높이 (본문 여백과 공유) */
+  --action-bar-h: 64px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* 하단 고정바가 본문 끝을 가리지 않도록 같은 높이만큼 여백 (lg 이상은 고정바 없음) */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(var(--action-bar-h) + env(safe-area-inset-bottom));
+  }
+  body.keyboard-open {
+    padding-bottom: 0;
+  }
 }
