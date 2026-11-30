@@ -44,9 +44,8 @@ export function Header() {
               ))}
             {business.phone && (
               <li className="ml-4 border-l border-line pl-5">
-                <a href={`tel:${business.phone}`} className="block leading-tight">
-                  <span className="block text-xs text-muted">전화 상담</span>
-                  <span className="text-[17px] font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
+                <a href={`tel:${business.phone}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-ink">
+                  전화 상담 <span className="text-[17px] font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
                 </a>
               </li>
             )}

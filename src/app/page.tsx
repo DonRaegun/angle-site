@@ -4,7 +4,7 @@ import { products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
 import { ButtonLink, Container, Eyebrow, SectionHead, TextLink } from "@/components/ui";
 import { CustomerPaths, DesignTeaser, ProductCatalog, ServiceSection } from "@/components/sections";
-import { HeroProductTabs } from "@/components/HeroProductTabs";
+import { HeroCarousel } from "@/components/HeroCarousel";
 import { CaseList } from "@/components/CaseList";
 import { ContactInfo } from "@/components/ContactInfo";
 
@@ -15,46 +15,50 @@ export default function Home() {
 
   return (
     <>
-      {/* 메인 배너: 왼쪽 헤드라인, 오른쪽 주력 제품 2종 탭(타공앵글·무볼트앵글, 자동 넘김) */}
+      {/* 메인 배너: 왼쪽 헤드라인, 오른쪽 주력 제품 2종 슬라이드(무볼트앵글·타공앵글) */}
       <section className="on-dark bg-navy-deep text-white">
-        <div className="grid lg:min-h-[540px] lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
-          <div className="flex flex-col justify-center px-4 py-12 sm:px-6 lg:py-16 lg:pr-12 lg:pl-[max(1.5rem,calc((100vw-1200px)/2+1.5rem))]">
-            <Eyebrow dark>대전 대덕구 · 철제앵글·랙 전문</Eyebrow>
-            <h1 className="text-[34px] font-extrabold leading-[1.2] sm:text-[44px] lg:text-[52px]">
-              공간에 맞춘
-              <br />
-              철제 앵글·랙 제작
-            </h1>
-            <p className="mt-5 max-w-[540px] text-[17px] text-steel-300">
-              볼트로 조립하는 타공앵글과 끼워 조립하는 무볼트앵글을 필요한 크기와 용도에 맞춰 제작합니다. 경량랙·중량랙, 자재
-              판매, 출장 설치도 상담해 드립니다.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/quote" variant="accent" className="min-h-[52px] px-8">
-                견적 문의
-              </ButtonLink>
-              {business.phone && (
-                <a
-                  href={`tel:${business.phone}`}
-                  className="inline-flex min-h-[52px] items-center justify-center rounded border border-white/60 px-6 font-bold tabular-nums hover:bg-white/10"
-                >
-                  전화 {business.phoneDisplay}
-                </a>
-              )}
+        <div className="relative">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-10 sm:px-6 lg:min-h-[460px] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:py-8 xl:px-20">
+            <div>
+              <Eyebrow dark>대전 대덕구 · 철제앵글·랙 전문</Eyebrow>
+              <h1 className="text-[34px] font-extrabold leading-[1.2] sm:text-[44px] lg:text-[52px]">
+                공간에 맞춘
+                <br />
+                철제 앵글·랙 제작
+              </h1>
+              <p className="mt-5 text-[17px] text-steel-300">
+                필요한 크기와 용도에 맞춰 제작합니다.
+                <br />
+                제품 및 자재 판매부터 출장 설치까지 상담해 드립니다.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href="/quote" variant="accent" className="min-h-[52px] px-8 text-[17px]">
+                  견적 문의
+                </ButtonLink>
+                {business.phone && (
+                  <a
+                    href={`tel:${business.phone}`}
+                    className="inline-flex min-h-[52px] items-center justify-center rounded border-2 border-white px-6 text-[17px] font-bold tabular-nums hover:bg-white/10"
+                  >
+                    전화 상담 {business.phoneDisplay}
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="bg-white/[0.04] px-4 pt-2 pb-6 sm:px-6 lg:py-8 lg:pr-[max(1.5rem,calc((100vw-1200px)/2+1.5rem))] lg:pl-10">
-            <HeroProductTabs />
+            <HeroCarousel />
           </div>
         </div>
         {/* 제품 바로가기 — 배너 아래 전체 폭 */}
-        <nav aria-label="제품 바로가기" className="border-t border-white/10">
-          <ul className="mx-auto grid max-w-[1200px] grid-cols-2 sm:grid-cols-4">
+        <nav aria-label="제품 바로가기" className="bg-navy">
+          <ul className="mx-auto grid max-w-[1200px] grid-cols-2 sm:grid-cols-4 sm:py-2">
             {products.map((p, i) => (
-              <li key={p.slug} className={`border-white/10 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t sm:border-t-0" : ""} sm:border-l sm:first:border-l-0`}>
+              <li
+                key={p.slug}
+                className={`border-white/25 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t sm:border-t-0" : ""} sm:border-l sm:first:border-l-0`}
+              >
                 <Link
                   href={`/products/${p.slug}`}
-                  className="flex min-h-12 items-center justify-between px-4 font-bold sm:min-h-16 text-steel-300 hover:bg-white/5 hover:text-white sm:px-6"
+                  className="flex min-h-12 items-center justify-center gap-3 text-[17px] font-bold text-white hover:underline sm:text-[19px]"
                 >
                   {p.name}
                   <span aria-hidden="true">→</span>

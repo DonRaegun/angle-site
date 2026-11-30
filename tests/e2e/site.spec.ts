@@ -75,22 +75,21 @@ test("데스크톱 메뉴로 이동", async ({ page, viewport }) => {
   await expect(page).toHaveURL(/\/about$/);
 });
 
-test("메인 배너 주력 제품 탭: 클릭·방향키로 전환, 자동 넘김 멈춤", async ({ page }) => {
+test("메인 배너 주력 제품 슬라이드: 멈춤, 다음·점 버튼으로 전환", async ({ page }) => {
   await page.goto("/");
-  const bolt = page.getByRole("tab", { name: /타공앵글/ });
-  const boltless = page.getByRole("tab", { name: /무볼트앵글/ });
-  const panel = page.getByRole("tabpanel");
-  await expect(bolt).toHaveAttribute("aria-selected", "true");
-  await expect(panel.getByRole("link", { name: /타공앵글 보기/ })).toBeVisible();
+  const carousel = page.getByRole("region", { name: "주력 제품" });
+  const card = (href: string) => carousel.locator(`a[href="${href}"]`);
+  await carousel.getByRole("button", { name: "자동 넘김 멈춤" }).click();
+  await expect(carousel.getByRole("button", { name: "자동 넘김 시작" })).toBeVisible();
+  await expect(card("/products/boltless-angle")).toBeVisible();
 
-  await boltless.click();
-  await expect(boltless).toHaveAttribute("aria-selected", "true");
-  await expect(panel.getByRole("link", { name: /무볼트앵글 보기/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "자동 넘김 시작" })).toBeVisible();
+  // 화면 폭에 따라 화살표 위치가 달라 보이는 쪽을 누른다
+  await carousel.getByRole("button", { name: "다음 제품" }).locator("visible=true").click();
+  await expect(card("/products/perforated-angle")).toBeVisible();
+  await expect(card("/products/boltless-angle")).toHaveCount(0);
 
-  await page.keyboard.press("ArrowRight");
-  await expect(bolt).toHaveAttribute("aria-selected", "true");
-  await expect(bolt).toBeFocused();
+  await carousel.getByRole("button", { name: "무볼트앵글 보기" }).click();
+  await expect(card("/products/boltless-angle")).toBeVisible();
 });
 
 test("시공사례 필터", async ({ page }) => {
