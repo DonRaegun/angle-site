@@ -21,7 +21,8 @@ export async function generateMetadata(props: PageProps<"/cases/[slug]">): Promi
     description,
     alternates: { canonical: `/cases/${c.slug}` },
     openGraph: { title: c.title, description, images: c.images[0] ? [c.images[0].src] : undefined },
-    robots: c.isSample ? { index: false } : undefined,
+    // robots 키를 undefined로 넣으면 레이아웃의 공개 전 noindex를 덮어쓴다 — 예시 사례일 때만 넣음
+    ...(c.isSample ? { robots: { index: false } } : {}),
   };
 }
 
