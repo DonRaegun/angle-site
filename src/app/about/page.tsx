@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, orElse } from "@/content/business";
+import { business, isTBD, orElse } from "@/content/business";
 import { products } from "@/content/products";
 import { Container, PageTitle } from "@/components/ui";
 import { ServiceSection } from "@/components/sections";
@@ -58,7 +58,19 @@ export default function AboutPage() {
           {orElse(business.serviceArea, "출장 가능 지역과 비용은 설치 지역과 작업 조건에 따라 상담해 드립니다.")}
         </p>
         <h2 className="text-[24px] font-extrabold lg:text-[28px]">연락처·오시는 길</h2>
-        <ContactInfo />
+        <div>
+          <ContactInfo />
+          {/* 구글 지도 임베드는 API 키 없이 주소만으로 된다. 네이버 지도 임베드는 API 키가 필요해 네이버는 링크로만 둔다. */}
+          {!isTBD(business.address) && (
+            <iframe
+              title={`${business.name} 위치 지도`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(business.address)}&z=17&hl=ko&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="mt-6 aspect-[4/3] w-full border border-line sm:aspect-[16/9]"
+            />
+          )}
+        </div>
       </Container>
     </>
   );
