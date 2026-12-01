@@ -87,7 +87,8 @@ export function validateQuote(
 
   const max = { bays: 50, width: MAX_MM, depth: MAX_MM, height: MAX_MM, tiers: 30, quantity: 999 };
   const items: QuoteItem[] = [];
-  for (let i = 0; i < MAX_ITEMS; i++) {
+  // '기타' 문의는 화면에서 제품·크기 칸을 숨기므로 남아 있던 값도 무시한다
+  for (let i = 0; inquiryType !== "other" && i < MAX_ITEMS; i++) {
     const product = get(`product.${i}`);
     const layout = pick(get(`layout.${i}`), layouts) ?? "";
     const item = { product: productSlugs.includes(product) ? (product as ProductSlug) : "", layout } as QuoteItem;

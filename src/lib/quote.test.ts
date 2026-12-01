@@ -67,6 +67,13 @@ describe("validateQuote", () => {
     });
   });
 
+  it("'기타' 문의는 숨겨진 제품·크기 값(잘못된 값 포함)을 무시", () => {
+    expect(validateQuote(form({ ...base, inquiryType: "other", "width.0": "abc", "tiers.0": "4" }), slugs)).toMatchObject({
+      ok: true,
+      value: { items: [] },
+    });
+  });
+
   it("목록에 없는 받는 방법은 빈 값으로", () => {
     expect(validateQuote(form({ ...base, receiveMode: "y" }), slugs)).toMatchObject({ ok: true, value: { receiveMode: "" } });
   });

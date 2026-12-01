@@ -52,7 +52,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
     errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${f}-error` } : {};
 
   return (
-    <form ref={formRef} action={action} noValidate className="grid gap-10">
+    <form ref={formRef} action={action} noValidate className="group/form grid gap-10 [counter-reset:step]">
       {/* 스팸 봇용 숨김 칸 — 사람은 보지도 채우지도 않는다 */}
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label>
@@ -60,7 +60,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         </label>
       </div>
 
-      <Fieldset step={1} title="연락처" note="견적 안내를 위해 연락드릴 번호를 알려 주세요.">
+      <Fieldset title="연락처" note="견적 안내를 위해 연락드릴 번호를 알려 주세요.">
         <Choices name="customerType" legend="고객 구분" options={customerTypes} value={v("customerType") || "personal"} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="이름" required error={errors.name} id="name">
@@ -85,7 +85,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         </Field>
       </Fieldset>
 
-      <Fieldset step={2} title="문의 내용">
+      <Fieldset title="문의 내용">
         <Choices
           name="inquiryType"
           legend="문의 유형"
@@ -96,9 +96,10 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         />
       </Fieldset>
 
+      {/* 문의 유형이 '기타'면 제품·크기 단계를 숨긴다 (서버도 이때 크기를 무시) */}
       <Fieldset
-        step={3}
         title="제품·크기"
+        className="group-has-[input[name=inquiryType][value=other]:checked]/form:hidden"
         note={
           <>
             치수만 알려 주시면 바로 견적을 안내해 드립니다. 대략적인 크기도 괜찮습니다.{" "}
@@ -179,14 +180,14 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         )}
       </Fieldset>
 
-      <Fieldset step={4} title="받는 방법">
+      <Fieldset title="받는 방법">
         <Choices name="receiveMode" legend="받는 방법" hideLegend options={receiveModes} value={v("receiveMode")} />
         <Field label="설치 지역" hint="출장 설치라면 동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
           <input id="region" name="region" defaultValue={v("region")} className={input} />
         </Field>
       </Fieldset>
 
-      <Fieldset step={5} title="사진·추가 내용" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
+      <Fieldset title="사진·추가 내용" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
         <div>
           <p className="mb-2 font-bold">
             사진 <span className="font-normal text-muted">(최대 {MAX_PHOTOS}장)</span>
@@ -300,11 +301,15 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
 const input =
   "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base text-ink placeholder:text-steel-300 focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
 
-function Fieldset({ step, title, note, children }: { step: number; title: string; note?: ReactNode; children: ReactNode }) {
+// 단계 번호는 CSS 카운터 — 숨긴 단계는 세지 않아 번호가 건너뛰지 않는다
+function Fieldset({ title, note, className = "", children }: { title: string; note?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-5">
+    <fieldset className={`grid gap-5 [counter-increment:step] ${className}`}>
       <legend className="mb-1 flex items-baseline gap-3">
-        <span className="font-extrabold tabular-nums text-steel-300">{String(step).padStart(2, "0")}</span>
+        <span
+          aria-hidden="true"
+          className="font-extrabold tabular-nums text-steel-300 before:content-[counter(step,decimal-leading-zero)]"
+        />
         <span className="text-[22px] font-extrabold">{title}</span>
       </legend>
       {note && <p className="-mt-2 text-[15px] text-muted">{note}</p>}

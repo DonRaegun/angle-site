@@ -111,6 +111,12 @@ test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(
   await submit.click();
   await expect(page.getByRole("status")).toContainText("온라인 접수는 아직 준비 중");
   await expect(page.getByLabel(/^가로/)).toHaveValue("1,200"); // 제출 뒤에도 입력 유지
+
+  // '기타' 문의면 제품·크기 단계를 숨기고, 다른 유형으로 바꾸면 다시 보임
+  await page.getByRole("radio", { name: "기타" }).check({ force: true });
+  await expect(page.getByLabel(/^가로/)).toBeHidden();
+  await page.getByRole("radio", { name: "맞춤 제작" }).check({ force: true });
+  await expect(page.getByLabel(/^가로/)).toBeVisible();
 });
 
 test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ page }) => {
