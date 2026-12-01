@@ -20,6 +20,23 @@ export const customerTypes = [
   { value: "business", label: "사업체" },
 ] as const;
 
+// 고객 구분별 설치 장소 — 개인과 사업체에 서로 다른 선택지를 보여 준다
+export const homePlaces = [
+  { value: "balcony", label: "베란다" },
+  { value: "utility", label: "다용도실" },
+  { value: "room", label: "드레스룸·방" },
+  { value: "home-storage", label: "창고" },
+  { value: "home-other", label: "기타" },
+] as const;
+export const bizPlaces = [
+  { value: "warehouse", label: "창고·물류" },
+  { value: "cold-storage", label: "저온창고" },
+  { value: "store", label: "매장" },
+  { value: "factory", label: "공장·작업장" },
+  { value: "office", label: "사무실" },
+  { value: "biz-other", label: "기타" },
+] as const;
+
 type InquiryType = (typeof inquiryTypes)[number]["value"];
 type ReceiveMode = (typeof receiveModes)[number]["value"];
 type CustomerType = (typeof customerTypes)[number]["value"];
@@ -28,8 +45,12 @@ type Layout = (typeof layouts)[number]["value"];
 export type QuoteInput = {
   customerType: CustomerType;
   name: string;
-  company: string;
   phone: string; // 숫자만
+  place: string; // 설치 장소 — 고객 구분에 맞는 선택지만
+  // 사업체만 (개인이면 빈 값)
+  company: string;
+  taxInvoice: boolean; // 세금계산서 발행 필요
+  dueDate: string; // 희망 납기 (자유 입력)
   inquiryType: InquiryType;
   items: QuoteItem[]; // 제품 줄 — 다른 제품·크기·연결형을 여러 개 원할 수 있음. 빈 줄은 뺀다
   receiveMode: ReceiveMode | "";
@@ -112,13 +133,18 @@ export function validateQuote(
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
+  const customerType = pick(get("customerType"), customerTypes) ?? "personal";
+  const biz = customerType === "business";
   return {
     ok: true,
     value: {
-      customerType: pick(get("customerType"), customerTypes) ?? "personal",
+      customerType,
       name,
-      company: text("company", 50),
       phone,
+      place: pick(get("place"), biz ? bizPlaces : homePlaces) ?? "",
+      company: biz ? text("company", 50) : "",
+      taxInvoice: biz && get("taxInvoice") === "on",
+      dueDate: biz ? text("dueDate", 30) : "",
       inquiryType: inquiryType!,
       items,
       receiveMode: pick(get("receiveMode"), receiveModes) ?? "",

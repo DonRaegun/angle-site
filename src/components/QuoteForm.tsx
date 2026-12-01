@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
 import { assemblyAngle, products } from "@/content/products";
-import { customerTypes, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
+import { bizPlaces, customerTypes, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
 const initial: QuoteState = { status: "idle" };
@@ -63,7 +63,18 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
       <Fieldset title="연락처" note="견적 안내를 위해 연락드릴 번호를 알려 주세요.">
         <Choices name="customerType" legend="고객 구분" options={customerTypes} value={v("customerType") || "personal"} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="이름" required error={errors.name} id="name">
+          <Field
+            label={
+              <>
+                {/* 사업체를 고르면 '담당자 이름'으로 */}
+                <span className="group-has-[input[name=customerType][value=business]:checked]/form:hidden">이름</span>
+                <span className="hidden group-has-[input[name=customerType][value=business]:checked]/form:inline">담당자 이름</span>
+              </>
+            }
+            required
+            error={errors.name}
+            id="name"
+          >
             <input id="name" name="name" autoComplete="name" defaultValue={v("name")} className={input} {...err("name")} />
           </Field>
           <Field label="연락처" required error={errors.phone} id="phone">
@@ -80,9 +91,19 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
             />
           </Field>
         </div>
-        <Field label="업체명" hint="사업체라면 적어 주세요" id="company">
-          <input id="company" name="company" autoComplete="organization" defaultValue={v("company")} className={input} />
-        </Field>
+        {/* 사업체를 고른 경우에만 (CSS만으로) — 개인이면 서버도 이 값들을 무시 */}
+        <div className="hidden gap-4 border-l-4 border-navy bg-paper p-4 group-has-[input[name=customerType][value=business]:checked]/form:grid sm:grid-cols-2">
+          <Field label="업체명" id="company">
+            <input id="company" name="company" autoComplete="organization" defaultValue={v("company")} className={input} />
+          </Field>
+          <Field label="희망 납기" hint="예: 12월 20일까지, 이번 달 안" id="dueDate">
+            <input id="dueDate" name="dueDate" defaultValue={v("dueDate")} className={input} />
+          </Field>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold sm:col-span-2">
+            <input type="checkbox" name="taxInvoice" defaultChecked={v("taxInvoice") === "on"} className="size-5 accent-navy" />
+            세금계산서 발행이 필요합니다
+          </label>
+        </div>
       </Fieldset>
 
       <Fieldset title="문의 내용">
@@ -94,6 +115,13 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           value={v("inquiryType")}
           error={errors.inquiryType}
         />
+        {/* 설치 장소: 개인은 집 안 공간, 사업체는 사업장 종류 */}
+        <div className="group-has-[input[name=customerType][value=business]:checked]/form:hidden">
+          <Choices name="place" groupId="place-home" legend="설치 장소" options={homePlaces} value={v("place")} />
+        </div>
+        <div className="hidden group-has-[input[name=customerType][value=business]:checked]/form:block">
+          <Choices name="place" groupId="place-biz" legend="설치 장소" options={bizPlaces} value={v("place")} />
+        </div>
       </Fieldset>
 
       {/* 문의 유형이 '기타'면 제품·크기 단계를 숨긴다 (서버도 이때 크기를 무시) */}
@@ -155,6 +183,11 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                   error={errors[`color.${i}`]}
                 />
               </div>
+              {/* 무볼트앵글을 고른 줄에만: 가로·깊이는 정해진 규격이라는 안내 */}
+              <p className="hidden border-l-4 border-navy bg-paper p-3 text-sm group-has-[option[value=boltless-angle]:checked]/row:block">
+                무볼트앵글은 가로·깊이를 100mm 단위 규격에서 고르고, 높이는 단별로 조절합니다. 적어 주신 크기에 맞는 규격으로 안내해
+                드립니다.
+              </p>
               {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
               <div className="hidden group-has-[input[value=connected]:checked]/row:grid gap-2 border-l-4 border-navy bg-paper p-3 sm:grid-cols-[10rem_1fr] sm:items-end sm:gap-4">
                 <Field label="연결 칸 수" unit="칸" error={errors[`bays.${i}`]} id={`bays.${i}`}>
@@ -346,7 +379,7 @@ function Field({
   children,
 }: {
   id: string;
-  label: string;
+  label: ReactNode;
   required?: boolean;
   hint?: string;
   unit?: string;
@@ -378,6 +411,7 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
 /** 버튼처럼 보이는 라디오 묶음 */
 function Choices({
   name,
+  groupId = name,
   legend,
   options,
   value,
@@ -387,6 +421,8 @@ function Choices({
   hideLegend,
 }: {
   name: string;
+  /** 같은 name을 두 묶음이 나눠 쓸 때 id가 겹치지 않게 */
+  groupId?: string;
   legend: string;
   options: readonly { value: string; label: string }[];
   value: string;
@@ -398,11 +434,11 @@ function Choices({
   return (
     <div
       role="radiogroup"
-      aria-labelledby={`${name}-label`}
+      aria-labelledby={`${groupId}-label`}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? `${name}-error` : undefined}
+      aria-describedby={error ? `${groupId}-error` : undefined}
     >
-      <p id={`${name}-label`} className={hideLegend ? "sr-only" : "mb-1.5 font-bold"}>
+      <p id={`${groupId}-label`} className={hideLegend ? "sr-only" : "mb-1.5 font-bold"}>
         {legend}
         {required && <span className="ml-1 text-accent">(필수)</span>}
       </p>
@@ -423,7 +459,7 @@ function Choices({
           </label>
         ))}
       </div>
-      <ErrorText id={name} error={error} />
+      <ErrorText id={groupId} error={error} />
     </div>
   );
 }

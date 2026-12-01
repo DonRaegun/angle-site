@@ -82,6 +82,22 @@ describe("validateQuote", () => {
     ).toMatchObject({ ok: true, value: { items: [{ product: "heavy-rack", angleSize: "", color: "" }] } });
   });
 
+  it("개인/사업체: 각자 설치 장소만 받고, 업체명·세금계산서·납기는 사업체만", () => {
+    const biz = validateQuote(
+      form({ ...base, customerType: "business", place: "cold-storage", company: "가나상사", taxInvoice: "on", dueDate: "12월 20일" }),
+      slugs,
+    );
+    expect(biz).toMatchObject({
+      ok: true,
+      value: { customerType: "business", place: "cold-storage", company: "가나상사", taxInvoice: true, dueDate: "12월 20일" },
+    });
+
+    // 사업체에서 개인으로 바꾸면 숨겨진 사업체 칸·사업체용 장소는 무시
+    const home = validateQuote(form({ ...base, place: "cold-storage", company: "가나상사", taxInvoice: "on", dueDate: "x" }), slugs);
+    expect(home).toMatchObject({ ok: true, value: { customerType: "personal", place: "", company: "", taxInvoice: false, dueDate: "" } });
+    expect(validateQuote(form({ ...base, place: "balcony" }), slugs)).toMatchObject({ ok: true, value: { place: "balcony" } });
+  });
+
   it("'기타' 문의는 숨겨진 제품·크기 값(잘못된 값 포함)을 무시", () => {
     expect(validateQuote(form({ ...base, inquiryType: "other", "width.0": "abc", "tiers.0": "4" }), slugs)).toMatchObject({
       ok: true,
