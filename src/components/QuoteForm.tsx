@@ -193,7 +193,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                 <dt className="font-bold">단수</dt>
                 <dd className="text-muted">필요한 선반 개수</dd>
                 <dt className="font-bold">칸</dt>
-                <dd className="text-muted">기둥과 기둥 사이 한 구간. 옆으로 이어 붙이면 2칸, 3칸</dd>
+                <dd className="text-muted">선반과 선반 사이 공간. 4단이면 3칸입니다 (단수와 다름)</dd>
               </dl>
               <p className="mt-2 text-muted">단위는 mm로 적어 주세요. 대략적인 크기도 괜찮습니다.</p>
             </details>
@@ -223,7 +223,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                     ))}
                   </select>
                 </Field>
-                <Choices name={`layout.${i}`} legend="구성" hint="여러 칸을 옆으로 이어 붙이면 연결형" options={layouts} value={v(`layout.${i}`)} />
+                <Choices name={`layout.${i}`} legend="구성" hint="여러 개를 옆으로 이어 붙이면 연결형" options={layouts} value={v(`layout.${i}`)} />
               </div>
               {/* 조립식앵글을 고른 줄에만 보임 (CSS만으로) */}
               <div className="hidden gap-4 border-l-4 border-navy bg-paper p-3 group-has-[option[value=assembly-angle]:checked]/row:grid sm:grid-cols-2">
@@ -250,10 +250,10 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
               </p>
               {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
               <div className="hidden group-has-[input[value=connected]:checked]/row:grid gap-2 border-l-4 border-navy bg-paper p-3 sm:grid-cols-[10rem_1fr] sm:items-end sm:gap-4">
-                <Field label="연결 칸 수" unit="칸" error={errors[`bays.${i}`]} id={`bays.${i}`}>
+                <Field label="연결 개수" unit="개" error={errors[`bays.${i}`]} id={`bays.${i}`}>
                   <input id={`bays.${i}`} name={`bays.${i}`} inputMode="numeric" defaultValue={v(`bays.${i}`)} className={input} {...err(`bays.${i}`)} />
                 </Field>
-                <p className="text-sm text-muted sm:pb-3">칸 = 기둥 사이 한 구간 (단수와 다름). 가로에는 이어 붙인 전체 길이를 적어 주세요.</p>
+                <p className="text-sm text-muted sm:pb-3">연결형은 가로에 이어 붙인 전체 길이를 적어 주세요.</p>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {(

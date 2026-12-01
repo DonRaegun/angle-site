@@ -200,6 +200,7 @@ export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | 
     { title: "깊이", body: "물품을 올리는 데 필요한 폭" },
     { title: "높이", body: "원하는 선반 전체 높이" },
     { title: "단수", body: "필요한 선반 개수" },
+    { title: "칸", body: "선반과 선반 사이 공간. 4단이면 3칸입니다 (단수와 다름)" },
   ];
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:items-center">

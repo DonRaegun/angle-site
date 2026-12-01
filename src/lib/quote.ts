@@ -70,7 +70,7 @@ export type QuoteInput = {
 export type QuoteItem = {
   product: ProductSlug | "";
   layout: Layout | "";
-  bays: number | null; // 연결형 칸 수
+  bays: number | null; // 연결형 연결 개수
   angleSize: string; // 조립식앵글 규격(620·420), 그 외 제품은 ""
   color: string; // 조립식앵글 색상 값, 그 외 제품은 ""
   width: number | null; // mm, 연결형은 전체 길이
@@ -137,7 +137,7 @@ export function validateQuote(
       if (v === "bad") errors[`${k}.${i}`] = "숫자만 입력해 주세요.";
       item[k] = v === "bad" ? null : v;
     }
-    if (layout !== "connected") item.bays = null; // 단독으로 바꾼 뒤 남은 칸 수는 무시
+    if (layout !== "connected") item.bays = null; // 단독으로 바꾼 뒤 남은 연결 개수는 무시
     if (item.product || item.layout || item.angleSize || item.color || numKeys.some((k) => item[k] !== null)) items.push(item);
   }
 

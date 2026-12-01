@@ -40,7 +40,7 @@ describe("validateQuote", () => {
     }
   });
 
-  it("여러 제품 줄: 빈 줄은 빼고, 연결형만 칸 수를 남김, 모르는 제품은 빈 값", () => {
+  it("여러 제품 줄: 빈 줄은 빼고, 연결형만 연결 개수를 남김, 모르는 제품은 빈 값", () => {
     const r = validateQuote(
       form({
         ...base,
