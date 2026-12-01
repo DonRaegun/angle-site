@@ -101,11 +101,11 @@ export function ProcessSection() {
         <ol className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 lg:mt-10 lg:grid-cols-4 lg:gap-0">
           {steps.map((s, i) => (
             <li key={s.title} className="border-t-2 border-white/30 pt-5 lg:pr-8">
-              <span className="text-[32px] leading-none font-extrabold text-white/25 tabular-nums lg:text-[40px]">
+              <span className="text-[32px] leading-none font-extrabold text-white/40 tabular-nums lg:text-[40px]">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <p className="mt-2 text-lg font-bold lg:mt-3 lg:text-xl">{s.title}</p>
-              <p className="mt-1.5 break-keep text-sm text-steel-200 lg:mt-2 lg:text-[15px]">{s.body}</p>
+              <p className="mt-1.5 break-keep text-[15px] text-white/90 lg:mt-2">{s.body}</p>
             </li>
           ))}
         </ol>

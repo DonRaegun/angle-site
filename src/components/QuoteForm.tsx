@@ -27,6 +27,9 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
   const values: Record<string, string> = state.status === "idle" ? { inquiryType: type, "product.0": product } : state.values;
   const errors = state.status === "error" ? state.errors : {};
   const v = (k: string) => values[k] ?? "";
+  const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color)\.\d+$/;
+  const itemsOpen =
+    Object.keys(values).some((k) => rowKey.test(k) && values[k]) || Object.keys(errors).some((k) => rowKey.test(k));
 
   // 오류가 나면 첫 번째 잘못된 칸으로 이동
   useEffect(() => {
@@ -128,15 +131,31 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
       <Fieldset
         title="제품·크기"
         className="group-has-[input[name=inquiryType][value=other]:checked]/form:hidden"
-        note={
-          <>
-            치수만 알려 주시면 바로 견적을 안내해 드립니다. 대략적인 크기도 괜찮습니다.{" "}
-            <a href="#dimension-guide" className="font-bold text-navy underline">
-              치수 재는 법
-            </a>
-          </>
-        }
+        note="제품을 정하지 못하셨으면 비워 두셔도 됩니다. 치수를 알려 주시면 바로 견적을 안내해 드립니다."
       >
+        {/* 칸이 많아 보이면 부담되므로 기본은 접어 둔다. 값·오류가 있거나 제품 페이지에서 왔으면 펼친 채로 */}
+        <details open={itemsOpen} className="group/details">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between border border-navy px-4 font-bold text-navy [&::-webkit-details-marker]:hidden">
+            제품·크기 자세히 적기
+            <span aria-hidden="true" className="transition-transform group-open/details:rotate-180">
+              ▾
+            </span>
+          </summary>
+          <div className="mt-4 grid gap-4">
+            <details className="bg-paper px-4 py-3 text-[15px]">
+              <summary className="cursor-pointer font-bold text-navy">치수 재는 법 보기</summary>
+              <dl className="mt-3 grid grid-cols-[3rem_1fr] gap-x-3 gap-y-1.5">
+                <dt className="font-bold">가로</dt>
+                <dd className="text-muted">설치할 공간의 너비</dd>
+                <dt className="font-bold">깊이</dt>
+                <dd className="text-muted">물건을 올리는 데 필요한 폭 (벽에서 앞쪽까지)</dd>
+                <dt className="font-bold">높이</dt>
+                <dd className="text-muted">원하는 선반 전체 높이</dd>
+                <dt className="font-bold">단수</dt>
+                <dd className="text-muted">필요한 선반 개수</dd>
+              </dl>
+              <p className="mt-2 text-muted">단위는 mm로 적어 주세요. 대략적인 크기도 괜찮습니다.</p>
+            </details>
         <ol className="grid gap-4">
           {rows.map((id, i) => (
             <li key={id} className="group/row grid gap-4 border border-line bg-white p-4 sm:p-5">
@@ -229,6 +248,8 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
             <span aria-hidden="true">+</span> 다른 제품·크기 추가
           </button>
         )}
+          </div>
+        </details>
       </Fieldset>
 
       <Fieldset title="받는 방법">

@@ -4,21 +4,22 @@ import { navItems } from "./nav";
 
 export function Footer() {
   return (
-    <footer className="on-dark bg-navy-deep text-steel-300">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:py-16">
+    <footer className="on-dark bg-navy-deep text-steel-200">
+      <div className="mx-auto grid max-w-[1200px] gap-7 px-4 py-10 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
         <div>
           <p className="text-2xl font-extrabold text-white">{business.name}</p>
           <p className="mt-1">{business.tagline}</p>
           {business.phone && (
-            <a href={`tel:${business.phone}`} className="mt-5 block text-2xl font-extrabold tabular-nums text-white">
+            <a href={`tel:${business.phone}`} className="mt-3 block text-2xl font-extrabold tabular-nums text-white lg:mt-5">
               {business.phoneDisplay}
             </a>
           )}
         </div>
 
         <nav aria-label="하단 메뉴">
-          <p className="font-bold text-white">바로가기</p>
-          <ul className="mt-3 grid grid-cols-2 gap-x-6">
+          <p className="sr-only font-bold text-white lg:not-sr-only">바로가기</p>
+          {/* 휴대폰은 한 줄로 흘려 써서 높이를 줄인다 */}
+          <ul className="flex flex-wrap gap-x-5 lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-6">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="inline-flex min-h-11 items-center hover:text-white">
@@ -31,7 +32,7 @@ export function Footer() {
 
         <div>
           <p className="font-bold text-white">사업자 정보</p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
             <dt>상호</dt>
             <dd>{business.name}</dd>
             <dt>대표</dt>
@@ -45,10 +46,7 @@ export function Footer() {
             )}
             <dt>주소</dt>
             <dd>{business.address}</dd>
-            <dt>전화</dt>
-            <dd>
-              {business.phoneDisplay}
-            </dd>
+            {/* 전화번호는 위에 크게 있으므로 여기서는 생략 */}
           </dl>
         </div>
       </div>

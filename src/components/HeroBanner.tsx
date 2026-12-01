@@ -410,7 +410,7 @@ export function HeroBanner() {
                 aria-label={`${s.name} 보기`}
                 aria-current={index === i ? "true" : undefined}
                 aria-controls={carouselId}
-                className="grid size-8 place-items-center"
+                className="grid size-11 place-items-center"
               >
                 <span
                   className={`size-2.5 rounded-full ${index === i ? "bg-white" : "bg-[#718296]"}`}
@@ -428,7 +428,7 @@ export function HeroBanner() {
                     ? "자동 전환 재생"
                     : "자동 전환 일시 정지"
               }
-              className="grid size-9 place-items-center text-sm text-[#d3d9df] hover:text-white disabled:opacity-40"
+              className="grid size-11 place-items-center text-sm text-[#d3d9df] hover:text-white disabled:opacity-40"
             >
               {paused || reduced ? "▶" : "Ⅱ"}
             </button>

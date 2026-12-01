@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { business } from "@/content/business";
 import { Container, PageTitle, TextLink } from "@/components/ui";
-import { DimensionGuide } from "@/components/sections";
 import { QuoteForm, QuoteFormFromParams } from "@/components/QuoteForm";
 
 export const metadata: Metadata = {
@@ -45,7 +44,7 @@ export default function QuotePage() {
           </div>
         </aside>
 
-        <section aria-label="견적 문의 양식">
+        <section id="quote-form" aria-label="견적 문의 양식" className="scroll-mt-20">
           {/* 주소의 ?type=·?product= 를 읽는 부분만 클라이언트에서 — 미리 그려 둔 화면은 빈 양식 */}
           <Suspense fallback={<QuoteForm />}>
             <QuoteFormFromParams />
@@ -53,11 +52,6 @@ export default function QuotePage() {
         </section>
       </Container>
 
-      <section id="dimension-guide" className="scroll-mt-20 border-t border-line bg-paper">
-        <Container className="py-12 lg:py-16">
-          <DimensionGuide />
-        </Container>
-      </section>
     </>
   );
 }

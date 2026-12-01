@@ -106,6 +106,8 @@ test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(
 
   await page.getByLabel(/^이름/).fill("테스트");
   await page.getByLabel(/^연락처/).fill("010-1234-5678");
+  await expect(page.getByLabel(/^가로/)).toBeHidden(); // 제품·크기는 기본으로 접혀 있음
+  await page.getByText("제품·크기 자세히 적기").click();
   await page.getByLabel(/^가로/).fill("1,200");
   await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
   await submit.click();

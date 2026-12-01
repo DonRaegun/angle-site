@@ -31,6 +31,9 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   if (!p) notFound();
   const related = filterCases(cases, p.slug).slice(0, 3);
 
+  const known = p.sections.filter((s) => s.body !== TBD);
+  const unknown = p.sections.filter((s) => s.body === TBD);
+
   return (
     <>
       <section className="border-b border-line bg-paper">
@@ -72,9 +75,9 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             </p>
           </div>
           {p.image ? (
-            <Photo img={p.image} eager className="lg:order-1" />
+            <Photo img={p.image} eager className="order-first lg:order-1" />
           ) : (
-            <ProductDrawing slug={p.slug} className="lg:order-1" />
+            <ProductDrawing slug={p.slug} className="order-first lg:order-1" />
           )}
         </Container>
       </section>
@@ -106,16 +109,21 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_16rem] lg:py-20">
         <section>
           <SectionHead eyebrow="제품 정보" title="구조와 규격" />
-          <dl className="border-t-2 border-navy">
-            {p.sections.map((s) => (
-              <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
-                <dt className="font-bold">{s.title}</dt>
-                {/* 미확정 항목은 "[미확정]" 대신 상담 안내로 표시 */}
-                <dd className={s.body === TBD ? "text-muted" : ""}>{s.body === TBD ? CONSULT : s.body.replace(TBD, CONSULT)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-[15px] text-muted">세부 규격은 확인 후 안내해 드립니다. 궁금한 점은 전화로 문의해 주세요.</p>
+          {/* 전부 미확정인 항목은 줄째로 숨긴다 ("상담 시 안내" 줄이 여러 개 이어지지 않게). 일부만 미확정이면 그 부분만 상담 안내로 */}
+          {known.length > 0 && (
+            <dl className="border-t-2 border-navy">
+              {known.map((s) => (
+                <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+                  <dt className="font-bold">{s.title}</dt>
+                  <dd>{s.body.replace(TBD, CONSULT)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="mt-4 text-[15px] text-muted">
+            {unknown.length > 0 && `${unknown.map((s) => s.title).join(", ")} 등 `}세부 규격은 상담 시 안내해 드립니다. 궁금한 점은 전화로
+            문의해 주세요.
+          </p>
         </section>
         <nav aria-label="다른 제품" className="lg:pt-2">
           <p className="font-bold">다른 제품</p>

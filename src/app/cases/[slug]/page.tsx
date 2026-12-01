@@ -30,6 +30,11 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
   if (!c) notFound();
   const product = c.product ? productBySlug(c.product) : undefined;
   const [main, ...rest] = c.images;
+  // 다른 사례 3건 — 같은 제품 먼저 (사례를 보고 끝나지 않게)
+  const others = cases
+    .filter((o) => o.slug !== c.slug && !o.isSample)
+    .sort((a, b) => Number(b.product === c.product && !!c.product) - Number(a.product === c.product && !!c.product))
+    .slice(0, 3);
 
   return (
     <Container className="py-10 lg:py-14">
@@ -102,7 +107,7 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
               <p className="mt-2 text-muted">{c.work}</p>
             </div>
           )}
-          <ButtonLink href="/quote" variant="accent" className="mt-8 w-full">
+          <ButtonLink href={c.product ? `/quote?type=custom&product=${c.product}` : "/quote?type=custom"} variant="accent" className="mt-8 w-full">
             비슷한 제작 견적 문의
           </ButtonLink>
           <TextLink href="/cases" className="mt-3">
@@ -110,6 +115,27 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
           </TextLink>
         </aside>
       </div>
+
+      {others.length > 0 && (
+        <section className="mt-14 border-t border-line pt-10">
+          <h2 className="text-xl font-extrabold">다른 시공사례</h2>
+          <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-6">
+            {others.map((o) => (
+              <li key={o.slug}>
+                <Link href={`/cases/${o.slug}`} className="group block">
+                  <div className="overflow-hidden">
+                    <Photo img={o.images[0]} label="사진 준비 중" className="transition-transform duration-300 group-hover:scale-[1.02]" />
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-navy sm:text-base">{o.title}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <TextLink href="/cases" className="mt-4">
+            시공사례 전체 보기
+          </TextLink>
+        </section>
+      )}
     </Container>
   );
 }

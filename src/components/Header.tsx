@@ -10,6 +10,11 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
+  // 메뉴가 열리면 하단 고정 바를 숨긴다 (메뉴 안에 전화·견적이 이미 있음) — MobileActionBar의 in-[.menu-open]:hidden
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", open);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
