@@ -21,8 +21,8 @@ npm run check:launch   # 공개 배포 전 미확정·예시 데이터 검사 (�
 
 | 이름 | 내용 |
 |---|---|
-| `SUPABASE_URL` | Supabase 프로젝트 주소 (Project Settings > API) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 서버 전용 비밀키 — 절대 공개·커밋 금지 |
+| `SUPABASE_URL` | Supabase 프로젝트 주소 (예: `https://xxxx.supabase.co`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase **Secret key** (`sb_secret_…`, Settings > API Keys) — 서버 전용, 절대 공개·커밋 금지 |
 | `RESEND_API_KEY` | Resend 메일 발송 키 |
 | `QUOTE_NOTIFY_EMAIL` | 새 문의 알림을 받을 주소 (도메인 인증 전에는 Resend 가입 이메일만 가능) |
 | `QUOTE_FROM_EMAIL` | (선택) 보내는 사람. 기본 `onboarding@resend.dev` |

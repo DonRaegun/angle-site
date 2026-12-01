@@ -5,25 +5,31 @@ import { buildQuoteEmail } from "./quoteEmail";
 
 // 견적 문의 저장(Supabase)과 사장님 알림(Resend). 패키지 없이 REST API를 fetch로 호출한다.
 // 환경변수가 없으면 configured()가 false → 양식은 "온라인 접수 준비 중" 안내로 동작한다.
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY; // 서버 전용 비밀키 — 브라우저로 절대 보내지 않음
-const RESEND_KEY = process.env.RESEND_API_KEY;
-const NOTIFY_TO = process.env.QUOTE_NOTIFY_EMAIL;
-// 도메인 인증 전에는 Resend 기본 주소로만 보낼 수 있다 (받는 사람은 Resend 가입 이메일로 제한됨)
-const NOTIFY_FROM = process.env.QUOTE_FROM_EMAIL ?? "대한앵글 견적 알림 <onboarding@resend.dev>";
+// 환경변수는 쓸 때마다 읽는다 (모듈을 처음 불러올 때 값이 굳으면 설정을 바꿔도 반영되지 않음)
+const env = () => ({
+  url: process.env.SUPABASE_URL,
+  key: process.env.SUPABASE_SERVICE_ROLE_KEY, // 서버 전용 비밀키(sb_secret_… 또는 예전 service_role JWT) — 브라우저로 절대 보내지 않음
+  resendKey: process.env.RESEND_API_KEY,
+  notifyTo: process.env.QUOTE_NOTIFY_EMAIL,
+  // 도메인 인증 전에는 Resend 기본 주소로만 보낼 수 있다 (받는 사람은 Resend 가입 이메일로 제한됨)
+  notifyFrom: process.env.QUOTE_FROM_EMAIL ?? "대한앵글 견적 알림 <onboarding@resend.dev>",
+});
+// 새 비밀키(sb_secret_)는 apikey 헤더로만 보낸다. 예전 JWT 키만 Authorization: Bearer 도 함께
+const authHeaders = (key: string): Record<string, string> =>
+  key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
 
 export const CONSENT_VERSION = "2026-12-01";
-export const storeConfigured = () => Boolean(SUPABASE_URL && SERVICE_KEY);
+export const storeConfigured = () => Boolean(env().url && env().key);
 
 const db = (path: string, init: RequestInit = {}) =>
-  fetch(`${SUPABASE_URL}${path}`, {
+  fetch(`${env().url}${path}`, {
     ...init,
-    headers: { apikey: SERVICE_KEY!, Authorization: `Bearer ${SERVICE_KEY}`, ...init.headers },
+    headers: { ...authHeaders(env().key!), ...init.headers },
     cache: "no-store",
   });
 
 /** IP 원문 대신 해시만 저장 (연속 제출 제한용) */
-export const hashIp = (ip: string) => createHash("sha256").update(`${SERVICE_KEY}:${ip}`).digest("hex").slice(0, 32);
+export const hashIp = (ip: string) => createHash("sha256").update(`${env().key}:${ip}`).digest("hex").slice(0, 32);
 
 /** 최근 10분 안에 같은 사람이 보낸 문의 수 */
 export async function recentCount(ipHash: string) {
@@ -97,14 +103,18 @@ export async function saveQuote(q: QuoteInput, photos: Photo[], ipHash: string) 
 
 /** 사장님 알림 메일. 실패해도 문의는 이미 저장됐으므로 false만 돌려준다 */
 export async function notifyOwner(q: QuoteInput, requestNo: string, photos: Photo[]) {
-  if (!RESEND_KEY || !NOTIFY_TO) return false;
+  const { resendKey, notifyTo, notifyFrom } = env();
+  if (!resendKey || !notifyTo) {
+    console.warn("견적 알림 메일 생략: RESEND_API_KEY 또는 QUOTE_NOTIFY_EMAIL 없음");
+    return false;
+  }
   const mail = buildQuoteEmail(q, requestNo, photos.length);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: NOTIFY_FROM,
-      to: [NOTIFY_TO],
+      from: notifyFrom,
+      to: [notifyTo],
       reply_to: q.email || undefined,
       subject: mail.subject,
       html: mail.html,
