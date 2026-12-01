@@ -9,6 +9,23 @@ import { assemblyAngle, products } from "@/content/products";
 import { bizPlaces, customerTypes, elevators, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
+const PHOTO_MAX_SIDE = 1600; // 긴 변 기준. 견적 보기에 충분하고 5장 합쳐도 서버 한도(4MB) 아래
+
+/** 사진을 브라우저에서 줄여 webp로 (위치 등 EXIF 정보도 이때 빠진다). 실패하면 null */
+async function shrinkPhoto(file: File): Promise<Blob | null> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return await new Promise((r) => canvas.toBlob(r, "image/webp", 0.8));
+  } catch {
+    return null;
+  }
+}
 const initial: QuoteState = { status: "idle" };
 
 /** 주소의 ?type=custom|install, ?product=slug 로 미리 선택 (메뉴·제품 페이지에서 넘어올 때) */
@@ -19,12 +36,13 @@ export function QuoteFormFromParams() {
 
 export function QuoteForm({ type = "", product = "" }: { type?: string; product?: string }) {
   const [state, action, pending] = useActionState(submitQuote, initial);
-  const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
+  const [photoNote, setPhotoNote] = useState("");
   // 제품 줄: 고유 번호 목록(지워도 다른 줄 입력값이 섞이지 않게 key로 사용). 칸 이름은 순서대로 width.0, width.1 …
   const [rows, setRows] = useState([0]);
   const nextRow = useRef(1);
   const formRef = useRef<HTMLFormElement>(null);
-  const values: Record<string, string> = state.status === "idle" ? { inquiryType: type, "product.0": product } : state.values;
+  const values: Record<string, string> = "values" in state ? state.values : { inquiryType: type, "product.0": product };
   const errors = state.status === "error" ? state.errors : {};
   const v = (k: string) => values[k] ?? "";
   const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color)\.\d+$/;
@@ -39,11 +57,12 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
     (el?.matches("input, textarea") ? el : el?.querySelector<HTMLElement>("input"))?.focus();
   }, [state]);
 
-  const addPhotos = (files: FileList | null) => {
-    if (!files) return;
+  const addPhotos = async (files: File[]) => {
     const room = MAX_PHOTOS - photos.length;
-    const added = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
-    setPhotos((p) => [...p, ...added.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+    const picked = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
+    const shrunk = (await Promise.all(picked.map(shrinkPhoto))).filter((b): b is Blob => b !== null);
+    setPhotoNote(shrunk.length < picked.length ? "일부 사진은 열 수 없는 형식이라 빠졌습니다. 다른 사진으로 올려 주세요." : "");
+    setPhotos((p) => [...p, ...shrunk.map((blob) => ({ blob, url: URL.createObjectURL(blob) }))].slice(0, MAX_PHOTOS));
   };
   const removePhoto = (i: number) =>
     setPhotos((p) => {
@@ -54,8 +73,16 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
   const err = (f: string) =>
     errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${f}-error` } : {};
 
+  if (state.status === "done") return <QuoteDone requestNo={state.requestNo} />;
+
+  // 사진은 입력칸이 아니라 화면 상태에 있으므로 보낼 때 덧붙인다
+  const submit = (fd: FormData) => {
+    photos.forEach((p, i) => fd.append("photos", p.blob, `photo-${i + 1}.webp`));
+    action(fd);
+  };
+
   return (
-    <form ref={formRef} action={action} noValidate className="group/form grid gap-10 [counter-reset:step]">
+    <form ref={formRef} action={submit} noValidate className="group/form grid gap-10 [counter-reset:step]">
       {/* 스팸 봇용 숨김 칸 — 사람은 보지도 채우지도 않는다 */}
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label>
@@ -312,7 +339,8 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                     multiple
                     className="sr-only"
                     onChange={(e) => {
-                      addPhotos(e.target.files);
+                      // 칸을 비우기 전에 파일 목록을 복사 (줄이는 작업이 비동기라서)
+                      addPhotos([...(e.target.files ?? [])]);
                       e.target.value = "";
                     }}
                   />
@@ -320,6 +348,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
               </li>
             )}
           </ul>
+          {photoNote && <p className="mt-2 text-sm font-bold text-accent">{photoNote}</p>}
         </div>
         <Field label="문의 내용" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
           <textarea
@@ -381,7 +410,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         )}
         {state.status === "error" && (
           <p role="alert" className="font-bold text-accent">
-            입력 내용을 확인해 주세요.
+            {state.message ?? "입력 내용을 확인해 주세요."}
           </p>
         )}
 
@@ -390,7 +419,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           disabled={pending}
           className="flex min-h-14 items-center justify-center rounded bg-accent text-lg font-bold text-white hover:bg-accent-dark disabled:opacity-60"
         >
-          {pending ? "확인 중…" : "견적 문의 보내기"}
+          {pending ? "보내는 중…" : "견적 문의 보내기"}
         </button>
       </div>
     </form>
@@ -508,6 +537,32 @@ function Choices({
         ))}
       </div>
       <ErrorText id={groupId} error={error} />
+    </div>
+  );
+}
+
+/** 접수 완료 화면 */
+function QuoteDone({ requestNo }: { requestNo: string }) {
+  return (
+    <div role="status" className="border-t-4 border-navy bg-paper p-6 sm:p-8">
+      <p className="text-2xl font-extrabold">견적 문의가 접수되었습니다</p>
+      {requestNo !== "-" && (
+        <p className="mt-3 text-lg">
+          접수번호 <span className="font-extrabold tabular-nums text-navy">{requestNo}</span>
+        </p>
+      )}
+      <p className="mt-3 text-muted">
+        확인 후 남겨 주신 연락처로 연락드리겠습니다. 급하시면 전화 주세요.{" "}
+        {business.phone && (
+          <a href={`tel:${business.phone}`} className="font-bold whitespace-nowrap text-navy underline">
+            {business.phoneDisplay}
+          </a>
+        )}
+      </p>
+      {/* 새로 고침해서 빈 양식으로 */}
+      <a href="/quote" className="mt-6 inline-flex min-h-12 items-center rounded border border-navy px-5 font-bold text-navy hover:bg-white">
+        다른 문의 작성하기
+      </a>
     </div>
   );
 }

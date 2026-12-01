@@ -15,6 +15,21 @@ npm run check:launch   # 공개 배포 전 미확정·예시 데이터 검사 (�
 
 업체 정보 수정: `src/content/business.ts` · 제품: `src/content/products.ts` · 시공사례: `src/content/cases.ts` (Phase 2에서 관리자 화면으로 이전)
 
+## 견적 문의 접수 설정 (환경 변수)
+
+로컬은 `.env.local`, 운영은 Vercel 프로젝트 설정 > Environment Variables에 넣는다. 값이 없으면 양식은 "온라인 접수 준비 중" 안내로 동작한다.
+
+| 이름 | 내용 |
+|---|---|
+| `SUPABASE_URL` | Supabase 프로젝트 주소 (Project Settings > API) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase 서버 전용 비밀키 — 절대 공개·커밋 금지 |
+| `RESEND_API_KEY` | Resend 메일 발송 키 |
+| `QUOTE_NOTIFY_EMAIL` | 새 문의 알림을 받을 주소 (도메인 인증 전에는 Resend 가입 이메일만 가능) |
+| `QUOTE_FROM_EMAIL` | (선택) 보내는 사람. 기본 `onboarding@resend.dev` |
+| `SITE_INDEXABLE` | (선택) `true`면 검색 노출. Vercel에서는 기본 차단 |
+
+DB 표·사진 저장소는 `supabase/migrations/0001_quote_requests.sql`을 Supabase SQL Editor에서 한 번 실행해 만든다.
+
 ## 문서
 | 문서 | 내용 |
 |---|---|
