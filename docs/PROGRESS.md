@@ -3,8 +3,62 @@
 | Phase | 상태 | 비고 |
 |---|---|---|
 | 0. 요구사항 분석·설계 | 승인 완료 (2026-11-30) | 결정 D-01~D-15 확정 |
-| 1. 홈페이지 MVP | **구현 완료, 검토 대기** (2026-11-30) | 임시 데이터(파일) 기반 |
-| 2~6 | 대기 | |
+| 1. 홈페이지 MVP | **완료, 확인용 배포** (2026-12-01) | https://daehan-angle.vercel.app (검색 차단) |
+| 2a. 견적 문의 접수(저장 + 메일 알림) | **진행 중** — 실제 사이트 연결 확인 단계 | 아래 "이어서 할 일" |
+| 2b~6 | 대기 | 2b: 관리자 화면 |
+
+## 2026-12-01 — 이어서 할 일 (여기부터 다시 시작)
+
+### 지금 멈춘 지점
+- Vercel에 환경 변수 4개(`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `QUOTE_NOTIFY_EMAIL`)를 넣었고, 적용용 재배포(`3c493a3`)를 올린 상태.
+- **로컬에서는** 접수 → Supabase 저장 → 사진 업로드 → Gmail 알림 메일 수신까지 **확인 완료**.
+- **실제 사이트에서는** 재배포 전 테스트에서 아직 "온라인 접수 준비 중"이 나왔다 → 재배포가 Ready 된 뒤 다시 테스트해야 함.
+
+### 다음 순서
+1. **실제 사이트 접수 테스트**: https://daehan-angle.vercel.app/quote 에서 접수 → 접수번호가 뜨는지, Supabase 표에 행이 생기는지, Gmail에 알림이 오는지 확인.
+   - 계속 "준비 중"이면: Vercel > Settings > Environment Variables에 4개가 **Production**으로 있는지, Deployments 맨 위가 Ready인지 확인 후 **Redeploy**.
+2. **비밀키 교체 (꼭)**: 작업 중 스크린샷에 Supabase·Resend 키가 노출됐다.
+   - Supabase > Project Settings > API Keys > 새 Secret key 만들기 → 기존 키 삭제
+   - Resend > API Keys > 새 키(Sending access) 만들기 → 기존 키 삭제
+   - Vercel 환경 변수와 `.env.local` 값을 새 키로 바꾸고 재배포
+3. **Gmail 자동 전달**: 본인 Gmail 설정 > 전달 및 POP/IMAP에서 사장님 메일(kyw86700@hanmail.net) 추가(사장님 메일함에 확인 메일) → 필터: 보낸사람 `onboarding@resend.dev`, 제목 `[대한앵글 견적 문의]` → 전달.
+4. **테스트 접수 지우기**: Supabase Table Editor `quote_requests`에서 이름이 "테스트(…)"인 행(20261201-001~003 + 실제 사이트 테스트), Storage `quote-photos`의 같은 번호 폴더.
+
+### 다른 컴퓨터에서 이어 하기
+1. `git pull` (처음이면 `git clone`) → `npm install`
+2. **`.env.local`은 git에 없으므로 새로 만든다** (형식은 README "견적 문의 접수 설정"):
+   - `SUPABASE_URL=https://vxhhvmpdikeeatnibkpx.supabase.co`
+   - `QUOTE_NOTIFY_EMAIL=` 본인 Gmail (Resend 가입 이메일)
+   - `SUPABASE_SERVICE_ROLE_KEY=` Supabase 대시보드에서 (위 2번 교체 후 새 키)
+   - `RESEND_API_KEY=` Resend 키는 다시 볼 수 없으므로 새로 만든다 (어차피 2번에서 교체)
+3. `npm run dev` → http://localhost:3000
+
+### 계정·서비스 현황
+| 서비스 | 내용 |
+|---|---|
+| GitHub | DonRaegun/angle-site (`main`에 푸시하면 Vercel 자동 배포) |
+| Vercel | donraegun's projects · **Hobby(무료)** · 프로젝트 `daehan-angle` · 기본 검색 차단(`SITE_INDEXABLE=true`로 해제) |
+| Supabase | 조직 20221003 · 프로젝트 `daehan-angle` (Asia-Pacific, Free) · 표 `quote_requests`, 저장소 `quote-photos` (SQL: `supabase/migrations/0001_quote_requests.sql`) |
+| Resend | 본인 Gmail로 가입 · 도메인 없음 → **가입 이메일로만 발송 가능** (사장님께는 Gmail 자동 전달) |
+
+### 주의
+- Vercel Hobby는 상업 이용 불가 → 실제 영업 전에 Pro 또는 Cloudflare로 전환 (D-14a).
+- Supabase Free는 7일간 사용이 없으면 일시정지된다.
+- Claude 앱 안 브라우저는 키보드 입력·복사가 안 된다 → 계정·키 작업은 크롬에서.
+
+### 사장님 확인이 필요한 것
+- **공개 전 필수**: 개인정보 보호책임자, 개인정보 보관 기간
+- 영업시간, 사업자등록번호, 출장 가능 지역, 업체 소개 문구
+- 시공사례: "저온창고" 제목이 맞는지, 지역·치수·작업 내용, 백색 랙·파레트랙의 제품 종류
+- 무볼트앵글 최소·최대 크기, 경량랙·중량랙 사진, 620·420 사진 사용 허락(출처), 620/420을 "중량/경량"으로 표기할지
+- 세금계산서 칸 유지 여부, 메뉴 순서, 카카오톡 채널 개설, 자주 묻는 질문 답변, 업력·시공 건수
+
+### 2026-12-01에 한 일 (요약)
+- 메인 정리(9.5→6.0화면), 실제 시공사례 7건·제품 사진, 시공사례 쪽 나누기, 모바일 사용성 개선(자체 점검 + ChatGPT 피드백)
+- 조립식앵글 620·420 규격·색상, 무볼트앵글 규격 안내, 기성품·자재 판매 문구 제거, 출장 설치비 안내 문구
+- 견적 양식: 개인/사업체 구분, 제품 줄 여러 개·연결형·규격·색상, 층수·엘리베이터, 사진 첨부(브라우저에서 축소)
+- 공유 미리보기 이미지·아이콘, 개인정보처리방침 정리, 업체 이메일 표시
+- Vercel 배포(확인용, 검색 차단), Supabase 저장 + Resend 알림 연결
 
 ## 2026-11-30 — Phase 1
 - Next.js 16.4.6(App Router, Cache Components 기본 활성) + Tailwind 4 + TypeScript
