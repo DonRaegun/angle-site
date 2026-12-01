@@ -31,7 +31,15 @@ export const business = {
   retentionMonths: TBD,
 };
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// 사이트 주소: 직접 지정(NEXT_PUBLIC_SITE_URL) > Vercel 운영 주소(자동) > 로컬. 서버에서만 쓰인다(sitemap·robots·메타데이터)
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000");
+
+/**
+ * 검색엔진 노출 여부. Vercel에 올리면 기본으로 막고(미확정 정보가 남은 확인용),
+ * 공개 준비가 끝나면 Vercel 환경변수 SITE_INDEXABLE=true 로 연다. 로컬·테스트에서는 항상 허용.
+ */
+export const indexable = !process.env.VERCEL || process.env.SITE_INDEXABLE === "true";
 
 /** 지도 링크: 등록된 장소 링크가 있으면 그것, 없으면 주소 검색 링크 */
 export function mapUrl(): string | null {

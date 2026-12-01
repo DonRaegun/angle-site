@@ -16,4 +16,5 @@
 | D-12 | 고객 견적 확인·승인은 초기 오프라인(전화·문자) | 노출 위험·범위 최소화 | 확정 (2026-11-30) |
 | D-13 | Phase 1은 파일 기반 임시 데이터, Phase 2에서 DB 이전 | Phase 1 빠른 검수 | 확정 (2026-11-30) |
 | D-14 | 운영 호스팅은 공개 직전 A(Vercel Pro+Supabase Pro)/B(Cloudflare+Supabase Pro) 중 선택 | 비용 vs 호환성 | 확정: 공개 직전 선택 (2026-11-30) |
+| D-14a | 확인용은 Vercel 무료(Hobby)로 먼저 연다. Vercel에서는 기본 검색 차단(SITE_INDEXABLE=true로 해제), 사이트 주소는 VERCEL_PROJECT_PRODUCTION_URL 자동 사용 | 사업주 요청 "일단 무료로". Hobby는 상업 이용 불가라 실제 영업 전 Pro 또는 Cloudflare로 전환 | 확정 (2026-12-01) |
 | D-15 | 지도는 외부 지도 링크 기본, 임베드는 선택 | API 키·스크립트 부담 | 확정 (2026-11-30) |

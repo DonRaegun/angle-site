@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 // Pretendard 셀프 호스팅: 글자 범위별로 나눈 파일이라 페이지에 쓰인 글자 묶음만 내려받는다
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
-import { business, siteUrl } from "@/content/business";
+import { business, indexable, siteUrl } from "@/content/business";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileActionBar } from "@/components/MobileActionBar";
@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description: "조립식앵글, 무볼트앵글, 경량랙, 중량랙을 필요한 크기로 잘라 맞춤 제작하고 출장 설치합니다.",
   openGraph: { type: "website", locale: "ko_KR", siteName: business.name },
   alternates: { canonical: "/" },
+  // 공개 전(확인용)에는 모든 페이지에 noindex
+  robots: indexable ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
