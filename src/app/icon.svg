@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 대한앵글 아이콘: 남색 바탕에 구멍 뚫린 흰 L자 앵글 -->
+  <rect width="64" height="64" rx="12" fill="#1b3556"/>
+  <path d="M15 11h11v32h27v11H15z" fill="#fff"/>
+  <g fill="#1b3556">
+    <rect x="18.5" y="15" width="4" height="7" rx="2"/>
+    <rect x="18.5" y="26" width="4" height="7" rx="2"/>
+    <rect x="18.5" y="37" width="4" height="4" rx="2"/>
+    <rect x="30" y="46.5" width="7" height="4" rx="2"/>
+    <rect x="41" y="46.5" width="7" height="4" rx="2"/>
+  </g>
+</svg>

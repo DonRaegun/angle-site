@@ -22,7 +22,8 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">): Pr
     title: p.name,
     description: p.summary,
     alternates: { canonical: `/products/${p.slug}` },
-    openGraph: { title: p.name, description: p.summary },
+    // openGraph를 직접 쓰면 기본 공유 이미지가 빠지므로 제품 사진(없으면 기본 이미지)을 명시
+    openGraph: { title: p.name, description: p.summary, images: [p.image?.src ?? "/opengraph-image.jpg"] },
   };
 }
 
