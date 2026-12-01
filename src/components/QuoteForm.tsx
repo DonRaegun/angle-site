@@ -192,6 +192,8 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                 <dd className="text-muted">원하는 선반 전체 높이</dd>
                 <dt className="font-bold">단수</dt>
                 <dd className="text-muted">필요한 선반 개수</dd>
+                <dt className="font-bold">칸</dt>
+                <dd className="text-muted">기둥과 기둥 사이 한 구간. 옆으로 이어 붙이면 2칸, 3칸</dd>
               </dl>
               <p className="mt-2 text-muted">단위는 mm로 적어 주세요. 대략적인 크기도 괜찮습니다.</p>
             </details>
@@ -251,7 +253,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                 <Field label="연결 칸 수" unit="칸" error={errors[`bays.${i}`]} id={`bays.${i}`}>
                   <input id={`bays.${i}`} name={`bays.${i}`} inputMode="numeric" defaultValue={v(`bays.${i}`)} className={input} {...err(`bays.${i}`)} />
                 </Field>
-                <p className="text-sm text-muted sm:pb-3">연결형은 가로에 이어 붙인 전체 길이를 적어 주세요.</p>
+                <p className="text-sm text-muted sm:pb-3">칸 = 기둥 사이 한 구간 (단수와 다름). 가로에는 이어 붙인 전체 길이를 적어 주세요.</p>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {(
