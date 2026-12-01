@@ -57,7 +57,7 @@ export default function AboutPage() {
           방문 상담과 현장 출장 상담 모두 가능합니다. 방문 전에 전화로 일정을 확인해 주세요.{" "}
           {orElse(business.serviceArea, "출장 가능 지역과 비용은 설치 지역과 작업 조건에 따라 상담해 드립니다.")}
         </p>
-        <h2 className="text-[24px] font-extrabold lg:text-[28px]">연락처·오시는 길</h2>
+        <h2 id="location" className="scroll-mt-24 text-[24px] font-extrabold lg:text-[28px]">연락처·오시는 길</h2>
         <div>
           <ContactInfo />
           {/* 구글 지도 임베드는 API 키 없이 주소만으로 된다. 네이버 지도 임베드는 API 키가 필요해 네이버는 링크로만 둔다. */}

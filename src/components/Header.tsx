@@ -32,14 +32,29 @@ export function Header() {
             {navItems
               .filter((item) => item.href !== "/quote")
               .map((item) => (
-                <li key={item.href}>
+                // 하위 메뉴: 마우스를 올리거나 키보드 포커스가 들어오면 펼친다 (CSS만 사용)
+                <li key={item.href} className="group relative">
                   <Link
                     href={item.href}
                     aria-current={current(item.href)}
-                    className="relative block px-3 py-6 text-[15px] font-semibold text-ink hover:text-navy aria-[current=page]:text-navy aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-[2px] aria-[current=page]:after:bg-navy"
+                    className="relative block px-3 py-6 text-[15px] font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-navy after:opacity-0 group-hover:text-navy group-hover:after:opacity-100 group-focus-within:text-navy group-focus-within:after:opacity-100 aria-[current=page]:text-navy aria-[current=page]:after:opacity-100"
                   >
                     {item.label}
                   </Link>
+                  {item.children && (
+                    <ul className="invisible absolute left-1/2 top-full min-w-40 -translate-x-1/2 border border-line border-t-2 border-t-navy bg-white py-2 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      {item.children.map((c) => (
+                        <li key={c.href}>
+                          <Link
+                            href={c.href}
+                            className="block whitespace-nowrap px-5 py-2.5 text-[15px] text-ink hover:bg-paper hover:text-navy focus-visible:bg-paper"
+                          >
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             {business.phone && (
