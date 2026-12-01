@@ -28,7 +28,7 @@ export function ProductDrawing({ slug, className = "" }: { slug: ProductSlug; cl
   const beam = heavy ? 4 : 2.2;
 
   return (
-    <figure className={`relative aspect-[4/3] w-full bg-steel-100 bg-blueprint ${className}`}>
+    <figure className={`@container relative aspect-[4/3] w-full bg-steel-100 bg-blueprint ${className}`}>
       <svg viewBox="0 0 240 180" className="h-full w-full text-steel-600" fill="none" stroke="currentColor" aria-hidden="true">
         {/* 뒤쪽 기둥·선반과 깊이 연결선 */}
         <g strokeOpacity=".35" strokeWidth=".8">
@@ -122,7 +122,8 @@ export function ProductDrawing({ slug, className = "" }: { slug: ProductSlug; cl
           </g>
         )}
       </svg>
-      <figcaption className="absolute right-2 bottom-1.5 text-[11px] text-steel-600">설명용 그림</figcaption>
+      {/* 모바일 목록의 작은 썸네일에서는 그림을 가리므로 숨김 */}
+      <figcaption className="absolute right-2 bottom-1.5 hidden text-[11px] text-steel-600 @[12rem]:block">설명용 그림</figcaption>
     </figure>
   );
 }
