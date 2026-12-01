@@ -67,6 +67,21 @@ describe("validateQuote", () => {
     });
   });
 
+  it("조립식앵글: 규격·색상을 받고, 420+아연은 오류, 다른 제품이면 무시", () => {
+    const slugs2 = [...slugs, "assembly-angle"];
+    expect(
+      validateQuote(form({ ...base, "product.0": "assembly-angle", "angleSize.0": "620", "color.0": "zinc" }), slugs2),
+    ).toMatchObject({ ok: true, value: { items: [{ angleSize: "620", color: "zinc" }] } });
+
+    const bad = validateQuote(form({ ...base, "product.0": "assembly-angle", "angleSize.0": "420", "color.0": "zinc" }), slugs2);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors["color.0"]).toContain("420");
+
+    expect(
+      validateQuote(form({ ...base, "product.0": "heavy-rack", "angleSize.0": "420", "color.0": "zinc" }), slugs2),
+    ).toMatchObject({ ok: true, value: { items: [{ product: "heavy-rack", angleSize: "", color: "" }] } });
+  });
+
   it("'기타' 문의는 숨겨진 제품·크기 값(잘못된 값 포함)을 무시", () => {
     expect(validateQuote(form({ ...base, inquiryType: "other", "width.0": "abc", "tiers.0": "4" }), slugs)).toMatchObject({
       ok: true,

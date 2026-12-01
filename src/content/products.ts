@@ -14,17 +14,32 @@ export type Product = {
   /** 대표 사진 — 없으면 자리표시자 */
   image?: Img;
   sections: { title: string; body: string }[];
+  /** 규격별 색상 사진 묶음 (있는 제품만). note: 실물 사진이 아닐 때 표시 */
+  variantGroups?: { title: string; items: { label: string; img: Img; note?: string }[] }[];
+  variantsNote?: string;
 };
+
+// 조립식앵글 규격·색상 (사업주 확인 2026-12-01). 620·420은 길이가 아니라 앵글 크기 규격. 아연은 620만.
+export const assemblyAngle = {
+  sizes: ["620", "420"],
+  colors: [
+    { value: "bluegray", label: "청회색", note: "기본" },
+    { value: "white", label: "백색" },
+    { value: "zinc", label: "아연", note: "620만" },
+  ],
+  zincSizes: ["620"],
+} as const;
 
 export const products: Product[] = [
   {
     slug: "assembly-angle",
     name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
-    features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "맞춤 제작에 적합"],
+    features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "620·420 규격, 청회색·백색·아연"],
     sections: [
       { title: "제품 특징", body: TBD },
-      { title: "앵글 규격", body: TBD },
+      { title: "앵글 규격", body: "620, 420 두 가지 규격이 있습니다. 숫자는 길이가 아니라 앵글 크기 규격이며, 길이는 필요한 만큼 잘라 드립니다." },
+      { title: "색상", body: "청회색(기본), 백색, 아연이 있습니다. 아연은 620 규격만 있습니다." },
       { title: "자재 두께", body: TBD },
       { title: "볼트·너트 체결 방식", body: "앵글과 앵글을 볼트·너트로 고정해 조립합니다. 세부 체결 방식은 " + TBD },
       { title: "절단 및 맞춤 가공", body: "필요한 길이에 맞춰 절단·가공합니다. 가공 범위는 " + TBD },
@@ -32,6 +47,29 @@ export const products: Product[] = [
       { title: "보강 부품", body: TBD },
       { title: "활용 사례", body: TBD },
     ],
+    // 사업주 제공 사진 (2026-12-01). 420 청회색은 실물 사진이 없어 사업주가 AI로 만든 예시 이미지(실물 사진 생기면 교체)
+    variantGroups: [
+      {
+        title: "620 규격",
+        items: [
+          { label: "청회색", img: { src: "/products/assembly-angle/620-bluegray.webp", alt: "조립식앵글 620 규격 청회색" } },
+          { label: "백색", img: { src: "/products/assembly-angle/620-white.webp", alt: "조립식앵글 620 규격 백색" } },
+          { label: "아연", img: { src: "/products/assembly-angle/620-zinc.webp", alt: "조립식앵글 620 규격 아연" } },
+        ],
+      },
+      {
+        title: "420 규격",
+        items: [
+          {
+            label: "청회색",
+            img: { src: "/products/assembly-angle/420-bluegray.webp", alt: "조립식앵글 420 규격 청회색 예시 이미지" },
+            note: "AI로 만든 예시 이미지 · 실제와 다를 수 있음",
+          },
+          { label: "백색", img: { src: "/products/assembly-angle/420-white.webp", alt: "조립식앵글 420 규격 백색" } },
+        ],
+      },
+    ],
+    variantsNote: "620·420은 길이가 아니라 앵글 크기 규격입니다. 아연은 620 규격만 있습니다.",
   },
   {
     slug: "boltless-angle",

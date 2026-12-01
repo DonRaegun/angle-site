@@ -79,6 +79,30 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         </Container>
       </section>
 
+      {p.variantGroups && (
+        <section className="border-b border-line">
+          <Container className="py-12 lg:py-16">
+            <SectionHead eyebrow="규격·색상" title="앵글 종류" lead={p.variantsNote} />
+            <div className="grid gap-10">
+              {p.variantGroups.map((g) => (
+                <div key={g.title}>
+                  <h3 className="mb-4 border-b-2 border-navy pb-2 text-xl font-extrabold">{g.title}</h3>
+                  <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
+                    {g.items.map((x) => (
+                      <li key={x.label}>
+                        <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
+                        <p className="mt-3 text-center font-bold">{x.label}</p>
+                        {x.note && <p className="mt-1 text-center text-xs text-muted">{x.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
       <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_16rem] lg:py-20">
         <section>
           <SectionHead eyebrow="제품 정보" title="구조와 규격" />

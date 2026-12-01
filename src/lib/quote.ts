@@ -1,4 +1,4 @@
-import type { ProductSlug } from "@/content/products";
+import { assemblyAngle, type ProductSlug } from "../content/products";
 
 // 견적 문의 입력 검사 — 서버(Server Action)에서 반드시 다시 실행한다. 브라우저 검사는 편의용일 뿐.
 export const inquiryTypes = [
@@ -41,6 +41,8 @@ export type QuoteItem = {
   product: ProductSlug | "";
   layout: Layout | "";
   bays: number | null; // 연결형 칸 수
+  angleSize: string; // 조립식앵글 규격(620·420), 그 외 제품은 ""
+  color: string; // 조립식앵글 색상 값, 그 외 제품은 ""
   width: number | null; // mm, 연결형은 전체 길이
   depth: number | null;
   height: number | null;
@@ -92,13 +94,21 @@ export function validateQuote(
     const product = get(`product.${i}`);
     const layout = pick(get(`layout.${i}`), layouts) ?? "";
     const item = { product: productSlugs.includes(product) ? (product as ProductSlug) : "", layout } as QuoteItem;
+    // 조립식앵글일 때만 규격·색상을 받는다 (다른 제품으로 바꾸면 화면에서 숨겨지므로 무시)
+    const assembly = item.product === "assembly-angle";
+    const size = get(`angleSize.${i}`);
+    const color = get(`color.${i}`);
+    item.angleSize = assembly && (assemblyAngle.sizes as readonly string[]).includes(size) ? size : "";
+    item.color = assembly && assemblyAngle.colors.some((c) => c.value === color) ? color : "";
+    if (item.color === "zinc" && item.angleSize && !(assemblyAngle.zincSizes as readonly string[]).includes(item.angleSize))
+      errors[`color.${i}`] = `${item.angleSize} 규격은 아연이 없습니다. 청회색이나 백색을 골라 주세요.`;
     for (const k of numKeys) {
       const v = num(get(`${k}.${i}`), max[k]);
       if (v === "bad") errors[`${k}.${i}`] = "숫자만 입력해 주세요.";
       item[k] = v === "bad" ? null : v;
     }
     if (layout !== "connected") item.bays = null; // 단독으로 바꾼 뒤 남은 칸 수는 무시
-    if (item.product || item.layout || numKeys.some((k) => item[k] !== null)) items.push(item);
+    if (item.product || item.layout || item.angleSize || item.color || numKeys.some((k) => item[k] !== null)) items.push(item);
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };

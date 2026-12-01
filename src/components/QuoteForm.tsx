@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
-import { products } from "@/content/products";
+import { assemblyAngle, products } from "@/content/products";
 import { customerTypes, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
@@ -136,6 +136,24 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
                   </select>
                 </Field>
                 <Choices name={`layout.${i}`} legend="구성" hint="여러 칸을 옆으로 이어 붙이면 연결형" options={layouts} value={v(`layout.${i}`)} />
+              </div>
+              {/* 조립식앵글을 고른 줄에만 보임 (CSS만으로) */}
+              <div className="hidden gap-4 border-l-4 border-navy bg-paper p-3 group-has-[option[value=assembly-angle]:checked]/row:grid sm:grid-cols-2">
+                <Choices
+                  name={`angleSize.${i}`}
+                  legend="앵글 규격"
+                  hint="길이가 아니라 앵글 크기 규격"
+                  options={[...assemblyAngle.sizes.map((x) => ({ value: x, label: x })), { value: "", label: "모름" }]}
+                  value={v(`angleSize.${i}`)}
+                />
+                <Choices
+                  name={`color.${i}`}
+                  legend="색상"
+                  hint="아연은 620 규격만 있습니다"
+                  options={[...assemblyAngle.colors.map((c) => ({ value: c.value, label: c.label })), { value: "", label: "모름" }]}
+                  value={v(`color.${i}`)}
+                  error={errors[`color.${i}`]}
+                />
               </div>
               {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
               <div className="hidden group-has-[input[value=connected]:checked]/row:grid gap-2 border-l-4 border-navy bg-paper p-3 sm:grid-cols-[10rem_1fr] sm:items-end sm:gap-4">
