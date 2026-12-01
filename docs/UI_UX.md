@@ -5,7 +5,7 @@
 ```
 /                       메인
 /products               제품 안내(4종 진입)
-  /products/perforated-angle   조립식앵글
+  /products/assembly-angle   조립식앵글
   /products/boltless-angle     무볼트앵글
   /products/light-rack         경량랙
   /products/heavy-rack         중량랙

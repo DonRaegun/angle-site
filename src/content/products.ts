@@ -3,7 +3,7 @@ import type { Img } from "./images";
 
 // 제품군 4종. 섹션 구성은 기획서 5.2 그대로이며 제품마다 다르다.
 // 설명 문구는 기획서에 적힌 일반 구조만 사용했다. 규격·두께·하중 등 수치는 사업주 확인 전까지 TBD.
-export type ProductSlug = "perforated-angle" | "boltless-angle" | "light-rack" | "heavy-rack";
+export type ProductSlug = "assembly-angle" | "boltless-angle" | "light-rack" | "heavy-rack";
 
 export type Product = {
   slug: ProductSlug;
@@ -18,7 +18,7 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    slug: "perforated-angle",
+    slug: "assembly-angle",
     name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
     features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "맞춤 제작에 적합"],

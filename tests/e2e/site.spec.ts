@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/",
   "/products",
-  "/products/perforated-angle",
+  "/products/assembly-angle",
   "/products/boltless-angle",
   "/products/light-rack",
   "/products/heavy-rack",

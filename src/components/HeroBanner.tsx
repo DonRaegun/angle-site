@@ -19,7 +19,7 @@ const slides = [
     name: "조립식앵글",
     feature: "볼트·너트 체결",
     desc: "타공된 철제 앵글을 볼트와 너트로 연결하는 구조",
-    href: "/products/perforated-angle",
+    href: "/products/assembly-angle",
     bolt: true,
   },
 ];
@@ -437,14 +437,14 @@ export function HeroBanner() {
         </div>
       </div>
       <nav aria-label="제품 바로가기" className="bg-navy">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-2 sm:grid-cols-4">
-          {products.map((p, i) => (
+        {/* 칸 사이 1px 틈으로 배경이 비쳐 구분선이 된다 — 제품 수가 바뀌어도 맞음 */}
+        <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-px bg-white/20 sm:grid-cols-4">
+          {products.map((p) => (
             <Link
               key={p.slug}
               href={`/products/${p.slug}`}
-              className={`flex min-h-12 items-center justify-center gap-3 border-white/20 text-[15px] font-semibold hover:bg-white/10 sm:min-h-16 sm:text-[18px] ${
-                i % 2 === 0 ? "border-r" : ""
-              } ${i < 2 ? "border-b sm:border-b-0" : ""} ${i === 1 ? "sm:border-r" : ""}`}
+              // 호버색 #324967 = navy 위에 흰색 10%
+              className="flex min-h-12 items-center justify-center gap-3 bg-navy text-[15px] font-semibold hover:bg-[#324967] sm:min-h-16 sm:text-[18px]"
             >
               {p.name}
               <span aria-hidden="true">→</span>
