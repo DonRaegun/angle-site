@@ -32,10 +32,11 @@ export function Header() {
             {navItems
               .filter((item) => item.href !== "/quote")
               .map((item) => (
-                // 하위 메뉴: 마우스를 올리거나 키보드 포커스가 들어오면 펼친다 (CSS만 사용)
+                // 하위 메뉴: 마우스를 올리거나 키보드 포커스가 들어오면 펼친다. 마우스 클릭 뒤 포커스가 남아 열린 채로 있지 않게 blur.
                 <li key={item.href} className="group relative">
                   <Link
                     href={item.href}
+                    onMouseUp={(e) => e.currentTarget.blur()}
                     aria-current={current(item.href)}
                     className="relative block px-3 py-6 text-[15px] font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-navy after:opacity-0 group-hover:text-navy group-hover:after:opacity-100 group-focus-within:text-navy group-focus-within:after:opacity-100 aria-[current=page]:text-navy aria-[current=page]:after:opacity-100"
                   >
@@ -47,6 +48,7 @@ export function Header() {
                         <li key={c.href}>
                           <Link
                             href={c.href}
+                            onMouseUp={(e) => e.currentTarget.blur()}
                             className="block whitespace-nowrap px-5 py-2.5 text-[15px] text-ink hover:bg-paper hover:text-navy focus-visible:bg-paper"
                           >
                             {c.label}

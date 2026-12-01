@@ -74,6 +74,27 @@ test("데스크톱 메뉴로 이동", async ({ page, viewport }) => {
   await expect(page).toHaveURL(/\/about$/);
 });
 
+test("하위 메뉴: 클릭한 메뉴는 닫히고 마우스·키보드로 펼침", async ({ page, viewport }) => {
+  test.skip(isMobileWidth(viewport!.width), "모바일은 햄버거 메뉴");
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "주 메뉴" });
+  const about = nav.getByRole("link", { name: "회사 소개" });
+  const product = nav.getByRole("link", { name: "무볼트앵글" });
+
+  await nav.getByRole("link", { name: "업체 소개", exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await nav.getByRole("link", { name: "제품 안내" }).hover();
+  await expect(product).toBeVisible();
+  await expect(about).toBeHidden(); // 클릭으로 포커스가 남아도 열린 채로 있지 않음
+
+  await page.mouse.move(0, 400);
+  await page.getByRole("link", { name: /대한앵글/ }).first().focus();
+  await page.keyboard.press("Tab"); // 키보드로 '업체 소개'에 들어가면 펼쳐짐
+  await expect(about).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(about).toBeFocused();
+});
+
 test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ page }) => {
   await page.goto("/");
   const carousel = page.getByRole("region", { name: "앵글 결합 방식 비교" });
