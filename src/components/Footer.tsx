@@ -14,14 +14,6 @@ export function Footer() {
               {business.phoneDisplay}
             </a>
           )}
-          {business.shopPhone && (
-            <p>
-              가게{" "}
-              <a href={`tel:${business.shopPhone}`} className="tabular-nums text-white underline-offset-4 hover:underline">
-                {business.shopPhoneDisplay}
-              </a>
-            </p>
-          )}
         </div>
 
         <nav aria-label="하단 메뉴">
@@ -56,7 +48,6 @@ export function Footer() {
             <dt>전화</dt>
             <dd>
               {business.phoneDisplay}
-              {business.shopPhone && ` · 가게 ${business.shopPhoneDisplay}`}
             </dd>
           </dl>
         </div>

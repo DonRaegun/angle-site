@@ -18,24 +18,6 @@ export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
             ) : (
               business.phoneDisplay
             )}
-            {business.shopPhone && (
-              <>
-                {" · 가게 "}
-                <a href={`tel:${business.shopPhone}`} className="tabular-nums text-navy underline">
-                  {business.shopPhoneDisplay}
-                </a>
-              </>
-            )}
-          </dd>
-        </div>
-      )}
-      {!showPhone && business.shopPhone && (
-        <div className={row}>
-          <dt className="font-bold">가게 전화</dt>
-          <dd>
-            <a href={`tel:${business.shopPhone}`} className="tabular-nums text-navy underline">
-              {business.shopPhoneDisplay}
-            </a>
           </dd>
         </div>
       )}

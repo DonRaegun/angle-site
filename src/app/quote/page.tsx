@@ -49,14 +49,6 @@ export default function QuotePage() {
                 전화 걸기
               </a>
             )}
-            {business.shopPhone && (
-              <p className="mt-5 border-t border-white/15 pt-5 text-steel-300">
-                가게{" "}
-                <a href={`tel:${business.shopPhone}`} className="font-bold tabular-nums text-white underline-offset-4 hover:underline">
-                  {business.shopPhoneDisplay}
-                </a>
-              </p>
-            )}
           </div>
           <div className="mt-6 border-l-4 border-steel-200 bg-paper p-5">
             <p className="font-bold">온라인 문의 접수는 준비 중입니다</p>

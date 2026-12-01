@@ -13,8 +13,6 @@ export const business = {
   tagline: "앵글·랙 맞춤 제작, 출장 설치",
   phone: "01054069806", // 대표번호(휴대폰) — 비어 있으면 전화 버튼 대신 안내 문구 표시
   phoneDisplay: "010-5406-9806",
-  shopPhone: "0426225003", // 가게 유선번호
-  shopPhoneDisplay: "042-622-5003",
   address: "대전광역시 대덕구 대전로 1086",
   addressDetail: "(지번: 오정동 439-16)",
   mapUrlNaver: "https://map.naver.com/p/entry/place/16006303", // 네이버 지도 장소 링크
