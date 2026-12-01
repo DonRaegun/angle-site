@@ -10,6 +10,7 @@ export function LocalBusinessJsonLd() {
     name: known(business.name),
     url: siteUrl,
     telephone: known(business.phone),
+    email: known(business.email),
     address: known(business.address)
       ? { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "KR" }
       : undefined,

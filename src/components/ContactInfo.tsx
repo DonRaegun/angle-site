@@ -21,6 +21,16 @@ export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
           </dd>
         </div>
       )}
+      {business.email && (
+        <div className={row}>
+          <dt className="font-bold">이메일</dt>
+          <dd>
+            <a href={`mailto:${business.email}`} className="break-all text-navy underline-offset-4 hover:underline">
+              {business.email}
+            </a>
+          </dd>
+        </div>
+      )}
       {hoursKnown ? (
         <div className={row}>
           <dt className="font-bold">영업시간</dt>

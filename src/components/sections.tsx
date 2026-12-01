@@ -17,7 +17,7 @@ export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: str
           조립해 드립니다
         </h2>
         <p className="mt-4 text-muted">
-          미리 만들어 둔 제품이 아니라, 설치할 공간에 맞춰 앵글을 잘라 제작하고 출장 설치까지 해 드립니다.
+          미리 만들어 둔 제품이 아니라, 설치할 공간에 맞춰 앵글을 잘라 제작하고, 원하시면 출장 설치도 맡기실 수 있습니다.
         </p>
       </div>
       <ol className="border-t-2 border-navy">
@@ -89,7 +89,7 @@ export function ProcessSection() {
     { title: "문의", body: "전화나 방문으로 용도와 치수(가로·깊이·높이·단수)를 알려 주세요." },
     { title: "견적", body: "알려 주신 치수로 바로 견적을 안내해 드립니다. 현장에 따라 방문해 확인하기도 합니다." },
     { title: "제작", body: "앵글을 필요한 길이로 잘라 맞춤 제작합니다." },
-    { title: "수령·설치", body: "가게에서 직접 가져가시거나 출장 설치를 맡기실 수 있습니다." },
+    { title: "수령·설치", body: "가게에서 직접 가져가시거나 출장 설치를 맡기실 수 있습니다. 설치비는 견적에 함께 안내해 드립니다." },
   ];
   return (
     <section className="on-dark relative overflow-hidden bg-navy text-white">

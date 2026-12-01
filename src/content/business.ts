@@ -24,7 +24,7 @@ export const business = {
   ],
   ownerName: "공영우",
   bizRegNo: TBD,
-  email: "",
+  email: "kyw86700@hanmail.net", // 사업주 요청으로 사이트에 표시 (2026-12-01). 견적 알림도 이 주소(.env.local QUOTE_NOTIFY_EMAIL)
   serviceArea: TBD,
   intro: TBD, // 업체 소개 문구 — 사실인 내용만
   privacyOfficer: TBD,

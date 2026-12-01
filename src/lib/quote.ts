@@ -54,6 +54,7 @@ export type QuoteInput = {
   place: string; // 설치 장소 — 고객 구분에 맞는 선택지만
   // 사업체만 (개인이면 빈 값)
   company: string;
+  email: string; // 견적서·세금계산서 받을 주소
   taxInvoice: boolean; // 세금계산서 발행 필요
   dueDate: string; // 희망 납기 (자유 입력)
   inquiryType: InquiryType;
@@ -140,8 +141,12 @@ export function validateQuote(
     if (item.product || item.layout || item.angleSize || item.color || numKeys.some((k) => item[k] !== null)) items.push(item);
   }
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
   const customerType = pick(get("customerType"), customerTypes) ?? "personal";
+  // 이메일은 사업체만 받는다 — 개인이면 숨겨진 칸이므로 검사도 하지 않음
+  const email = customerType === "business" ? text("email", 100) : "";
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "이메일 주소를 확인해 주세요. (예: name@example.com)";
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
   const receiveMode = pick(get("receiveMode"), receiveModes) ?? "";
   const install = receiveMode === "install";
   const biz = customerType === "business";
@@ -153,6 +158,7 @@ export function validateQuote(
       phone,
       place: pick(get("place"), biz ? bizPlaces : homePlaces) ?? "",
       company: biz ? text("company", 50) : "",
+      email,
       taxInvoice: biz && get("taxInvoice") === "on",
       dueDate: biz ? text("dueDate", 30) : "",
       inquiryType: inquiryType!,

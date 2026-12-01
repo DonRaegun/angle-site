@@ -14,6 +14,11 @@ export function Footer() {
               {business.phoneDisplay}
             </a>
           )}
+          {business.email && (
+            <a href={`mailto:${business.email}`} className="mt-1 block break-all hover:text-white">
+              {business.email}
+            </a>
+          )}
         </div>
 
         <nav aria-label="하단 메뉴">

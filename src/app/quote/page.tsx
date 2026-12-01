@@ -37,7 +37,12 @@ export default function QuotePage() {
             ) : (
               <p className="mt-2 text-xl">{business.phoneDisplay}</p>
             )}
-            <p className="mt-3 text-[15px] text-steel-300">양식 작성이 번거로우시면 전화로 치수만 말씀해 주세요.</p>
+            {business.email && (
+              <a href={`mailto:${business.email}`} className="mt-1 block break-all text-[15px] text-steel-300 hover:text-white">
+                {business.email}
+              </a>
+            )}
+            <p className="mt-3 text-[15px] text-steel-300">양식 작성이 번거로우시면 전화로 치수만 말씀해 주세요. 도면·사진은 이메일로 보내셔도 됩니다.</p>
             <TextLink href="/about#location" className="mt-6 text-white!">
               오시는 길
             </TextLink>

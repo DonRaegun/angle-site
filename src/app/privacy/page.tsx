@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <Container className="grid max-w-[720px] gap-8 py-12 lg:py-16 [&_h2]:text-lg [&_h2]:font-extrabold [&_p]:mt-1">
         <section>
           <h2 className="font-bold">1. 수집 항목</h2>
-          <p>필수: 이름, 연락처 / 선택: 업체명, 설치 장소·지역·층수, 제품 종류·치수, 희망 납기, 세금계산서 발행 여부, 현장 사진, 문의 내용</p>
+          <p>필수: 이름, 연락처 / 선택: 업체명, 이메일(사업체), 설치 장소·지역·층수, 제품 종류·치수, 희망 납기, 세금계산서 발행 여부, 현장 사진, 문의 내용</p>
         </section>
         <section>
           <h2 className="font-bold">2. 이용 목적</h2>

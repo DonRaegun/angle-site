@@ -99,6 +99,18 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           <Field label="업체명" id="company">
             <input id="company" name="company" autoComplete="organization" defaultValue={v("company")} className={input} />
           </Field>
+          <Field label="이메일" hint="견적서·세금계산서를 받을 주소" error={errors.email} id="email">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              defaultValue={v("email")}
+              className={input}
+              {...err("email")}
+            />
+          </Field>
           <Field label="희망 납기" hint="예: 12월 20일까지, 이번 달 안" id="dueDate">
             <input id="dueDate" name="dueDate" defaultValue={v("dueDate")} className={input} />
           </Field>
@@ -252,7 +264,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         </details>
       </Fieldset>
 
-      <Fieldset title="받는 방법">
+      <Fieldset title="받는 방법" note="출장 설치비는 지역·층수·작업 조건에 맞춰 견적에 함께 안내해 드립니다.">
         <Choices name="receiveMode" legend="받는 방법" hideLegend options={receiveModes} value={v("receiveMode")} />
         <Field label="설치 지역" hint="출장 설치라면 동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
           <input id="region" name="region" defaultValue={v("region")} className={input} />
@@ -327,7 +339,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           <p className="font-bold">개인정보 수집·이용 안내</p>
           <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
             <dt className="font-bold text-ink">수집 항목</dt>
-            <dd>이름, 연락처, 업체명, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
+            <dd>이름, 연락처, 업체명·이메일, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
             <dt className="font-bold text-ink">이용 목적</dt>
             <dd>견적 상담과 연락</dd>
             <dt className="font-bold text-ink">보유 기간</dt>

@@ -105,6 +105,17 @@ describe("validateQuote", () => {
     });
   });
 
+  it("이메일: 사업체만 받고, 형식이 틀리면 오류, 개인이면 무시", () => {
+    expect(validateQuote(form({ ...base, customerType: "business", email: "a@b.co" }), slugs)).toMatchObject({
+      ok: true,
+      value: { email: "a@b.co" },
+    });
+    const bad = validateQuote(form({ ...base, customerType: "business", email: "abc" }), slugs);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.email).toBeDefined();
+    expect(validateQuote(form({ ...base, email: "abc" }), slugs)).toMatchObject({ ok: true, value: { email: "" } });
+  });
+
   it("층수·엘리베이터는 출장 설치일 때만 받음", () => {
     const install = validateQuote(form({ ...base, receiveMode: "install", floor: "3층", elevator: "no" }), slugs);
     expect(install).toMatchObject({ ok: true, value: { floor: "3층", elevator: "no" } });
