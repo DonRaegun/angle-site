@@ -5,7 +5,7 @@ import { DimensionGuide } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "견적 문의",
-  description: "맞춤 제작, 기성 제품, 자재 구매, 출장 설치 견적 문의.",
+  description: "맞춤 제작, 기성 제품, 출장 설치 견적 문의.",
   alternates: { canonical: "/quote" },
 };
 
@@ -14,7 +14,7 @@ const checklist = [
   { title: "설치 크기", body: "설치할 공간의 가로, 깊이, 높이를 알려 주세요." },
   { title: "선반 구성", body: "필요한 선반 단수와 제작 수량을 알려 주세요." },
   { title: "사용 목적", body: "보관할 물품과 사용 환경을 알려 주세요. 설치할 곳 사진이 있으면 상담이 빠릅니다." },
-  { title: "설치 여부", body: "제품이나 자재 구매만 필요한지, 출장 설치가 필요한지 알려 주세요." },
+  { title: "설치 여부", body: "제품 구매만 필요한지, 출장 설치가 필요한지 알려 주세요." },
 ];
 
 // Phase 2에서 온라인 문의 양식(사진 첨부·DB 저장)으로 교체한다. 그 전까지는 동작하지 않는 양식을 두지 않는다.

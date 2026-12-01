@@ -7,7 +7,6 @@ const pages = [
   "/products/boltless-angle",
   "/products/light-rack",
   "/products/heavy-rack",
-  "/materials",
   "/cases",
   "/cases?product=heavy-rack",
   "/cases/sample-1",

@@ -16,7 +16,7 @@ export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: str
           설치까지 한 곳에서
         </h2>
         <p className="mt-4 text-muted">
-          완성된 제품은 물론, 필요한 자재만 구매하거나 공간에 맞춘 제작과 출장 설치를 상담하실 수 있습니다.
+          완성된 제품 구매는 물론, 공간에 맞춘 제작과 출장 설치를 상담하실 수 있습니다.
         </p>
       </div>
       <ol className="border-t-2 border-navy">
@@ -88,7 +88,7 @@ export function CustomerPaths() {
       who: "개인 고객",
       title: "생활 공간에 맞춘 수납",
       places: "베란다 · 다용도실 · 가정용 창고",
-      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다. 기성 제품이나 자재만 따로 구매하는 것도 가능합니다.",
+      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다. 기성 제품만 따로 구매하는 것도 가능합니다.",
       link: { href: "/design", label: "맞춤 제작 안내", variant: "secondary" as const },
     },
     {

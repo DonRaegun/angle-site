@@ -4,7 +4,7 @@ import { products } from "@/content/products";
 import { cases } from "@/content/cases";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/products", "/materials", "/cases", "/about", "/quote", "/design", "/privacy"];
+  const pages = ["", "/about", "/products", "/cases", "/quote", "/design", "/privacy"];
   return [
     ...pages.map((p) => ({ url: `${siteUrl}${p}` })),
     ...products.map((p) => ({ url: `${siteUrl}/products/${p.slug}` })),

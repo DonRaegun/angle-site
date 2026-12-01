@@ -10,7 +10,7 @@ export const CONSULT = "상담 시 안내해 드립니다.";
 export const business = {
   name: "대한앵글",
   shortName: "대한앵글",
-  tagline: "앵글·랙 제작, 자재 판매, 출장 설치",
+  tagline: "앵글·랙 판매, 맞춤 제작, 출장 설치",
   phone: "01054069806", // 대표번호(휴대폰) — 비어 있으면 전화 버튼 대신 안내 문구 표시
   phoneDisplay: "010-5406-9806",
   shopPhone: "0426225003", // 가게 유선번호

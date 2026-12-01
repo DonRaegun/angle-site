@@ -11,7 +11,7 @@ import { LocalBusinessJsonLd } from "@/components/LocalBusinessJsonLd";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${business.name} | ${business.tagline}`, template: `%s | ${business.name}` },
-  description: "조립식앵글, 무볼트앵글, 경량랙, 중량랙 판매와 맞춤 제작, 자재 판매·절단, 출장 설치.",
+  description: "조립식앵글, 무볼트앵글, 경량랙, 중량랙 판매와 맞춤 제작, 출장 설치.",
   openGraph: { type: "website", locale: "ko_KR", siteName: business.name },
   alternates: { canonical: "/" },
 };

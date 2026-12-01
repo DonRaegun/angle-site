@@ -13,7 +13,7 @@ npm run build && npm run test:e2e   # E2E (처음 한 번: npx playwright instal
 npm run check:launch   # 공개 배포 전 미확정·예시 데이터 검사 (남아 있으면 실패)
 ```
 
-업체 정보 수정: `src/content/business.ts` · 제품: `src/content/products.ts` · 자재: `src/content/materials.ts` · 시공사례: `src/content/cases.ts` (Phase 2에서 관리자 화면으로 이전)
+업체 정보 수정: `src/content/business.ts` · 제품: `src/content/products.ts` · 시공사례: `src/content/cases.ts` (Phase 2에서 관리자 화면으로 이전)
 
 ## 문서
 | 문서 | 내용 |
