@@ -1,7 +1,7 @@
 import { business, mapUrl } from "@/content/business";
 import { cases, filterCases } from "@/content/cases";
 import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
-import { CustomerPaths, DesignTeaser, ProductCatalog, ServiceSection } from "@/components/sections";
+import { CustomerPaths, DesignTeaser, ProcessSection, ProductCatalog, ServiceSection } from "@/components/sections";
 import { HeroBanner } from "@/components/HeroBanner";
 import { CaseList } from "@/components/CaseList";
 import { ContactInfo } from "@/components/ContactInfo";
@@ -32,6 +32,8 @@ export default function Home() {
           <ServiceSection />
         </Container>
       </section>
+
+      <ProcessSection />
 
       {realCases.length > 0 && (
         <section>

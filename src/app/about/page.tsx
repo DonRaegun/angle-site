@@ -3,7 +3,7 @@ import Link from "next/link";
 import { business, isTBD, orElse } from "@/content/business";
 import { products } from "@/content/products";
 import { Container, PageTitle } from "@/components/ui";
-import { ServiceSection } from "@/components/sections";
+import { ProcessSection, ServiceSection } from "@/components/sections";
 import { ContactInfo } from "@/components/ContactInfo";
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function AboutPage() {
             {/* 소개 문구 확정 전에는 이미 확인된 사실(지역·취급 제품·서비스)만으로 소개 */}
             {orElse(
               business.intro,
-              `${business.name}은 대전 대덕구에서 조립식앵글, 무볼트앵글, 경량랙, 중량랙을 취급합니다. 개인 고객과 사업체 고객을 대상으로 제품 판매, 맞춤 제작, 출장 설치를 상담해 드립니다.`,
+              `${business.name}은 대전 대덕구에서 조립식앵글, 무볼트앵글, 경량랙, 중량랙을 취급합니다. 개인 고객과 사업체 고객을 대상으로 공간에 맞춘 제작과 출장 설치를 상담해 드립니다.`,
             )}
           </p>
           <p className="mt-6 font-bold">취급 제품</p>
@@ -50,6 +50,8 @@ export default function AboutPage() {
           <ServiceSection />
         </Container>
       </section>
+
+      <ProcessSection />
 
       <Container className="grid gap-10 py-14 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
         <h2 className="text-[24px] font-extrabold lg:text-[28px]">방문·출장 상담</h2>

@@ -6,6 +6,7 @@ import { productBySlug, products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
 import { ButtonLink, Container, Eyebrow, Photo, SectionHead, TextLink } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
+import { ProductDrawing } from "@/components/ProductDrawing";
 
 // 모든 실제 slug는 generateStaticParams로 미리 생성됨. 없는 주소만 블로킹 렌더(404 화면).
 export const instant = false;
@@ -70,7 +71,11 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               </Link>
             </p>
           </div>
-          <Photo img={p.image} label={`${p.name} 대표 사진 자리`} eager className="lg:order-1" />
+          {p.image ? (
+            <Photo img={p.image} eager className="lg:order-1" />
+          ) : (
+            <ProductDrawing slug={p.slug} className="lg:order-1" />
+          )}
         </Container>
       </section>
 

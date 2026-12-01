@@ -329,7 +329,7 @@ export function HeroBanner() {
           <p className="mt-5 break-keep text-[16px] leading-[1.65] text-[#e1e6eb] xl:text-[17px]">
             필요한 크기와 용도에 맞춰 제작합니다.
             <br />
-            제품 판매부터 출장 설치까지 상담해 드립니다.
+            앵글을 원하는 길이로 잘라 만들고 출장 설치까지 해 드립니다.
           </p>
           <div className="mt-7 flex flex-wrap gap-2.5">
             <Link

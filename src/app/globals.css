@@ -34,6 +34,23 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* 타공앵글 구멍 무늬 — 사진 없이 업종 느낌을 주는 배경 */
+@utility bg-holes {
+  background-image: radial-gradient(circle, rgb(27 53 86 / 0.09) 1.6px, transparent 2.1px);
+  background-size: 14px 14px;
+}
+@utility bg-holes-dark {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.08) 1.6px, transparent 2.1px);
+  background-size: 14px 14px;
+}
+/* 설명 그림 뒤 모눈 */
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(rgb(27 53 86 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(27 53 86 / 0.05) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
 body {
   background: #fff;
   color: var(--color-ink);

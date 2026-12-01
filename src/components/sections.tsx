@@ -3,20 +3,21 @@ import { business } from "@/content/business";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { ButtonLink, Container, Eyebrow, Photo, TextLink } from "./ui";
+import { ProductDrawing } from "./ProductDrawing";
 
-/** 서비스 4종 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
+/** 서비스 3종 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
 export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: string }) {
   return (
     <div className="grid gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
       <div>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="text-[26px] font-extrabold lg:text-[34px]">
-          판매부터 제작,
+          공간에 맞춰 자르고,
           <br />
-          설치까지 한 곳에서
+          조립해 드립니다
         </h2>
         <p className="mt-4 text-muted">
-          완성된 제품 구매는 물론, 공간에 맞춘 제작과 출장 설치를 상담하실 수 있습니다.
+          미리 만들어 둔 제품이 아니라, 설치할 공간에 맞춰 앵글을 잘라 제작하고 출장 설치까지 해 드립니다.
         </p>
       </div>
       <ol className="border-t-2 border-navy">
@@ -51,11 +52,11 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
         <li key={p.slug} className="border-b border-line pb-5 last:border-0 sm:border-0 sm:pb-0">
           <Link href={`/products/${p.slug}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-4 sm:block">
             <div className="overflow-hidden">
-              <Photo
-                img={p.image}
-                label={`${p.name} 사진 자리`}
-                className="text-xs transition-transform duration-300 group-hover:scale-[1.02] sm:text-sm"
-              />
+              {p.image ? (
+                <Photo img={p.image} className="transition-transform duration-300 group-hover:scale-[1.02]" />
+              ) : (
+                <ProductDrawing slug={p.slug} className="transition-transform duration-300 group-hover:scale-[1.02]" />
+              )}
             </div>
             <div>
               <div className="flex items-baseline justify-between gap-4 sm:mt-[18px] sm:border-b sm:border-line sm:pb-3">
@@ -81,6 +82,36 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
   );
 }
 
+/** 상담부터 설치까지 진행 순서 */
+export function ProcessSection() {
+  const steps = [
+    { title: "상담", body: "전화나 방문으로 용도와 설치 공간을 알려 주세요." },
+    { title: "현장 확인", body: "필요하면 현장에 방문해 공간을 확인하고 치수를 잽니다." },
+    { title: "제작", body: "정한 크기와 단수에 맞춰 앵글을 절단하고 준비합니다." },
+    { title: "설치", body: "현장에 방문해 조립하고 설치합니다." },
+  ];
+  return (
+    <section className="on-dark relative overflow-hidden bg-navy text-white">
+      <div aria-hidden="true" className="bg-holes-dark absolute inset-0" />
+      <Container className="relative py-12 lg:py-[72px]">
+        <Eyebrow dark>진행 순서</Eyebrow>
+        <h2 className="text-[26px] font-extrabold lg:text-[34px]">상담부터 설치까지</h2>
+        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-0">
+          {steps.map((s, i) => (
+            <li key={s.title} className="border-t-2 border-white/30 pt-5 lg:pr-8">
+              <span className="text-[40px] leading-none font-extrabold text-white/25 tabular-nums">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="mt-3 text-xl font-bold">{s.title}</p>
+              <p className="mt-2 break-keep text-[15px] text-steel-200">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+  );
+}
+
 /** 개인·사업체 고객별 이용 경로 */
 export function CustomerPaths() {
   const paths = [
@@ -88,7 +119,7 @@ export function CustomerPaths() {
       who: "개인 고객",
       title: "생활 공간에 맞춘 수납",
       places: "베란다 · 다용도실 · 가정용 창고",
-      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다. 기성 제품만 따로 구매하는 것도 가능합니다.",
+      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다.",
       link: { href: "/design", label: "맞춤 제작 안내", variant: "secondary" as const },
     },
     {

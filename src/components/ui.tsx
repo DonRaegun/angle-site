@@ -9,8 +9,9 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 /** 하위 페이지 상단 제목 띠. 페이지마다 h1은 이것 하나. */
 export function PageTitle({ children, lead, eyebrow }: { children: ReactNode; lead?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="border-b border-line bg-paper">
-      <Container className="py-8 lg:py-11">
+    <div className="relative overflow-hidden border-b border-line bg-paper">
+      <div aria-hidden="true" className="bg-holes absolute inset-y-0 right-0 w-2/3 [mask-image:linear-gradient(to_left,black,transparent)]" />
+      <Container className="relative py-8 lg:py-11">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h1 className="text-[28px] font-extrabold lg:text-[38px]">{children}</h1>
         {lead && <p className="mt-3 max-w-[640px] text-[17px] text-muted lg:text-lg">{lead}</p>}
