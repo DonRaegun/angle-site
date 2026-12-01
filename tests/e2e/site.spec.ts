@@ -113,10 +113,17 @@ test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(
   await expect(page.getByLabel(/^가로/)).toHaveValue("1,200"); // 제출 뒤에도 입력 유지
 
   // '기타' 문의면 제품·크기 단계를 숨기고, 다른 유형으로 바꾸면 다시 보임
-  await page.getByRole("radio", { name: "기타" }).check({ force: true });
+  const type = page.getByRole("radiogroup", { name: /문의 유형/ });
+  await type.getByRole("radio", { name: "기타" }).check({ force: true });
   await expect(page.getByLabel(/^가로/)).toBeHidden();
-  await page.getByRole("radio", { name: "맞춤 제작" }).check({ force: true });
+  await type.getByRole("radio", { name: "맞춤 제작" }).check({ force: true });
   await expect(page.getByLabel(/^가로/)).toBeVisible();
+
+  // 사업체를 고르면 사업체 전용 칸이 나타남
+  await expect(page.getByLabel("업체명")).toBeHidden();
+  await page.getByText("사업체", { exact: true }).click(); // 화면에 보이는 버튼 모양 라벨을 누름
+  await expect(page.getByLabel("업체명")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /세금계산서/ })).toBeVisible();
 });
 
 test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ page }) => {
@@ -150,6 +157,21 @@ test("없는 제품 주소는 찾을 수 없음 + noindex", async ({ page }) => 
   await page.goto("/products/nope");
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   await expect(page.getByText(/could not be found|찾을 수 없/)).toBeVisible();
+});
+
+test("시공사례 쪽 나누기: 6건씩, 필터는 유지", async ({ page }) => {
+  await page.goto("/cases");
+  const pager = page.getByRole("navigation", { name: "시공사례 쪽 번호" });
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(6);
+  await pager.getByRole("link", { name: "2쪽" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(pager.getByRole("link", { name: "2쪽" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(1); // 전체 7건 = 6 + 1
+
+  // 필터를 바꾸면 1쪽부터, 결과가 한 쪽이면 쪽 번호 없음
+  await page.goto("/cases?purpose=가정&page=5");
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(1);
+  await expect(pager).toHaveCount(0);
 });
 
 test("SEO: sitemap·robots·구조화 데이터", async ({ page, request }) => {

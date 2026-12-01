@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cases, filterCases, purposes } from "@/content/cases";
+import { cases, filterCases, paginate, purposes } from "@/content/cases";
 import { products } from "@/content/products";
 import { Container, PageTitle } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
@@ -14,6 +14,18 @@ export const metadata: Metadata = {
 
 type Filter = { product?: string; purpose?: string };
 
+const PER_PAGE = 6; // 넓은 화면 3열 × 2줄
+
+/** 필터를 유지한 목록 주소. page가 1이면 생략 */
+function listHref(f: Filter, page = 1) {
+  const q = new URLSearchParams();
+  if (f.product) q.set("product", f.product);
+  if (f.purpose) q.set("purpose", f.purpose);
+  if (page > 1) q.set("page", String(page));
+  const s = q.toString();
+  return s ? `/cases?${s}` : "/cases";
+}
+
 function FilterLinks({
   label,
   name,
@@ -25,14 +37,8 @@ function FilterLinks({
   options: { value: string; label: string }[];
   current: Filter;
 }) {
-  const href = (value?: string) => {
-    const q = new URLSearchParams();
-    const next = { ...current, [name]: value };
-    if (next.product) q.set("product", next.product);
-    if (next.purpose) q.set("purpose", next.purpose);
-    const s = q.toString();
-    return s ? `/cases?${s}` : "/cases";
-  };
+  // 필터를 바꾸면 1쪽부터
+  const href = (value?: string) => listHref({ ...current, [name]: value });
   const chip =
     "inline-flex min-h-11 items-center border px-4 text-[15px] font-bold border-line bg-white hover:border-navy aria-[current=true]:border-navy aria-[current=true]:bg-navy aria-[current=true]:text-white";
   return (
@@ -73,11 +79,12 @@ export default function CasesPage(props: PageProps<"/cases">) {
 
 async function FilteredResults({ searchParams }: { searchParams: PageProps<"/cases">["searchParams"] }) {
   const sp = await searchParams;
-  return <Results current={{ product: one(sp.product), purpose: one(sp.purpose) }} />;
+  return <Results current={{ product: one(sp.product), purpose: one(sp.purpose) }} page={Number(one(sp.page) ?? 1)} />;
 }
 
-function Results({ current }: { current: Filter }) {
+function Results({ current, page: wanted }: { current: Filter; page: number }) {
   const list = filterCases(cases, current.product, current.purpose);
+  const { items, page, pages } = paginate(list, wanted, PER_PAGE);
   return (
     <>
       <nav aria-label="시공사례 필터" className="grid gap-4 border-b border-line py-8">
@@ -89,10 +96,46 @@ function Results({ current }: { current: Filter }) {
         />
         <FilterLinks label="용도" name="purpose" current={current} options={purposes.map((p) => ({ value: p, label: p }))} />
       </nav>
-      <p className="pt-8 text-[15px] text-muted">{list.length}건</p>
+      <p className="pt-8 text-[15px] text-muted">
+        {list.length}건{pages > 1 && ` · ${page}/${pages}쪽`}
+      </p>
       <div className="pt-4 pb-16 lg:pb-24">
-        <CaseList items={list} />
+        <CaseList items={items} />
+        {pages > 1 && <Pager current={current} page={page} pages={pages} />}
       </div>
     </>
+  );
+}
+
+/** 쪽 번호: 이전 · 1 2 3 · 다음 */
+// shortcut: 모든 쪽 번호를 다 보여 준다 — 쪽이 10개를 넘으면 중간을 … 으로 줄이기
+function Pager({ current, page, pages }: { current: Filter; page: number; pages: number }) {
+  const box = "inline-flex min-h-11 min-w-11 items-center justify-center border border-line px-3 font-bold hover:border-navy";
+  return (
+    <nav aria-label="시공사례 쪽 번호" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+      {page > 1 && (
+        <Link href={listHref(current, page - 1)} className={box}>
+          <span aria-hidden="true">←</span>
+          <span className="ml-1">이전</span>
+        </Link>
+      )}
+      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+        <Link
+          key={n}
+          href={listHref(current, n)}
+          aria-current={n === page ? "page" : undefined}
+          aria-label={`${n}쪽`}
+          className={`${box} tabular-nums aria-[current=page]:border-navy aria-[current=page]:bg-navy aria-[current=page]:text-white`}
+        >
+          {n}
+        </Link>
+      ))}
+      {page < pages && (
+        <Link href={listHref(current, page + 1)} className={box}>
+          <span className="mr-1">다음</span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
+    </nav>
   );
 }

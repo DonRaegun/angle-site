@@ -96,3 +96,10 @@ export function filterCases(list: InstallationCase[], product?: string, purpose?
     .filter((c) => (!product || c.product === product) && (!purpose || c.purpose === purpose))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
+
+/** 쪽 나누기. page는 1부터, 범위를 벗어나거나 숫자가 아니면 가까운 쪽으로 맞춘다 */
+export function paginate<T>(list: T[], page: number, perPage: number) {
+  const pages = Math.max(1, Math.ceil(list.length / perPage));
+  const current = Math.min(pages, Math.max(1, Math.floor(page) || 1));
+  return { items: list.slice((current - 1) * perPage, current * perPage), page: current, pages };
+}
