@@ -5,7 +5,6 @@
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
-import { products } from "@/content/products";
 
 const slides = [
   {
@@ -436,22 +435,6 @@ export function HeroBanner() {
           </div>
         </div>
       </div>
-      <nav aria-label="제품 바로가기" className="bg-navy">
-        {/* 칸 사이 1px 틈으로 배경이 비쳐 구분선이 된다 — 제품 수가 바뀌어도 맞음 */}
-        <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-px bg-white/20 sm:grid-cols-4">
-          {products.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/products/${p.slug}`}
-              // 호버색 #324967 = navy 위에 흰색 10%
-              className="flex min-h-12 items-center justify-center gap-3 bg-navy text-[15px] font-semibold hover:bg-[#324967] sm:min-h-16 sm:text-[18px]"
-            >
-              {p.name}
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </div>
-      </nav>
     </section>
   );
 }

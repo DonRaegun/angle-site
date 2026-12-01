@@ -2,7 +2,7 @@ import Link from "next/link";
 import { business } from "@/content/business";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
-import { ButtonLink, Container, Eyebrow, Photo, TextLink } from "./ui";
+import { Container, Eyebrow, Photo, TextLink } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
 
 /** 서비스 3종 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
@@ -97,57 +97,20 @@ export function ProcessSection() {
       <Container className="relative py-12 lg:py-[72px]">
         <Eyebrow dark>진행 순서</Eyebrow>
         <h2 className="text-[26px] font-extrabold lg:text-[34px]">치수만 알려 주시면 바로 견적</h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-0">
+        {/* 휴대폰에서도 2×2 — 한 줄씩 쌓으면 한 화면을 넘는다 */}
+        <ol className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 lg:mt-10 lg:grid-cols-4 lg:gap-0">
           {steps.map((s, i) => (
             <li key={s.title} className="border-t-2 border-white/30 pt-5 lg:pr-8">
-              <span className="text-[40px] leading-none font-extrabold text-white/25 tabular-nums">
+              <span className="text-[32px] leading-none font-extrabold text-white/25 tabular-nums lg:text-[40px]">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <p className="mt-3 text-xl font-bold">{s.title}</p>
-              <p className="mt-2 break-keep text-[15px] text-steel-200">{s.body}</p>
+              <p className="mt-2 text-lg font-bold lg:mt-3 lg:text-xl">{s.title}</p>
+              <p className="mt-1.5 break-keep text-sm text-steel-200 lg:mt-2 lg:text-[15px]">{s.body}</p>
             </li>
           ))}
         </ol>
       </Container>
     </section>
-  );
-}
-
-/** 개인·사업체 고객별 이용 경로 */
-export function CustomerPaths() {
-  const paths = [
-    {
-      who: "개인 고객",
-      title: "생활 공간에 맞춘 수납",
-      places: "베란다 · 다용도실 · 가정용 창고",
-      body: "설치할 공간의 크기와 보관할 물품에 맞춰 필요한 선반을 제작합니다.",
-      link: { href: "/design", label: "맞춤 제작 안내", variant: "secondary" as const },
-    },
-    {
-      who: "사업체 고객",
-      title: "사업장에 맞춘 보관 설비",
-      places: "매장 · 물류창고 · 작업장",
-      body: "상품 진열과 물품 보관 등 작업 환경에 맞는 앵글과 랙을 상담해 드립니다. 현장 방문 상담과 출장 조립·설치도 가능합니다.",
-      link: { href: "/quote?type=custom", label: "사업체 견적 상담", variant: "accent" as const },
-    },
-  ];
-  return (
-    <div className="grid border border-line lg:grid-cols-2">
-      {paths.map((p, i) => (
-        <section
-          key={p.who}
-          className={`flex flex-col p-6 sm:p-10 ${i === 1 ? "border-t border-line bg-paper lg:border-t-0 lg:border-l" : ""}`}
-        >
-          <p className="text-sm font-bold text-navy">{p.who}</p>
-          <h3 className="mt-2 text-[22px] font-bold lg:text-[24px]">{p.title}</h3>
-          <p className="mt-3 font-bold text-ink">{p.places}</p>
-          <p className="mt-2 flex-1 text-muted">{p.body}</p>
-          <ButtonLink href={p.link.href} variant={p.link.variant} className="mt-6 self-start">
-            {p.link.label}
-          </ButtonLink>
-        </section>
-      ))}
-    </div>
   );
 }
 
