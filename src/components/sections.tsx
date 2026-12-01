@@ -82,20 +82,21 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
   );
 }
 
-/** 상담부터 설치까지 진행 순서 */
+/** 문의부터 수령·설치까지 진행 순서 */
 export function ProcessSection() {
   const steps = [
-    { title: "상담", body: "전화나 방문으로 용도와 설치 공간을 알려 주세요." },
-    { title: "현장 확인", body: "필요하면 현장에 방문해 공간을 확인하고 치수를 잽니다." },
-    { title: "제작", body: "정한 크기와 단수에 맞춰 앵글을 절단하고 준비합니다." },
-    { title: "설치", body: "현장에 방문해 조립하고 설치합니다." },
+    // 사업주 확인(2026-12-01): 보통 손님이 치수를 재 오면 바로 견적, 현장에 따라 방문 확인, 직접 수령도 있음
+    { title: "문의", body: "전화나 방문으로 용도와 치수(가로·깊이·높이·단수)를 알려 주세요." },
+    { title: "견적", body: "알려 주신 치수로 바로 견적을 안내해 드립니다. 현장에 따라 방문해 확인하기도 합니다." },
+    { title: "제작", body: "앵글을 필요한 길이로 잘라 맞춤 제작합니다." },
+    { title: "수령·설치", body: "가게에서 직접 가져가시거나 출장 설치를 맡기실 수 있습니다." },
   ];
   return (
     <section className="on-dark relative overflow-hidden bg-navy text-white">
       <div aria-hidden="true" className="bg-holes-dark absolute inset-0" />
       <Container className="relative py-12 lg:py-[72px]">
         <Eyebrow dark>진행 순서</Eyebrow>
-        <h2 className="text-[26px] font-extrabold lg:text-[34px]">상담부터 설치까지</h2>
+        <h2 className="text-[26px] font-extrabold lg:text-[34px]">치수만 알려 주시면 바로 견적</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-0">
           {steps.map((s, i) => (
             <li key={s.title} className="border-t-2 border-white/30 pt-5 lg:pr-8">
