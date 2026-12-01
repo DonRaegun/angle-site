@@ -15,6 +15,11 @@ export const layouts = [
   { value: "single", label: "단독" },
   { value: "connected", label: "연결형" },
 ] as const;
+// 출장 설치일 때 운반 난이도 — 층수와 엘리베이터 유무 (다른 업체 견적 양식에서도 꼭 묻는 항목)
+export const elevators = [
+  { value: "yes", label: "엘리베이터 있음" },
+  { value: "no", label: "엘리베이터 없음" },
+] as const;
 export const customerTypes = [
   { value: "personal", label: "개인" },
   { value: "business", label: "사업체" },
@@ -55,6 +60,9 @@ export type QuoteInput = {
   items: QuoteItem[]; // 제품 줄 — 다른 제품·크기·연결형을 여러 개 원할 수 있음. 빈 줄은 뺀다
   receiveMode: ReceiveMode | "";
   region: string;
+  // 출장 설치일 때만 (그 외에는 빈 값)
+  floor: string; // 예: 3층, 지하 1층
+  elevator: "yes" | "no" | "";
   message: string;
 };
 
@@ -134,6 +142,8 @@ export function validateQuote(
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   const customerType = pick(get("customerType"), customerTypes) ?? "personal";
+  const receiveMode = pick(get("receiveMode"), receiveModes) ?? "";
+  const install = receiveMode === "install";
   const biz = customerType === "business";
   return {
     ok: true,
@@ -147,8 +157,10 @@ export function validateQuote(
       dueDate: biz ? text("dueDate", 30) : "",
       inquiryType: inquiryType!,
       items,
-      receiveMode: pick(get("receiveMode"), receiveModes) ?? "",
+      receiveMode,
       region: text("region", 60),
+      floor: install ? text("floor", 20) : "",
+      elevator: install ? (pick(get("elevator"), elevators) ?? "") : "",
       message: text("message", 2000),
     },
   };

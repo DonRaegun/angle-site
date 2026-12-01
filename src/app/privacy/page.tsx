@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <Container className="grid max-w-[720px] gap-8 py-12 lg:py-16 [&_h2]:text-lg [&_h2]:font-extrabold [&_p]:mt-1">
         <section>
           <h2 className="font-bold">1. 수집 항목</h2>
-          <p>필수: 이름, 연락처 / 선택: 업체명, 이메일, 설치 지역, 현장 사진, 요청 내용</p>
+          <p>필수: 이름, 연락처 / 선택: 업체명, 설치 장소·지역·층수, 제품 종류·치수, 희망 납기, 세금계산서 발행 여부, 현장 사진, 문의 내용</p>
         </section>
         <section>
           <h2 className="font-bold">2. 이용 목적</h2>
@@ -44,6 +44,13 @@ export default function PrivacyPage() {
           <h2 className="font-bold">7. 개인정보 보호책임자</h2>
           <p>
             {business.privacyOfficer} · 전화 {business.phoneDisplay}
+          </p>
+        </section>
+        <section>
+          <h2 className="font-bold">8. 외부 지도 서비스</h2>
+          <p>
+            업체 소개 페이지의 지도는 Google 지도로 표시됩니다. 지도를 불러올 때 Google이 접속 정보(IP 주소 등)를 수집할 수 있으며, 이는
+            Google의 개인정보처리방침을 따릅니다. 이 사이트는 지도를 통해 개인정보를 받지 않습니다.
           </p>
         </section>
       </Container>

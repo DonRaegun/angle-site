@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
 import { assemblyAngle, products } from "@/content/products";
-import { bizPlaces, customerTypes, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
+import { bizPlaces, customerTypes, elevators, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
 const initial: QuoteState = { status: "idle" };
@@ -257,6 +257,13 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
         <Field label="설치 지역" hint="출장 설치라면 동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
           <input id="region" name="region" defaultValue={v("region")} className={input} />
         </Field>
+        {/* 출장 설치를 고른 경우에만: 운반에 필요한 층수·엘리베이터 */}
+        <div className="hidden gap-4 border-l-4 border-navy bg-paper p-4 group-has-[input[name=receiveMode][value=install]:checked]/form:grid sm:grid-cols-[10rem_1fr] sm:items-end">
+          <Field label="설치 층수" hint="예: 3층, 지하 1층" id="floor">
+            <input id="floor" name="floor" defaultValue={v("floor")} className={input} />
+          </Field>
+          <Choices name="elevator" legend="엘리베이터" hideLegend options={elevators} value={v("elevator")} />
+        </div>
       </Fieldset>
 
       <Fieldset title="사진·추가 내용" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
@@ -303,7 +310,15 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           </ul>
         </div>
         <Field label="문의 내용" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
-          <textarea id="message" name="message" rows={5} maxLength={2000} defaultValue={v("message")} className={`${input} py-3`} />
+          <textarea
+            id="message"
+            name="message"
+            rows={5}
+            maxLength={2000}
+            defaultValue={v("message")}
+            placeholder={"예) 베란다에 백색 조립식앵글 선반\n가로 1200 × 깊이 450 × 높이 1800mm, 4단, 2세트\n아래 칸은 높게, 위는 낮게 해 주세요"}
+            className={`${input} py-3 placeholder:leading-relaxed`}
+          />
         </Field>
       </Fieldset>
 
@@ -312,7 +327,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
           <p className="font-bold">개인정보 수집·이용 안내</p>
           <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
             <dt className="font-bold text-ink">수집 항목</dt>
-            <dd>이름, 연락처, 업체명, 설치 지역, 문의 내용, 첨부 사진</dd>
+            <dd>이름, 연락처, 업체명, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
             <dt className="font-bold text-ink">이용 목적</dt>
             <dd>견적 상담과 연락</dd>
             <dt className="font-bold text-ink">보유 기간</dt>
