@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { validateQuote } from "./quote";
+
+const slugs = ["assembly-angle", "heavy-rack"];
+const form = (v: Record<string, string>) => (k: string) => v[k] ?? "";
+const base = { name: "홍길동", phone: "010-1234-5678", inquiryType: "custom", consent: "on" };
+
+describe("validateQuote", () => {
+  it("필수 4개만 있으면 접수 가능, 전화번호는 숫자만 남김", () => {
+    const r = validateQuote(form(base), slugs);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.phone).toBe("01012345678");
+      expect(r.value.items).toEqual([]);
+      expect(r.value.customerType).toBe("personal");
+    }
+  });
+
+  it("필수 누락·동의 안 함은 항목별 오류", () => {
+    const r = validateQuote(form({}), slugs);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["consent", "inquiryType", "name", "phone"]);
+  });
+
+  it("잘못된 전화번호·유형은 거부", () => {
+    const r = validateQuote(form({ ...base, phone: "1234", inquiryType: "hack" }), slugs);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toMatchObject({ phone: expect.any(String), inquiryType: expect.any(String) });
+  });
+
+  it("치수: 쉼표 허용, 문자·0·범위 초과는 그 줄 칸에 오류", () => {
+    expect(validateQuote(form({ ...base, "width.0": "1,200" }), slugs)).toMatchObject({
+      ok: true,
+      value: { items: [{ width: 1200 }] },
+    });
+    for (const bad of ["12a", "0", "999999", "-5"]) {
+      const r = validateQuote(form({ ...base, "width.1": bad }), slugs);
+      expect(r.ok, bad).toBe(false);
+      if (!r.ok) expect(r.errors["width.1"], bad).toBeDefined();
+    }
+  });
+
+  it("여러 제품 줄: 빈 줄은 빼고, 연결형만 칸 수를 남김, 모르는 제품은 빈 값", () => {
+    const r = validateQuote(
+      form({
+        ...base,
+        "product.0": "heavy-rack",
+        "layout.0": "connected",
+        "bays.0": "3",
+        "width.0": "4500",
+        // 1번 줄은 비어 있음
+        "product.2": "x",
+        "layout.2": "single",
+        "bays.2": "2",
+        "quantity.2": "2",
+      }),
+      slugs,
+    );
+    expect(r).toMatchObject({
+      ok: true,
+      value: {
+        items: [
+          { product: "heavy-rack", layout: "connected", bays: 3, width: 4500 },
+          { product: "", layout: "single", bays: null, quantity: 2 },
+        ],
+      },
+    });
+  });
+
+  it("목록에 없는 받는 방법은 빈 값으로", () => {
+    expect(validateQuote(form({ ...base, receiveMode: "y" }), slugs)).toMatchObject({ ok: true, value: { receiveMode: "" } });
+  });
+});

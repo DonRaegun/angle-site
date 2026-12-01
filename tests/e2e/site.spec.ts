@@ -95,6 +95,24 @@ test("하위 메뉴: 클릭한 메뉴는 닫히고 마우스·키보드로 펼�
   await expect(about).toBeFocused();
 });
 
+test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(전송했다고 하지 않음)", async ({ page }) => {
+  await page.goto("/quote?type=install");
+  await expect(page.getByRole("radio", { name: "출장 설치" }).first()).toBeChecked();
+
+  const submit = page.getByRole("button", { name: "견적 문의 보내기" });
+  await submit.click();
+  await expect(page.getByText("이름을 입력해 주세요.")).toBeVisible();
+  await expect(page.getByLabel(/^이름/)).toBeFocused();
+
+  await page.getByLabel(/^이름/).fill("테스트");
+  await page.getByLabel(/^연락처/).fill("010-1234-5678");
+  await page.getByLabel(/^가로/).fill("1,200");
+  await page.getByRole("checkbox", { name: /개인정보 수집·이용에 동의/ }).check();
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("온라인 접수는 아직 준비 중");
+  await expect(page.getByLabel(/^가로/)).toHaveValue("1,200"); // 제출 뒤에도 입력 유지
+});
+
 test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ page }) => {
   await page.goto("/");
   const carousel = page.getByRole("region", { name: "앵글 결합 방식 비교" });

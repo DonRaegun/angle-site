@@ -1,0 +1,406 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { submitQuote, type QuoteState } from "@/app/quote/actions";
+import { business } from "@/content/business";
+import { products } from "@/content/products";
+import { customerTypes, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
+
+const MAX_PHOTOS = 5;
+const initial: QuoteState = { status: "idle" };
+
+/** 주소의 ?type=custom|install, ?product=slug 로 미리 선택 (메뉴·제품 페이지에서 넘어올 때) */
+export function QuoteFormFromParams() {
+  const params = useSearchParams();
+  return <QuoteForm type={params.get("type") ?? ""} product={params.get("product") ?? ""} />;
+}
+
+export function QuoteForm({ type = "", product = "" }: { type?: string; product?: string }) {
+  const [state, action, pending] = useActionState(submitQuote, initial);
+  const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  // 제품 줄: 고유 번호 목록(지워도 다른 줄 입력값이 섞이지 않게 key로 사용). 칸 이름은 순서대로 width.0, width.1 …
+  const [rows, setRows] = useState([0]);
+  const nextRow = useRef(1);
+  const formRef = useRef<HTMLFormElement>(null);
+  const values: Record<string, string> = state.status === "idle" ? { inquiryType: type, "product.0": product } : state.values;
+  const errors = state.status === "error" ? state.errors : {};
+  const v = (k: string) => values[k] ?? "";
+
+  // 오류가 나면 첫 번째 잘못된 칸으로 이동
+  useEffect(() => {
+    if (state.status !== "error") return;
+    const el = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+    // 라디오 묶음은 묶음에 표시되므로 안의 첫 칸으로
+    (el?.matches("input, textarea") ? el : el?.querySelector<HTMLElement>("input"))?.focus();
+  }, [state]);
+
+  const addPhotos = (files: FileList | null) => {
+    if (!files) return;
+    const room = MAX_PHOTOS - photos.length;
+    const added = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
+    setPhotos((p) => [...p, ...added.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  };
+  const removePhoto = (i: number) =>
+    setPhotos((p) => {
+      URL.revokeObjectURL(p[i].url);
+      return p.filter((_, j) => j !== i);
+    });
+
+  const err = (f: string) =>
+    errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${f}-error` } : {};
+
+  return (
+    <form ref={formRef} action={action} noValidate className="grid gap-10">
+      {/* 스팸 봇용 숨김 칸 — 사람은 보지도 채우지도 않는다 */}
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label>
+          웹사이트 <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
+      <Fieldset step={1} title="연락처" note="견적 안내를 위해 연락드릴 번호를 알려 주세요.">
+        <Choices name="customerType" legend="고객 구분" options={customerTypes} value={v("customerType") || "personal"} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="이름" required error={errors.name} id="name">
+            <input id="name" name="name" autoComplete="name" defaultValue={v("name")} className={input} {...err("name")} />
+          </Field>
+          <Field label="연락처" required error={errors.phone} id="phone">
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="010-0000-0000"
+              defaultValue={v("phone")}
+              className={input}
+              {...err("phone")}
+            />
+          </Field>
+        </div>
+        <Field label="업체명" hint="사업체라면 적어 주세요" id="company">
+          <input id="company" name="company" autoComplete="organization" defaultValue={v("company")} className={input} />
+        </Field>
+      </Fieldset>
+
+      <Fieldset step={2} title="문의 내용">
+        <Choices
+          name="inquiryType"
+          legend="문의 유형"
+          required
+          options={inquiryTypes}
+          value={v("inquiryType")}
+          error={errors.inquiryType}
+        />
+      </Fieldset>
+
+      <Fieldset
+        step={3}
+        title="제품·크기"
+        note={
+          <>
+            치수만 알려 주시면 바로 견적을 안내해 드립니다. 대략적인 크기도 괜찮습니다.{" "}
+            <a href="#dimension-guide" className="font-bold text-navy underline">
+              치수 재는 법
+            </a>
+          </>
+        }
+      >
+        <ol className="grid gap-4">
+          {rows.map((id, i) => (
+            <li key={id} className="group/row grid gap-4 border border-line bg-white p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <p className="font-extrabold">{rows.length > 1 ? `${i + 1}번 제품` : "원하는 제품"}</p>
+                {rows.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setRows((r) => r.filter((x) => x !== id))}
+                    className="min-h-11 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
+                  >
+                    {i + 1}번 삭제
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="제품 종류" hint="정하지 못하셨으면 그대로 두세요" id={`product.${i}`}>
+                  <select id={`product.${i}`} name={`product.${i}`} defaultValue={v(`product.${i}`)} className={input}>
+                    <option value="">아직 모름</option>
+                    {products.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Choices name={`layout.${i}`} legend="구성" hint="여러 칸을 옆으로 이어 붙이면 연결형" options={layouts} value={v(`layout.${i}`)} />
+              </div>
+              {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
+              <div className="hidden group-has-[input[value=connected]:checked]/row:grid gap-2 border-l-4 border-navy bg-paper p-3 sm:grid-cols-[10rem_1fr] sm:items-end sm:gap-4">
+                <Field label="연결 칸 수" unit="칸" error={errors[`bays.${i}`]} id={`bays.${i}`}>
+                  <input id={`bays.${i}`} name={`bays.${i}`} inputMode="numeric" defaultValue={v(`bays.${i}`)} className={input} {...err(`bays.${i}`)} />
+                </Field>
+                <p className="text-sm text-muted sm:pb-3">연결형은 가로에 이어 붙인 전체 길이를 적어 주세요.</p>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {(
+                  [
+                    ["width", "가로", "mm"],
+                    ["depth", "깊이", "mm"],
+                    ["height", "높이", "mm"],
+                    ["tiers", "단수", "단"],
+                    ["quantity", "수량", "개"],
+                  ] as const
+                ).map(([k, label, unit]) => (
+                  <Field key={k} label={label} unit={unit} error={errors[`${k}.${i}`]} id={`${k}.${i}`}>
+                    <input
+                      id={`${k}.${i}`}
+                      name={`${k}.${i}`}
+                      inputMode="numeric"
+                      defaultValue={v(`${k}.${i}`)}
+                      className={input}
+                      {...err(`${k}.${i}`)}
+                    />
+                  </Field>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {rows.length < MAX_ITEMS && (
+          <button
+            type="button"
+            onClick={() => setRows((r) => [...r, nextRow.current++])}
+            className="flex min-h-12 items-center justify-center gap-2 border-2 border-dashed border-steel-300 font-bold text-navy hover:border-navy"
+          >
+            <span aria-hidden="true">+</span> 다른 제품·크기 추가
+          </button>
+        )}
+      </Fieldset>
+
+      <Fieldset step={4} title="받는 방법">
+        <Choices name="receiveMode" legend="받는 방법" hideLegend options={receiveModes} value={v("receiveMode")} />
+        <Field label="설치 지역" hint="출장 설치라면 동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
+          <input id="region" name="region" defaultValue={v("region")} className={input} />
+        </Field>
+      </Fieldset>
+
+      <Fieldset step={5} title="사진·추가 내용" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
+        <div>
+          <p className="mb-2 font-bold">
+            사진 <span className="font-normal text-muted">(최대 {MAX_PHOTOS}장)</span>
+          </p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {photos.map((p, i) => (
+              <li key={p.url} className="relative aspect-square">
+                {/* eslint-disable-next-line @next/next/no-img-element -- 업로드 전 미리보기(blob URL) */}
+                <img src={p.url} alt={`첨부 사진 ${i + 1}`} className="h-full w-full border border-line object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removePhoto(i)}
+                  aria-label={`첨부 사진 ${i + 1} 삭제`}
+                  className="absolute top-1 right-1 grid size-8 place-items-center rounded-full bg-ink/80 text-white"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+            {photos.length < MAX_PHOTOS && (
+              <li className="aspect-square">
+                <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-line text-muted hover:border-navy hover:text-navy focus-within:border-navy">
+                  <span aria-hidden="true" className="text-2xl leading-none">
+                    +
+                  </span>
+                  <span className="text-sm font-bold">사진 추가</span>
+                  {/* name 없음: 사진은 서버 저장소가 연결되면 따로 올린다 */}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      addPhotos(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </li>
+            )}
+          </ul>
+        </div>
+        <Field label="문의 내용" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
+          <textarea id="message" name="message" rows={5} maxLength={2000} defaultValue={v("message")} className={`${input} py-3`} />
+        </Field>
+      </Fieldset>
+
+      <div className="grid gap-5 border-t-2 border-navy pt-8">
+        <div className="bg-paper p-5 text-[15px]">
+          <p className="font-bold">개인정보 수집·이용 안내</p>
+          <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
+            <dt className="font-bold text-ink">수집 항목</dt>
+            <dd>이름, 연락처, 업체명, 설치 지역, 문의 내용, 첨부 사진</dd>
+            <dt className="font-bold text-ink">이용 목적</dt>
+            <dd>견적 상담과 연락</dd>
+            <dt className="font-bold text-ink">보유 기간</dt>
+            <dd>
+              <Link href="/privacy" className="text-navy underline">
+                개인정보처리방침
+              </Link>
+              에 따름
+            </dd>
+          </dl>
+          <p className="mt-3 text-muted">동의하지 않으셔도 되지만, 이 경우 온라인 문의는 접수할 수 없습니다. 전화로 문의해 주세요.</p>
+        </div>
+        <div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+            <input
+              type="checkbox"
+              name="consent"
+              defaultChecked={v("consent") === "on"}
+              className="size-5 accent-navy"
+              {...err("consent")}
+            />
+            개인정보 수집·이용에 동의합니다 <span className="text-accent">(필수)</span>
+          </label>
+          <ErrorText id="consent" error={errors.consent} />
+        </div>
+
+        {state.status === "not_connected" && (
+          <div role="status" className="border-l-4 border-warn bg-[#fff7ed] p-5">
+            <p className="font-bold">입력 내용은 확인됐지만, 온라인 접수는 아직 준비 중입니다</p>
+            <p className="mt-1 text-[15px] text-muted">
+              문의가 전송되지 않았습니다. 번거로우시겠지만 전화로 문의해 주세요.{" "}
+              {business.phone && (
+                <a href={`tel:${business.phone}`} className="font-bold whitespace-nowrap text-navy underline">
+                  {business.phoneDisplay}
+                </a>
+              )}
+            </p>
+          </div>
+        )}
+        {state.status === "error" && (
+          <p role="alert" className="font-bold text-accent">
+            입력 내용을 확인해 주세요.
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex min-h-14 items-center justify-center rounded bg-accent text-lg font-bold text-white hover:bg-accent-dark disabled:opacity-60"
+        >
+          {pending ? "확인 중…" : "견적 문의 보내기"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const input =
+  "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base text-ink placeholder:text-steel-300 focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
+
+function Fieldset({ step, title, note, children }: { step: number; title: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <fieldset className="grid gap-5">
+      <legend className="mb-1 flex items-baseline gap-3">
+        <span className="font-extrabold tabular-nums text-steel-300">{String(step).padStart(2, "0")}</span>
+        <span className="text-[22px] font-extrabold">{title}</span>
+      </legend>
+      {note && <p className="-mt-2 text-[15px] text-muted">{note}</p>}
+      {children}
+    </fieldset>
+  );
+}
+
+function Field({
+  id,
+  label,
+  required,
+  hint,
+  unit,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  hint?: string;
+  unit?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block font-bold">
+        {label}
+        {required && <span className="ml-1 text-accent">(필수)</span>}
+        {unit && <span className="ml-1 font-normal text-muted">({unit})</span>}
+      </label>
+      {hint && <p className="mb-1.5 text-sm text-muted">{hint}</p>}
+      {children}
+      <ErrorText id={id} error={error} />
+    </div>
+  );
+}
+
+function ErrorText({ id, error }: { id: string; error?: string }) {
+  return error ? (
+    <p id={`${id}-error`} className="mt-1.5 text-sm font-bold text-accent">
+      {error}
+    </p>
+  ) : null;
+}
+
+/** 버튼처럼 보이는 라디오 묶음 */
+function Choices({
+  name,
+  legend,
+  options,
+  value,
+  required,
+  hint,
+  error,
+  hideLegend,
+}: {
+  name: string;
+  legend: string;
+  options: readonly { value: string; label: string }[];
+  value: string;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  hideLegend?: boolean;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-labelledby={`${name}-label`}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${name}-error` : undefined}
+    >
+      <p id={`${name}-label`} className={hideLegend ? "sr-only" : "mb-1.5 font-bold"}>
+        {legend}
+        {required && <span className="ml-1 text-accent">(필수)</span>}
+      </p>
+      {hint && <p className="mb-1.5 text-sm text-muted">{hint}</p>}
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o.value || "none"} className="cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              defaultChecked={value === o.value}
+              className="peer sr-only"
+            />
+            <span className="flex min-h-11 items-center rounded-[2px] border border-steel-300 px-4 font-bold text-ink peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy hover:border-navy">
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      <ErrorText id={name} error={error} />
+    </div>
+  );
+}

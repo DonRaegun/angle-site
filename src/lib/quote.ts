@@ -1,0 +1,118 @@
+import type { ProductSlug } from "@/content/products";
+
+// 견적 문의 입력 검사 — 서버(Server Action)에서 반드시 다시 실행한다. 브라우저 검사는 편의용일 뿐.
+export const inquiryTypes = [
+  { value: "custom", label: "맞춤 제작" },
+  { value: "install", label: "출장 설치" },
+  { value: "other", label: "기타" },
+] as const;
+export const receiveModes = [
+  { value: "pickup", label: "가게에서 직접 수령" },
+  { value: "install", label: "출장 설치" },
+  { value: "undecided", label: "아직 모름" },
+] as const;
+export const layouts = [
+  { value: "single", label: "단독" },
+  { value: "connected", label: "연결형" },
+] as const;
+export const customerTypes = [
+  { value: "personal", label: "개인" },
+  { value: "business", label: "사업체" },
+] as const;
+
+type InquiryType = (typeof inquiryTypes)[number]["value"];
+type ReceiveMode = (typeof receiveModes)[number]["value"];
+type CustomerType = (typeof customerTypes)[number]["value"];
+type Layout = (typeof layouts)[number]["value"];
+
+export type QuoteInput = {
+  customerType: CustomerType;
+  name: string;
+  company: string;
+  phone: string; // 숫자만
+  inquiryType: InquiryType;
+  items: QuoteItem[]; // 제품 줄 — 다른 제품·크기·연결형을 여러 개 원할 수 있음. 빈 줄은 뺀다
+  receiveMode: ReceiveMode | "";
+  region: string;
+  message: string;
+};
+
+export type QuoteItem = {
+  product: ProductSlug | "";
+  layout: Layout | "";
+  bays: number | null; // 연결형 칸 수
+  width: number | null; // mm, 연결형은 전체 길이
+  depth: number | null;
+  height: number | null;
+  tiers: number | null; // 단수
+  quantity: number | null;
+};
+const numKeys = ["bays", "width", "depth", "height", "tiers", "quantity"] as const;
+export const MAX_ITEMS = 10;
+
+/** 키: 항목 이름, 크기 줄은 "width.0"처럼 줄 번호를 붙인다 */
+export type QuoteErrors = Record<string, string>;
+
+const MAX_MM = 20000; // 20m — 오타(0 하나 더) 정도만 거른다
+const pick = <T extends string>(v: string, allowed: readonly { value: T }[]) =>
+  allowed.some((a) => a.value === v) ? (v as T) : null;
+
+function num(raw: string, max: number): number | null | "bad" {
+  const s = raw.replace(/[,\s]/g, "");
+  if (!s) return null;
+  if (!/^\d+$/.test(s)) return "bad";
+  const n = Number(s);
+  return n > 0 && n <= max ? n : "bad";
+}
+
+/** 폼 값(문자열)을 검사해 정리된 값 또는 항목별 오류를 돌려준다 */
+export function validateQuote(
+  get: (key: string) => string,
+  productSlugs: readonly string[],
+): { ok: true; value: QuoteInput } | { ok: false; errors: QuoteErrors } {
+  const errors: QuoteErrors = {};
+  const text = (key: string, max: number) => get(key).trim().slice(0, max);
+
+  const name = text("name", 30);
+  if (!name) errors.name = "이름을 입력해 주세요.";
+
+  const phone = get("phone").replace(/\D/g, "");
+  if (!phone) errors.phone = "연락처를 입력해 주세요.";
+  else if (!/^0\d{8,10}$/.test(phone)) errors.phone = "연락처를 확인해 주세요. (예: 010-1234-5678)";
+
+  const inquiryType = pick(get("inquiryType"), inquiryTypes);
+  if (!inquiryType) errors.inquiryType = "문의 유형을 골라 주세요.";
+
+  if (get("consent") !== "on") errors.consent = "개인정보 수집·이용에 동의해 주세요.";
+
+  const max = { bays: 50, width: MAX_MM, depth: MAX_MM, height: MAX_MM, tiers: 30, quantity: 999 };
+  const items: QuoteItem[] = [];
+  for (let i = 0; i < MAX_ITEMS; i++) {
+    const product = get(`product.${i}`);
+    const layout = pick(get(`layout.${i}`), layouts) ?? "";
+    const item = { product: productSlugs.includes(product) ? (product as ProductSlug) : "", layout } as QuoteItem;
+    for (const k of numKeys) {
+      const v = num(get(`${k}.${i}`), max[k]);
+      if (v === "bad") errors[`${k}.${i}`] = "숫자만 입력해 주세요.";
+      item[k] = v === "bad" ? null : v;
+    }
+    if (layout !== "connected") item.bays = null; // 단독으로 바꾼 뒤 남은 칸 수는 무시
+    if (item.product || item.layout || numKeys.some((k) => item[k] !== null)) items.push(item);
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: {
+      customerType: pick(get("customerType"), customerTypes) ?? "personal",
+      name,
+      company: text("company", 50),
+      phone,
+      inquiryType: inquiryType!,
+      items,
+      receiveMode: pick(get("receiveMode"), receiveModes) ?? "",
+      region: text("region", 60),
+      message: text("message", 2000),
+    },
+  };
+}
