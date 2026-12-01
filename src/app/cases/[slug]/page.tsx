@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/cases/[slug]">): Promise<Metadata> {
   const c = caseBySlug((await props.params).slug);
   if (!c) return {};
-  const description = `${productBySlug(c.product)?.name} · ${c.purpose} · ${c.region}`;
+  const description = [c.kind, c.purpose, c.region].filter(Boolean).join(" · ");
   return {
     title: c.title,
     description,
@@ -28,7 +28,7 @@ export async function generateMetadata(props: PageProps<"/cases/[slug]">): Promi
 export default async function CasePage(props: PageProps<"/cases/[slug]">) {
   const c = caseBySlug((await props.params).slug);
   if (!c) notFound();
-  const product = productBySlug(c.product);
+  const product = c.product ? productBySlug(c.product) : undefined;
   const [main, ...rest] = c.images;
 
   return (
@@ -42,9 +42,7 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
         {c.title}
         {c.isSample && <SampleBadge />}
       </h1>
-      <p className="mt-2 text-muted">
-        {product?.name} · {c.purpose} · {c.region}
-      </p>
+      <p className="mt-2 text-muted">{[c.kind, c.purpose, c.region].filter(Boolean).join(" · ")}</p>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
         <div className="grid gap-4">
@@ -72,25 +70,38 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
           <dl className="grid grid-cols-[5rem_1fr] gap-y-3 border-t-2 border-navy pt-5">
             <dt className="font-bold">제품</dt>
             <dd>
-              {product && (
+              {product ? (
                 <Link href={`/products/${product.slug}`} className="font-bold text-navy underline">
                   {product.name}
                 </Link>
+              ) : (
+                c.kind
               )}
             </dd>
             <dt className="font-bold">용도</dt>
             <dd>{c.purpose}</dd>
-            <dt className="font-bold">지역</dt>
-            <dd>{c.region}</dd>
-            <dt className="font-bold">규격</dt>
-            <dd>{c.spec}</dd>
+            {/* 확인 전 항목은 비워 두면 숨김 */}
+            {c.region && (
+              <>
+                <dt className="font-bold">지역</dt>
+                <dd>{c.region}</dd>
+              </>
+            )}
+            {c.spec && (
+              <>
+                <dt className="font-bold">규격</dt>
+                <dd>{c.spec}</dd>
+              </>
+            )}
             <dt className="font-bold">등록일</dt>
             <dd className="tabular-nums">{c.date}</dd>
           </dl>
-          <div className="mt-6 border-t border-line pt-5">
-            <h2 className="font-bold">작업 내용</h2>
-            <p className="mt-2 text-muted">{c.work}</p>
-          </div>
+          {c.work && (
+            <div className="mt-6 border-t border-line pt-5">
+              <h2 className="font-bold">작업 내용</h2>
+              <p className="mt-2 text-muted">{c.work}</p>
+            </div>
+          )}
           <ButtonLink href="/quote" variant="accent" className="mt-8 w-full">
             비슷한 제작 견적 문의
           </ButtonLink>

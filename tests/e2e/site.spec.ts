@@ -8,8 +8,8 @@ const pages = [
   "/products/light-rack",
   "/products/heavy-rack",
   "/cases",
-  "/cases?product=heavy-rack",
-  "/cases/sample-1",
+  "/cases?product=assembly-angle",
+  "/cases/cold-storage-pallet-rack",
   "/about",
   "/quote",
   "/design",
@@ -138,10 +138,10 @@ test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ pag
 });
 
 test("시공사례 필터", async ({ page }) => {
-  await page.goto("/cases?product=heavy-rack");
-  await expect(page.getByRole("link", { name: /예시 사례 2/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /예시 사례 1/ })).toHaveCount(0);
-  await page.goto("/cases?product=heavy-rack&purpose=가정");
+  await page.goto("/cases?product=assembly-angle");
+  await expect(page.getByRole("link", { name: /베란다 조립식앵글/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /파레트랙/ })).toHaveCount(0);
+  await page.goto("/cases?product=assembly-angle&purpose=공장");
   await expect(page.getByText("등록된 시공사례가 없습니다.")).toBeVisible();
 });
 
@@ -152,10 +152,10 @@ test("없는 제품 주소는 찾을 수 없음 + noindex", async ({ page }) => 
   await expect(page.getByText(/could not be found|찾을 수 없/)).toBeVisible();
 });
 
-test("SEO: sitemap·robots·구조화 데이터, 예시 사례는 sitemap 제외·noindex", async ({ page, request }) => {
+test("SEO: sitemap·robots·구조화 데이터", async ({ page, request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/products/heavy-rack");
-  expect(sitemap).not.toContain("/cases/sample-1");
+  expect(sitemap).toContain("/cases/cold-storage-pallet-rack");
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /admin");
   expect(robots).toContain("sitemap.xml");
@@ -164,9 +164,6 @@ test("SEO: sitemap·robots·구조화 데이터, 예시 사례는 sitemap 제외
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(ld["@type"]).toBe("LocalBusiness");
   expect(JSON.stringify(ld)).not.toContain("미확정");
-
-  await page.goto("/cases/sample-1");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 test("일반 페이지는 3D 라이브러리를 불러오지 않음", async ({ page }) => {

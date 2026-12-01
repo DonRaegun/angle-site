@@ -36,6 +36,7 @@ export const products: Product[] = [
     name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
     features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "620·420 규격, 청회색·백색·아연"],
+    image: { src: "/cases/balcony-assembly-angle.webp", alt: "베란다에 설치한 백색 조립식앵글 선반 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "앵글 규격", body: "620, 420 두 가지 규격이 있습니다. 숫자는 길이가 아니라 앵글 크기 규격이며, 길이는 필요한 만큼 잘라 드립니다." },
@@ -76,6 +77,7 @@ export const products: Product[] = [
     name: "무볼트앵글",
     summary: "볼트 없이 부품을 끼워 조립하는 앵글 선반. 선반 높이를 단별로 조절할 수 있습니다.",
     features: ["볼트 없이 끼워 조립", "선반 높이 단별 조절", "가정·사무실 수납"],
+    image: { src: "/products/boltless-angle/lineup.webp", alt: "합판 선반을 끼운 백색 무볼트앵글 선반 여러 대 (실제 제품 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "끼움 방식의 조립 구조", body: "볼트 없이 기둥에 부품을 끼워 조립합니다. 세부 구조는 " + TBD },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { filterCases, type InstallationCase } from "./cases";
 
 const mk = (slug: string, product: InstallationCase["product"], purpose: string, date: string): InstallationCase => ({
-  slug, product, purpose, date, title: slug, region: "", spec: "", work: "", images: [], isSample: false,
+  slug, product, kind: "", purpose, date, title: slug, region: "", spec: "", work: "", images: [], isSample: false,
 });
 
 const list = [

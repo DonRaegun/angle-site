@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { InstallationCase } from "@/content/cases";
-import { productBySlug } from "@/content/products";
 import { Photo, SampleBadge } from "./ui";
 
 /** 시공사례 사진 갤러리. feature=true면 첫 사례를 크게 */
@@ -22,13 +21,13 @@ export function CaseList({ items, feature = false }: { items: InstallationCase[]
                 />
               </div>
               <p className="mt-4 text-sm font-bold text-muted">
-                {productBySlug(c.product)?.name} · {c.purpose}
+                {c.kind} · {c.purpose}
               </p>
               <p className="mt-1 text-lg font-extrabold group-hover:text-navy">
                 {c.title}
                 {c.isSample && <SampleBadge />}
               </p>
-              <p className="text-[15px] text-muted">{c.region}</p>
+              {c.region && <p className="text-[15px] text-muted">{c.region}</p>}
             </Link>
           </li>
         );

@@ -1,46 +1,92 @@
 import type { ProductSlug } from "./products";
 
-// 시공사례. 현재는 화면 확인용 예시(isSample)뿐이며 공개 배포 전 반드시 삭제한다.
+// 시공사례. 사업주 제공 실제 설치 사진 (2026-12-01 등록).
+// 지역·규격·작업 내용은 확인 전이라 비워 두면 화면에서 숨긴다.
 export type InstallationCase = {
   slug: string;
   title: string;
-  product: ProductSlug;
+  /** 4종 제품 중 하나일 때만. 파레트랙이나 종류를 모르는 랙은 null */
+  product: ProductSlug | null;
+  /** 화면에 보이는 제품 이름 (예: 파레트랙, 랙, 조립식앵글) */
+  kind: string;
   purpose: string;
   region: string;
   spec: string;
   work: string;
   images: { src: string; alt: string }[]; // 첫 번째가 대표 이미지
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD 등록일
   isSample: boolean;
 };
 
 export const purposes = ["창고", "가정", "매장", "사무실", "공장", "기타"] as const;
 
+const real = (c: Omit<InstallationCase, "region" | "spec" | "work" | "date" | "isSample">): InstallationCase => ({
+  region: "",
+  spec: "",
+  work: "",
+  date: "2026-12-01",
+  isSample: false,
+  ...c,
+});
+
+// 등록일이 같으면 이 순서대로 보인다 — 메인 첫 3건이 창고·가정·다른 종류로 섞이게 배치
 export const cases: InstallationCase[] = [
-  {
-    slug: "sample-1",
-    title: "예시 사례 1 (화면 확인용)",
-    product: "boltless-angle",
-    purpose: "가정",
-    region: "예시 지역",
-    spec: "예시 규격",
-    work: "실제 시공사례가 아닌 화면 확인용 예시입니다.",
-    images: [],
-    date: "2026-11-30",
-    isSample: true,
-  },
-  {
-    slug: "sample-2",
-    title: "예시 사례 2 (화면 확인용)",
-    product: "heavy-rack",
+  real({
+    slug: "cold-storage-pallet-rack",
+    title: "저온창고 파레트랙 설치",
+    product: null,
+    kind: "파레트랙",
     purpose: "창고",
-    region: "예시 지역",
-    spec: "예시 규격",
-    work: "실제 시공사례가 아닌 화면 확인용 예시입니다.",
-    images: [],
-    date: "2026-11-29",
-    isSample: true,
-  },
+    images: [{ src: "/cases/cold-storage-pallet-rack.webp", alt: "저온창고에 설치한 파란 기둥·주황 빔의 파레트랙" }],
+  }),
+  real({
+    slug: "balcony-assembly-angle",
+    title: "아파트 베란다 조립식앵글 선반 설치",
+    product: "assembly-angle",
+    kind: "조립식앵글",
+    purpose: "가정",
+    images: [{ src: "/cases/balcony-assembly-angle.webp", alt: "아파트 베란다 벽 사이에 맞춰 설치한 백색 조립식앵글 4단 선반" }],
+  }),
+  real({
+    slug: "cold-storage-white-rack",
+    title: "저온창고 백색 랙 설치",
+    product: null,
+    kind: "랙",
+    purpose: "창고",
+    images: [{ src: "/cases/cold-storage-white-rack.webp", alt: "저온창고 벽면을 따라 이어 설치한 백색 랙" }],
+  }),
+  real({
+    slug: "cold-storage-assembly-angle",
+    title: "저온창고 조립식앵글 선반 설치",
+    product: "assembly-angle",
+    kind: "조립식앵글",
+    purpose: "창고",
+    images: [{ src: "/cases/cold-storage-assembly-angle.webp", alt: "저온창고에 아연 조립식앵글로 만든 선반" }],
+  }),
+  real({
+    slug: "white-rack",
+    title: "백색 랙 설치",
+    product: null,
+    kind: "랙",
+    purpose: "창고",
+    images: [{ src: "/cases/white-rack.webp", alt: "실내 보관실 벽면에 이어 설치한 백색 3단 랙" }],
+  }),
+  real({
+    slug: "storage-room-assembly-angle",
+    title: "보관실 조립식앵글 선반 설치",
+    product: "assembly-angle",
+    kind: "조립식앵글",
+    purpose: "창고",
+    images: [{ src: "/cases/storage-room-assembly-angle.webp", alt: "보관실 벽면에 설치한 백색 조립식앵글 5단 합판 선반" }],
+  }),
+  real({
+    slug: "white-steel-rack",
+    title: "백색 철판 선반 랙 설치",
+    product: null,
+    kind: "랙",
+    purpose: "창고",
+    images: [{ src: "/cases/white-steel-rack.webp", alt: "타일 벽 보관 공간에 설치한 백색 철판 선반 5단 랙" }],
+  }),
 ];
 
 export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug);
