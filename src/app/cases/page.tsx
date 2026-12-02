@@ -63,7 +63,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 export default function CasesPage(props: PageProps<"/cases">) {
   return (
     <>
-      <PageTitle eyebrow="시공사례" lead="직접 제작하고 설치한 현장 사진입니다. 제품과 용도로 골라 볼 수 있습니다.">
+      <PageTitle eyebrow="시공사례" lead="시공한 현장 사진입니다. 제품과 용도로 골라 볼 수 있습니다.">
         시공사례
       </PageTitle>
       <Container>

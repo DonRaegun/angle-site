@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Container, PageTitle } from "@/components/ui";
-import { ProductCatalog } from "@/components/sections";
+import { ProductCatalog, ProductCompare } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "제품 안내",
@@ -16,6 +16,10 @@ export default function ProductsPage() {
       </PageTitle>
       <Container className="py-12 lg:py-16">
         <ProductCatalog headingLevel="h2" />
+        <h2 className="mt-14 text-[24px] font-extrabold lg:text-[28px]">제품 비교</h2>
+        <div className="mt-5">
+          <ProductCompare />
+        </div>
       </Container>
     </>
   );

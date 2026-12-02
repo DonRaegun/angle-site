@@ -1,7 +1,7 @@
 import { business, mapUrl } from "@/content/business";
 import { cases, filterCases } from "@/content/cases";
 import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
-import { ProcessSection, ProductCatalog } from "@/components/sections";
+import { ProcessSection, ProductCatalog, UseFinder } from "@/components/sections";
 import { HeroBanner } from "@/components/HeroBanner";
 import { CaseList } from "@/components/CaseList";
 
@@ -19,6 +19,18 @@ export default function Home() {
       <section>
         <Container className="py-12 lg:py-20">
           <SectionHead
+            eyebrow="용도별 찾기"
+            title="어떤 곳에 쓰실 건가요?"
+            lead="쓰실 곳을 고르면 어울리는 제품을 안내해 드립니다."
+            action={<TextLink href="/products">제품 비교 보기</TextLink>}
+          />
+          <UseFinder />
+        </Container>
+      </section>
+
+      <section className="bg-paper">
+        <Container className="py-12 lg:py-20">
+          <SectionHead
             eyebrow="취급 제품"
             title="용도에 맞는 네 가지 제품"
             lead="가벼운 수납부터 무거운 물품 보관까지, 보관할 물건과 공간에 맞춰 고르세요."
@@ -33,7 +45,7 @@ export default function Home() {
           <Container className="py-12 lg:py-20">
             <SectionHead
               eyebrow="시공사례"
-              title="직접 제작·설치한 현장"
+              title="최근 시공 현장"
               action={<TextLink href="/cases">시공사례 전체 보기</TextLink>}
             />
             {/* 첫 화면은 3건만 — 나머지는 시공사례 페이지로 유도 */}
@@ -50,7 +62,7 @@ export default function Home() {
         </section>
       )}
 
-      {/* 메인은 제품 → 실제 현장 → 진행 순서 → 연락처만. 서비스 소개는 업체 소개, 3D 설계 안내는 맞춤 제작 페이지에 있다 */}
+      {/* 메인은 제품 → 실제 현장 → 진행 순서 → 연락처만. 서비스 소개는 업체 소개에 있다 */}
       <ProcessSection />
 
       {/* 연락처는 한 줄 + 버튼만 — 자세한 연락처·영업 안내는 푸터와 업체 소개에 있다 */}

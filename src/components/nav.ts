@@ -18,7 +18,7 @@ export const navItems: NavItem[] = [
     children: products.map((p) => ({ href: `/products/${p.slug}`, label: p.name })),
   },
   {
-    href: "/design", // 3D 설계 완성 전까지는 상담 안내 페이지
+    href: "/design", // 맞춤 제작 상담 안내 페이지
     label: "맞춤 제작",
     children: [
       { href: "/design", label: "맞춤 제작 안내" },

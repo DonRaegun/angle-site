@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { business } from "@/content/business";
 import { products } from "@/content/products";
 import { services } from "@/content/services";
-import { Container, Eyebrow, Photo, TextLink } from "./ui";
+import { Container, Eyebrow, Photo } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
 
-/** 서비스 3종 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
+/** 서비스 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
 export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: string }) {
   return (
     <div className="grid gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
@@ -22,23 +21,87 @@ export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: str
       </div>
       <ol className="border-t-2 border-navy">
         {services.map((s) => (
-          <li key={s.title} className="border-b border-line">
-            <Link
-              href={s.href}
-              className="group grid min-h-[88px] grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-4"
-            >
-              <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
-              <span>
-                <span className="block text-xl font-bold group-hover:text-navy">{s.title}</span>
-                <span className="mt-1 block text-[15px] text-muted">{s.body}</span>
-              </span>
-              <span aria-hidden="true" className="font-bold text-navy">
-                →
-              </span>
-            </Link>
+          <li key={s.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-5">
+            <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
+            <span>
+              <span className="block text-xl font-bold">{s.title}</span>
+              <span className="mt-1 block text-[15px] text-muted">{s.body}</span>
+            </span>
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+// 용도별 추천 제품 — 제품 이름을 몰라도 쓰는 곳으로 찾도록. 사업주 확인 필요(아래 매핑).
+const uses = [
+  { title: "가정·베란다", note: "생활용품 수납", slugs: ["assembly-angle", "boltless-angle"] },
+  { title: "사무실·매장", note: "서류·상품 정리", slugs: ["boltless-angle", "light-rack"] },
+  { title: "공장·작업장", note: "공구·부품 보관", slugs: ["light-rack", "heavy-rack"] },
+  { title: "창고·물류", note: "재고·무거운 물품 보관", slugs: ["heavy-rack", "light-rack"] },
+] as const;
+
+/** 용도별 찾기 — 쓰는 곳을 고르면 어울리는 제품으로 연결 */
+export function UseFinder() {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {uses.map((u) => (
+        <li key={u.title} className="border border-line p-5">
+          <h3 className="text-lg font-bold">{u.title}</h3>
+          <p className="mt-1 text-[15px] text-muted">{u.note}</p>
+          <ul className="mt-3 grid gap-1">
+            {u.slugs.map((s) => (
+              <li key={s}>
+                <Link href={`/products/${s}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-navy hover:underline">
+                  {products.find((p) => p.slug === s)?.name}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 제품 비교표 — 확인된 사실만. 하중 등 수치는 사업주 확인 후 추가 */
+export function ProductCompare() {
+  const rows = [
+    ["조립식앵글", "볼트·너트 체결", "원하는 길이로 절단", "620·420 규격, 청회색·백색·아연"],
+    ["무볼트앵글", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 약 100mm 단위, 백색"],
+    ["경량랙", "기둥 프레임 + 빔", "독립형·연결형", "—"],
+    ["중량랙", "기둥·빔·보강 구조", "독립형·연결형", "—"],
+  ];
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-[15px]">
+        <caption className="sr-only">제품 4종 비교</caption>
+        <thead>
+          <tr className="border-b-2 border-navy">
+            {["제품", "결합 방식", "구성", "규격·색상"].map((h) => (
+              <th key={h} scope="col" className="py-3 pr-4 font-bold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r[0]} className="border-b border-line">
+              <th scope="row" className="py-3 pr-4 font-bold">
+                {r[0]}
+              </th>
+              {r.slice(1).map((c, i) => (
+                <td key={i} className="py-3 pr-4 text-muted">
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -114,84 +177,6 @@ export function ProcessSection() {
   );
 }
 
-/**
- * 3D 맞춤 설계 소개 — 개발 중임을 분명히 표시 (완성된 기능처럼 보이지 않게).
- * compact: 메인용 짧은 띠 / 기본: /design 페이지용 전체 설명
- */
-export function DesignTeaser({ headingLevel = "h2", compact = false }: { headingLevel?: "h1" | "h2"; compact?: boolean }) {
-  const H = headingLevel;
-  const status = (
-    <p className="inline-flex items-center border border-steel-300/60 px-3 py-1 text-sm font-bold text-steel-300">
-      개발 중 · 아직 사용할 수 없습니다
-    </p>
-  );
-  const call = (className: string) =>
-    business.phone && (
-      <a href={`tel:${business.phone}`} className={className}>
-        맞춤 제작 상담 {business.phoneDisplay}
-      </a>
-    );
-
-  if (compact)
-    return (
-      <section className="on-dark bg-navy-deep text-white">
-        <Container className="grid gap-6 py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center lg:py-10">
-          <div>
-            {status}
-            <H className="mt-4 text-[24px] font-bold lg:text-[28px]">원하는 앵글을 직접 설계하는 기능을 준비하고 있습니다</H>
-            <p className="mt-3 max-w-[640px] text-steel-300">
-              앵글 종류와 크기, 선반 단수를 정해 완성된 형태를 3D로 확인하는 맞춤 설계 기능을 개발하고 있습니다. 현재는 전화로
-              맞춤 제작 상담이 가능합니다.
-            </p>
-          </div>
-          <div className="flex flex-col items-start gap-1 lg:items-end">
-            {call("inline-flex min-h-11 items-center font-bold tabular-nums text-white hover:underline")}
-            <TextLink href="/design" className="text-white">
-              설계 기능 안내
-            </TextLink>
-          </div>
-        </Container>
-      </section>
-    );
-
-  const steps = [
-    { no: "1", title: "제품과 크기 입력", body: "제품을 고르고 가로·깊이·높이(mm)와 선반 단수를 입력합니다." },
-    { no: "2", title: "3D로 구조 확인", body: "입력한 크기대로 선반 구조를 돌려 보며 확인합니다." },
-    { no: "3", title: "설계 그대로 견적 요청", body: "확인한 설계가 견적 문의에 자동으로 첨부됩니다." },
-  ];
-  return (
-    <section className="on-dark bg-navy-deep text-white">
-      <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-center lg:py-20">
-        <div>
-          {status}
-          <H className="mt-5 text-[28px] font-extrabold lg:text-[40px]">
-            크기를 입력하면
-            <br />
-            3D로 확인하는 맞춤 설계
-          </H>
-          <p className="mt-4 max-w-[560px] text-[17px] text-steel-300">
-            원하는 크기의 선반을 직접 설계하고 그대로 견적을 요청하는 기능을 준비하고 있습니다. 지금은 전화로 크기를 알려
-            주시면 확인 후 안내해 드립니다.
-          </p>
-          <ol className="mt-8 grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
-            {steps.map((s) => (
-              <li key={s.no}>
-                <span className="text-[15px] font-bold tabular-nums text-steel-300">단계 {s.no}</span>
-                <p className="mt-1 font-bold">{s.title}</p>
-                <p className="mt-1 text-[15px] text-steel-300">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-          {call(
-            "mt-10 inline-flex min-h-12 items-center justify-center rounded border border-white/60 px-6 font-bold tabular-nums text-white hover:bg-white/10",
-          )}
-        </div>
-        <ShelfDrawing tone="dark" />
-      </Container>
-    </section>
-  );
-}
-
 /** 맞춤 제작 문의 시 필요한 치수 안내 (견적 문의·맞춤 제작 페이지 공용) */
 export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
   const H = headingLevel;
@@ -216,7 +201,12 @@ export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | 
           ))}
         </dl>
       </div>
-      <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
+      <div>
+        <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
+        <p className="mt-4 max-w-[360px] text-[15px] text-muted">
+          예시) 그림처럼 선반이 4개면 <strong className="text-ink">4단</strong>이고, 선반 사이 공간이 3곳이라 <strong className="text-ink">3칸</strong>입니다.
+        </p>
+      </div>
     </div>
   );
 }

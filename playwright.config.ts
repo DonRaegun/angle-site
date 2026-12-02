@@ -19,7 +19,13 @@ export default defineConfig({
   fullyParallel: true,
   reporter: "list",
   use: { baseURL: `http://localhost:${PORT}` },
-  webServer: { command: `npx next start -p ${PORT}`, port: PORT, reuseExistingServer: true },
+  webServer: {
+    command: `npx next start -p ${PORT}`,
+    port: PORT,
+    reuseExistingServer: true,
+    // 테스트가 실제 Supabase·메일로 접수를 보내지 않게, .env.local에 키가 있어도 비워 둔다 (견적 양식은 "준비 중" 경로로 검사)
+    env: { SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", RESEND_API_KEY: "", QUOTE_NOTIFY_EMAIL: "" },
+  },
   projects: sizes.map((s) => ({
     name: s.name,
     use: {

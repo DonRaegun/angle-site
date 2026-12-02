@@ -68,12 +68,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
                 </a>
               )}
             </div>
-            <p className="mt-5 text-[15px] text-muted">
-              원하는 크기로 맞춤 제작할 수 있습니다. 크기를 입력해 3D로 확인하는 설계 기능은 준비 중입니다.{" "}
-              <Link href={`/design?product=${p.slug}`} className="font-bold text-navy underline">
-                설계 기능 안내
-              </Link>
-            </p>
+            <p className="mt-5 text-[15px] text-muted">공간과 용도를 알려 주시면 알맞은 크기와 구성으로 안내해 드립니다.</p>
           </div>
           {p.image ? (
             <Photo img={p.image} eager className="order-first lg:order-1" />
