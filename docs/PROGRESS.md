@@ -17,7 +17,7 @@
 ### 다음 순서
 1. **실제 사이트 접수 테스트**: https://daehan-angle.vercel.app/quote 에서 접수 → 접수번호가 뜨는지, Supabase 표에 행이 생기는지, Gmail에 알림이 오는지 확인.
    - 계속 "준비 중"이면: Vercel > Settings > Environment Variables에 4개가 **Production**으로 있는지, Deployments 맨 위가 Ready인지 확인 후 **Redeploy**.
-2. **비밀키 교체 (꼭)**: 작업 중 스크린샷에 Supabase·Resend 키가 노출됐다.
+2. **비밀키 교체 — 공개(`SITE_INDEXABLE=true`) 전 필수, 사업주 결정(2026-12-02)**: 작업 중 스크린샷에 Supabase·Resend 키가 찍혀 대화 기록에 남았다(외부 공개는 아님).
    - Supabase > Project Settings > API Keys > 새 Secret key 만들기 → 기존 키 삭제
    - Resend > API Keys > 새 키(Sending access) 만들기 → 기존 키 삭제
    - Vercel 환경 변수와 `.env.local` 값을 새 키로 바꾸고 재배포
