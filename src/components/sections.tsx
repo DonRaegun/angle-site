@@ -112,7 +112,7 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
   return (
     <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
       {products.map((p) => (
-        <li key={p.slug} className="border-b border-line pb-5 last:border-0 sm:border-0 sm:pb-0">
+        <li key={p.slug} className="flex flex-col border-b border-line pb-5 last:border-0 sm:border-0 sm:pb-0">
           <Link href={`/products/${p.slug}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-4 sm:block">
             <div className="overflow-hidden">
               {p.image ? (
@@ -129,7 +129,7 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
                 </span>
               </div>
               <p className="mt-1 line-clamp-2 text-[15px] text-muted sm:mt-3 sm:line-clamp-none sm:text-base">{p.summary}</p>
-              <ul className="mt-4 hidden gap-1 text-[15px] font-bold text-ink sm:grid">
+              <ul className="mt-4 mb-4 hidden gap-1 text-[15px] font-bold text-ink sm:grid">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-center gap-2">
                     <span aria-hidden="true" className="h-[2px] w-3 bg-navy" />
@@ -138,6 +138,13 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
                 ))}
               </ul>
             </div>
+          </Link>
+          {/* 카드 링크 밖에 둔다 (링크 안에 링크 불가). 눌러 들어가면 제품이 골라진 견적 양식 */}
+          <Link
+            href={`/quote?type=custom&product=${p.slug}`}
+            className="mt-3 ml-[8.5rem] flex min-h-11 items-center justify-center rounded border border-navy px-4 text-[15px] font-bold text-navy hover:bg-navy hover:text-white sm:mt-auto sm:ml-0"
+          >
+            <span className="sr-only">{p.name} </span>견적 문의
           </Link>
         </li>
       ))}

@@ -298,7 +298,7 @@ function addBox(
 }
 
 // 무볼트앵글 (가게 제품 사진 기준): 백색 ㄱ자 타공 기둥, 선반마다 네 면을 두르는 백색 받침대, 그 안에 합판.
-// 연결형은 한 대씩 나란히 세운다. 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
+// 연결형은 중간 기둥을 함께 쓰고 연결대를 건다 (사업주 확인 2026-12-03). 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
 function boltlessScene(size: Dimensions) {
   const { width, depth, height, tiers, bays } = size;
   const bayWidth = width / bays;
@@ -316,16 +316,17 @@ function boltlessScene(size: Dimensions) {
   for (let bay = 0; bay < bays; bay++) {
     const left = bay * bayWidth;
     const right = (bay + 1) * bayWidth;
+    const last = bay === bays - 1; // 오른쪽 기둥과 깊이 받침대는 마지막 칸만 (나머지는 다음 칸 것을 함께 쓴다)
 
     for (const y of levels) {
       box([left + gauge, y + 3, gauge], [right - gauge, y + 3 + ply, depth - gauge], plywoodFace);
       // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
       for (const z of [0, depth - gauge]) box([left, y, z], [right, y + rim, z + gauge], steel);
-      for (const x of [left, right - gauge]) box([x, y, gauge], [x + gauge, y + rim, depth - gauge], steel);
+      for (const x of last ? [left, right - gauge] : [left]) box([x, y, gauge], [x + gauge, y + rim, depth - gauge], steel);
     }
 
     // 기둥은 받침대 바로 안쪽
-    for (const [x, dx] of [[left + gauge, 1], [right - gauge, -1]]) {
+    for (const [x, dx] of last ? [[left + gauge, 1], [right - gauge, -1]] : [[left + gauge, 1]]) {
       for (const [z, dz] of [[gauge, 1], [depth - gauge, -1]]) {
         box(
           [Math.min(x, x + dx * flange), 0, Math.min(z, z + dz * gauge)],

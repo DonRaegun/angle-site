@@ -175,7 +175,7 @@ test("시공사례 쪽 나누기: 6건씩, 필터는 유지", async ({ page }) =
   await pager.getByRole("link", { name: "2쪽" }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(pager.getByRole("link", { name: "2쪽" })).toHaveAttribute("aria-current", "page");
-  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(1); // 전체 7건 = 6 + 1
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(2); // 전체 8건 = 6 + 2
 
   // 필터를 바꾸면 1쪽부터, 결과가 한 쪽이면 쪽 번호 없음
   await page.goto("/cases?purpose=가정&page=5");

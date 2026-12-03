@@ -17,6 +17,8 @@ export type Product = {
   /** 규격별 색상 사진 묶음 (있는 제품만). note: 실물 사진이 아닐 때 표시 */
   variantGroups?: { title: string; items: { label: string; img: Img; note?: string }[] }[];
   variantsNote?: string;
+  /** 사진 묶음 제목 (없으면 "앵글 종류") */
+  variantsTitle?: string;
 };
 
 // 조립식앵글 규격·색상 (사업주 확인 2026-12-01). 620·420은 길이가 아니라 앵글 크기 규격. 아연은 620만.
@@ -83,6 +85,8 @@ export const products: Product[] = [
     // 문구는 불리한 표현 없이 "고를 수 있다"로 쓴다 (사업주 요청)
     features: ["볼트 없이 끼워 조립", "선반 높이 단별 조절", "가로·깊이 100mm 단위 규격"],
     image: { src: "/products/boltless-angle/lineup.webp", alt: "합판 선반을 끼운 백색 무볼트앵글 선반 여러 대 (실제 제품 사진)" },
+    variantsTitle: "부품 구성",
+    variantsNote: "기둥 앵글에 가로·깊이 받침대를 끼워 조립합니다.",
     variantGroups: [
       {
         title: "부품 · 백색",

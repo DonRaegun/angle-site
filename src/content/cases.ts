@@ -87,6 +87,15 @@ export const cases: InstallationCase[] = [
     purpose: "창고",
     images: [{ src: "/cases/white-steel-rack.webp", alt: "타일 벽 보관 공간에 설치한 백색 철판 선반 5단 랙" }],
   }),
+  // 제품 대표 사진과 같은 실물 사진. 지역·용도는 확인 전
+  real({
+    slug: "boltless-angle-shelves",
+    title: "무볼트앵글 합판 선반 제작",
+    product: "boltless-angle",
+    kind: "무볼트앵글",
+    purpose: "기타",
+    images: [{ src: "/cases/boltless-angle-lineup.webp", alt: "합판 선반을 끼운 백색 무볼트앵글 선반 여러 대" }],
+  }),
 ];
 
 export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug);
