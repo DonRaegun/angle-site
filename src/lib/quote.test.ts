@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { validateQuote } from "./quote";
+import { formatPhone, validateQuote } from "./quote";
 
 const slugs = ["assembly-angle", "heavy-rack"];
 const form = (v: Record<string, string>) => (k: string) => v[k] ?? "";
 const base = { name: "홍길동", phone: "010-1234-5678", inquiryType: "custom", consent: "on" };
+
+it("연락처에 - 넣기", () => {
+  const cases = { "010": "010", "0101234": "010-1234", "01012345678": "010-1234-5678", "021234567": "02-123-4567", "0212345678": "02-1234-5678", "0421234567": "042-123-4567", "010-1234-": "010-1234" };
+  for (const [raw, shown] of Object.entries(cases)) expect(formatPhone(raw)).toBe(shown);
+});
 
 describe("validateQuote", () => {
   it("필수 4개만 있으면 접수 가능, 전화번호는 숫자만 남김", () => {

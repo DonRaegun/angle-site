@@ -7,7 +7,7 @@ import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
 import { assemblyAngle, products } from "@/content/products";
 import { CART_KEY } from "@/lib/design";
-import { bizPlaces, customerTypes, elevators, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
+import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
 const PHOTO_MAX_SIDE = 1600; // 긴 변 기준. 견적 보기에 충분하고 5장 합쳐도 서버 한도(4MB) 아래
@@ -132,7 +132,13 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
               inputMode="tel"
               autoComplete="tel"
               placeholder="010-0000-0000"
-              defaultValue={v("phone")}
+              defaultValue={formatPhone(v("phone"))}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                // 중간을 고칠 때는 커서가 끝으로 튀지 않게 그대로 둔다
+                if (el.selectionStart === el.value.length) el.value = formatPhone(el.value);
+              }}
+              onBlur={(e) => (e.currentTarget.value = formatPhone(e.currentTarget.value))}
               className={input}
               {...err("phone")}
             />
@@ -140,7 +146,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
         </div>
         {/* 사업체를 고른 경우에만 (CSS만으로) — 개인이면 서버도 이 값들을 무시 */}
         <div className="hidden gap-4 border-l-4 border-navy bg-paper p-4 group-has-[input[name=customerType][value=business]:checked]/form:grid sm:grid-cols-2">
-          <Field label="업체명" id="company">
+          <Field label="업체명" hint="상호 또는 기관명" id="company">
             <input id="company" name="company" autoComplete="organization" defaultValue={v("company")} className={input} />
           </Field>
           <Field label="이메일" hint="견적서·세금계산서를 받을 주소" error={errors.email} id="email">
@@ -158,7 +164,8 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
           <Field label="희망 납기" hint="예: 12월 20일까지, 이번 달 안" id="dueDate">
             <input id="dueDate" name="dueDate" defaultValue={v("dueDate")} className={input} />
           </Field>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold sm:col-span-2">
+          {/* 넓은 화면에서는 희망 납기 입력칸과 같은 줄 */}
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 font-bold sm:self-end">
             <input type="checkbox" name="taxInvoice" defaultChecked={v("taxInvoice") === "on"} className="size-5 accent-navy" />
             세금계산서 발행이 필요합니다
           </label>
@@ -232,7 +239,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="제품 종류" hint="정하지 못하셨으면 그대로 두세요" id={`product.${i}`}>
                   <select id={`product.${i}`} name={`product.${i}`} defaultValue={v(`product.${i}`)} className={input}>
-                    <option value="">아직 모름</option>
+                    <option value="">미정</option>
                     {products.map((p) => (
                       <option key={p.slug} value={p.slug}>
                         {p.name}
@@ -248,14 +255,14 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                   name={`angleSize.${i}`}
                   legend="앵글 규격"
                   hint="길이가 아니라 앵글 크기 규격"
-                  options={[...assemblyAngle.sizes.map((x) => ({ value: x, label: x })), { value: "", label: "모름" }]}
+                  options={[...assemblyAngle.sizes.map((x) => ({ value: x, label: x })), { value: "", label: "미정" }]}
                   value={v(`angleSize.${i}`)}
                 />
                 <Choices
                   name={`color.${i}`}
                   legend="색상"
                   hint="아연은 620 규격만 있습니다"
-                  options={[...assemblyAngle.colors.map((c) => ({ value: c.value, label: c.label })), { value: "", label: "모름" }]}
+                  options={[...assemblyAngle.colors.map((c) => ({ value: c.value, label: c.label })), { value: "", label: "미정" }]}
                   value={v(`color.${i}`)}
                   error={errors[`color.${i}`]}
                 />

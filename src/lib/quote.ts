@@ -7,9 +7,11 @@ export const inquiryTypes = [
   { value: "other", label: "기타" },
 ] as const;
 export const receiveModes = [
-  { value: "pickup", label: "가게에서 직접 수령" },
+  // (2026-12-03) 가게 수령은 직접 조립 / 조립 상태로 구분
+  { value: "parts", label: "재단 부품 수령 (직접 조립)" },
+  { value: "pickup", label: "조립해서 수령" },
   { value: "install", label: "출장 설치" },
-  { value: "undecided", label: "아직 모름" },
+  { value: "undecided", label: "미정" },
 ] as const;
 export const layouts = [
   { value: "single", label: "단독" },
@@ -170,4 +172,15 @@ export function validateQuote(
       message: text("message", 2000),
     },
   };
+}
+
+/** 입력 중인 연락처에 "-" 넣기. 숫자 아닌 글자는 지운다 (서버는 숫자만 저장) */
+export function formatPhone(raw: string) {
+  const digits = raw.replace(/\D/g, "").slice(0, 11);
+  const head = digits.startsWith("02") ? 2 : 3;
+  const rest = digits.slice(head);
+  if (!rest) return digits;
+  const mid = digits.startsWith("010") || rest.length >= 8 ? 4 : 3;
+  const tail = rest.slice(mid);
+  return [digits.slice(0, head), rest.slice(0, mid), tail].filter(Boolean).join("-");
 }
