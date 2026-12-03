@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { bayText, snapDesign, spanLabel, splitBays, drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
@@ -95,7 +95,7 @@ export function DesignTool() {
         <label className="grid gap-1 font-bold">
           제품
           <select value={d.product} onChange={(e) => set("product", e.target.value)} className={field}>
-            <option value="">선택 전</option>
+            <option value="" disabled hidden>선택 전</option>
             {products.map((p) => (
               <option key={p.slug} value={p.slug}>{p.name}</option>
             ))}
@@ -106,7 +106,7 @@ export function DesignTool() {
             <label className="grid gap-1 font-bold">
               규격
               <select value={d.angleSize} onChange={(e) => set("angleSize", e.target.value)} className={field}>
-                <option value="">선택 전</option>
+                <option value="" disabled hidden>선택 전</option>
                 {assemblyAngle.sizes.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -115,7 +115,7 @@ export function DesignTool() {
             <label className="grid gap-1 font-bold">
               색상
               <select value={d.color} onChange={(e) => set("color", e.target.value)} className={field}>
-                <option value="">선택 전</option>
+                <option value="" disabled hidden>선택 전</option>
                 {assemblyAngle.colors.map((c) => (
                   <option key={c.value} value={c.value} disabled={c.value === "zinc" && d.angleSize !== "" && !zincOk(d.angleSize)}>
                     {c.value === "zinc" ? "아연 (620)" : c.label}
@@ -155,7 +155,7 @@ export function DesignTool() {
                   onChange={(e) => set(k, e.target.value)}
                   className={field}
                 >
-                  <option value="">규격 선택</option>
+                  <option value="" disabled hidden>규격 선택</option>
                   {boltlessSizes.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
@@ -166,25 +166,29 @@ export function DesignTool() {
             </label>
           ))}
         </div>
-        {spans && !(snapped && d.product === "boltless-angle") && <p aria-live="polite" className="font-bold text-navy">{spans}</p>}
+        {/* 칸 크기와 맞춤 안내는 여기 한 곳에만 */}
+        <div aria-live="polite" className="grid gap-1 border-l-4 border-navy bg-paper px-4 py-3 empty:hidden">
+          {spans && (
+            <>
+              <p className="font-bold text-navy">{spans.split(" = ")[1]}</p>
+              <p>{spans.split(" = ")[0]}</p>
+            </>
+          )}
+          {snapped && (
+            <p>
+              {d.product === "assembly-angle"
+                ? `50mm 단위에 맞춰 가로 ${fitted.width || "-"}mm · 깊이 ${fitted.depth || "-"}mm로 조정했습니다.`
+                : fitted.width
+                  ? `입력한 ${d.width}mm를 규격에 맞춰 조정했습니다.`
+                  : `전체 가로는 ${boltlessSizes[0] * drawingSize(d).bays}mm부터 입력해 주세요.`}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="grid min-w-0 gap-4">
         <div aria-live="polite" className="grid gap-3 empty:hidden">
           {limited && <p className="border-l-4 border-navy bg-paper px-4 py-3">조립식앵글은 3000mm까지 맞춰 드립니다. 그림과 견적에는 최대 길이로 담습니다.</p>}
-          {snapped && d.product === "boltless-angle" && (
-            <p className="border-l-4 border-navy bg-paper px-4 py-3">
-              {fitted.width
-                ? `입력하신 ${d.width}mm는 규격에 맞춰 전체 ${fitted.width}mm(${spanLabel(splitBays(Number(fitted.width), drawingSize(d).bays, d.product))})로 담습니다.`
-                : `전체 가로는 ${boltlessSizes[0] * drawingSize(d).bays}mm부터 입력해 주세요.`}
-              <span className="mt-1 block text-[15px] text-muted">한 칸 규격: 300~1200mm(100mm 단위), 450mm</span>
-            </p>
-          )}
-          {snapped && d.product === "assembly-angle" && (
-            <p className="border-l-4 border-navy bg-paper px-4 py-3">
-              조립식앵글 가로·깊이는 50mm 단위로 제작합니다. 그림과 견적에는 가로 {fitted.width || "-"}mm · 깊이 {fitted.depth || "-"}mm로 담습니다.
-            </p>
-          )}
           {bays && (
             <div className="flex flex-wrap items-center gap-3 border-l-4 border-navy bg-paper px-4 py-3">
               <p>가로가 긴 선반은 연결형으로 만들면 튼튼하게 쓰실 수 있습니다.</p>

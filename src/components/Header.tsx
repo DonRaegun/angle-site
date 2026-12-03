@@ -27,9 +27,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-[72px]">
-        <Link href="/" className="flex items-baseline gap-2 text-ink">
-          <span className="text-xl font-extrabold tracking-tight lg:text-[22px]">{business.shortName}</span>
-          <span className="hidden text-[13px] font-bold text-muted sm:inline">철제앵글·랙</span>
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 정적 webp, Next 이미지 최적화 미사용(D-08) */}
+          <img src="/logo-mark.webp" alt="" className="h-10 w-auto lg:h-12" />
+          <span className="grid leading-tight">
+            <span className="text-xl font-extrabold tracking-tight lg:text-[22px]">{business.shortName}</span>
+            <span className="text-[13px] font-bold text-muted">철제앵글·랙 전문</span>
+          </span>
         </Link>
 
         <nav aria-label="주 메뉴" className="hidden lg:block">

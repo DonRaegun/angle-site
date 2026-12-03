@@ -56,6 +56,7 @@ test("무볼트 연결형: 전체 가로를 규격 칸으로 나눔", () => {
   expect(bayText(base)).toBe("한 칸 600mm × 3칸 = 전체 1800mm");
   expect(bayText({ ...base, layout: "single" })).toBeNull();
   expect(splitBays(2000, 3, "boltless-angle")).toEqual([700, 700, 600]);
+  expect(splitBays(2800, 3, "boltless-angle")).toEqual([1000, 900, 900]);
   expect(splitBays(1350, 3, "boltless-angle")).toEqual([450, 450, 450]);
   expect(snapDesign(base).snapped).toBe(false);
   expect(snapDesign({ ...base, width: "2050" }).design.width).toBe("2000");

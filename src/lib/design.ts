@@ -107,15 +107,21 @@ export function snapDesign(d: Design): { design: Design; snapped: boolean } {
 }
 
 /**
- * 무볼트 칸 구성: 앞 칸은 같은 규격, 마지막 칸은 같거나 작은 규격. 합이 전체 가로를 넘지 않는 구성 중
+ * 무볼트 칸 구성: 두 가지 이하의 규격을 긴 칸부터. 합이 전체 가로를 넘지 않는 구성 중
  * 가장 긴 것에서 100mm 안쪽이면 가장 고른 것을 고른다. 만들 수 없으면 빈 배열
  */
 function boltlessSpans(total: number, count: number): number[] {
   if (count === 1) return [total];
-  const all = boltlessSizes.flatMap((each) =>
+  const all = boltlessSizes.flatMap((long) =>
     boltlessSizes
-      .filter((last) => last <= each && each * (count - 1) + last <= total)
-      .map((last) => ({ spread: each - last, sum: each * (count - 1) + last, spans: [...Array<number>(count - 1).fill(each), last] })),
+      .filter((short) => short <= long)
+      .flatMap((short) =>
+        Array.from({ length: count }, (_, i) => {
+          const longs = i + 1; // 긴 칸 개수
+          return { spread: long - short, sum: long * longs + short * (count - longs), spans: Array.from({ length: count }, (_, j) => (j < longs ? long : short)) };
+        }),
+      )
+      .filter((c) => c.sum <= total),
   );
   const max = Math.max(...all.map((c) => c.sum));
   return all.filter((c) => c.sum > max - 100).sort((a, b) => a.spread - b.spread || b.sum - a.sum)[0]?.spans ?? [];
