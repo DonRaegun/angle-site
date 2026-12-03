@@ -37,16 +37,33 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
   return (
     <>
+      {/* 제품 탭: 목록으로 돌아가기와 다른 제품 이동을 한 곳에서 */}
+      <nav aria-label="제품 선택" className="border-b border-line bg-white">
+        <Container>
+          <ul className="flex justify-between overflow-x-auto text-[14px] font-bold whitespace-nowrap sm:justify-start sm:gap-1 sm:text-base">
+            <li className="border-r border-line pr-1 sm:mr-2 sm:pr-2">
+              <Link href="/products" className="flex min-h-12 items-center px-1 text-muted hover:text-navy sm:px-2">
+                ← 전체
+              </Link>
+            </li>
+            {products.map((o) => (
+              <li key={o.slug}>
+                <Link
+                  href={`/products/${o.slug}`}
+                  aria-current={o.slug === p.slug ? "page" : undefined}
+                  className="flex min-h-12 items-center border-b-[3px] border-transparent px-1 text-muted hover:text-navy aria-[current=page]:border-navy aria-[current=page]:text-navy sm:px-4"
+                >
+                  {o.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
       <section className="border-b border-line bg-paper">
         <Container className="grid gap-8 py-10 lg:grid-cols-2 lg:gap-14 lg:py-14">
           <div className="lg:order-2 lg:self-center">
-            <Link
-              href="/products"
-              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded border border-navy bg-white px-4 font-bold text-navy hover:bg-paper"
-            >
-              <span aria-hidden="true">←</span>
-              제품 목록
-            </Link>
             <h1 className="text-[32px] font-extrabold lg:text-[40px]">{p.name}</h1>
             <p className="mt-4 text-[17px] text-muted lg:text-lg">{p.summary}</p>
             <ul className="mt-6 grid gap-2 border-t border-line pt-6 font-bold">
@@ -104,16 +121,16 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         </section>
       )}
 
-      <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_16rem] lg:py-20">
+      <Container className="py-14 lg:py-20">
         <section>
           <SectionHead eyebrow="제품 정보" title="구조와 규격" />
           {/* 전부 미확정인 항목은 줄째로 숨긴다 ("상담 시 안내" 줄이 여러 개 이어지지 않게). 일부만 미확정이면 그 부분만 상담 안내로 */}
           {known.length > 0 && (
             <dl className="border-t-2 border-navy">
               {known.map((s) => (
-                <div key={s.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
-                  <dt className="font-bold">{s.title}</dt>
-                  <dd>{s.body.replace(TBD, CONSULT)}</dd>
+                <div key={s.title} className="grid border-b border-line sm:grid-cols-[14rem_1fr]">
+                  <dt className="px-4 pt-4 font-bold text-navy sm:bg-paper sm:py-5">{s.title}</dt>
+                  <dd className="px-4 pt-1 pb-4 sm:px-6 sm:py-5">{s.body.replace(TBD, CONSULT)}</dd>
                 </div>
               ))}
             </dl>
@@ -123,24 +140,19 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             문의해 주세요.
           </p>
         </section>
-        <nav aria-label="다른 제품" className="lg:pt-2">
-          <p className="font-bold">다른 제품</p>
-          <ul className="mt-3 border-t border-line">
-            {products
-              .filter((o) => o.slug !== p.slug)
-              .map((o) => (
-                <li key={o.slug} className="border-b border-line">
-                  <Link href={`/products/${o.slug}`} className="flex min-h-12 items-center justify-between font-bold hover:text-navy">
-                    {o.name}
-                    <span aria-hidden="true" className="text-navy">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </nav>
       </Container>
+
+      <section className="on-dark bg-navy-deep text-white">
+        <Container className="flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
+          <div>
+            <h2 className="text-[22px] font-extrabold lg:text-[26px]">원하는 크기를 먼저 그려 보세요</h2>
+            <p className="mt-2 text-steel-300">치수를 넣으면 선반 모양을 돌려 보고 그대로 견적을 문의할 수 있습니다.</p>
+          </div>
+          <ButtonLink href="/design" variant="accent" className="px-8">
+            치수 넣어 보기
+          </ButtonLink>
+        </Container>
+      </section>
 
       {related.length > 0 && (
         <section className="border-t border-line">
