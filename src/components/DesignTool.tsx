@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui";
-import { assemblyAngle, products } from "@/content/products";
+import { assemblyAngle, boltlessSizes, products } from "@/content/products";
 import { drawingSize, PITCH, project, quoteHref, type Design } from "@/lib/design";
 import { layouts } from "@/lib/quote";
 
@@ -21,6 +21,11 @@ export function DesignTool() {
       const next = { ...p, [k]: v };
       // 없는 조합(예: 420 아연)은 색상을 비운다
       if (next.color === "zinc" && next.angleSize && !zincOk(next.angleSize)) next.color = "";
+      // 무볼트앵글로 바꾸면 규격에 없는 치수는 비운다 (연결형 가로는 전체 길이라 제외)
+      if (next.product === "boltless-angle") {
+        if (!isSpec(next.depth)) next.depth = "";
+        if (next.layout === "single" && !isSpec(next.width)) next.width = "";
+      }
       return next;
     });
   const assembly = d.product === "assembly-angle";
@@ -86,7 +91,18 @@ export function DesignTool() {
           {sizes.map(([k, label, hint]) => (
             <label key={k} className="grid gap-1 text-[15px] font-bold">
               {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
-              <input inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
+              {d.product === "boltless-angle" && (k === "depth" || (k === "width" && d.layout === "single")) ? (
+                <select value={d[k]} onChange={(e) => set(k, e.target.value)} className={field}>
+                  <option value="">규격 선택</option>
+                  {boltlessSizes.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
+              )}
             </label>
           ))}
         </div>
@@ -102,6 +118,7 @@ export function DesignTool() {
   );
 }
 
+const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
 const zincOk = (size: string) => (assemblyAngle.zincSizes as readonly string[]).includes(size);
 const paint: Record<string, string> = { bluegray: "#6b7f92", white: "#ffffff", zinc: "#b4babf" };
 

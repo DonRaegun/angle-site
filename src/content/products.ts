@@ -30,6 +30,9 @@ export const assemblyAngle = {
   zincSizes: ["620"],
 } as const;
 
+// 무볼트앵글 가로·깊이 규격 mm (사업주 확인 2026-12-03): 300~1200 100 단위 + 450
+export const boltlessSizes = [300, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200] as const;
+
 export const products: Product[] = [
   {
     slug: "assembly-angle",
@@ -85,7 +88,7 @@ export const products: Product[] = [
       { title: "끼움 방식의 조립 구조", body: "볼트 없이 기둥에 부품을 끼워 조립합니다. 세부 구조는 " + TBD },
       {
         title: "가로·깊이·높이",
-        body: "가로·깊이는 100mm 단위 규격 중에서 공간에 맞는 크기를 고르실 수 있고, 높이(선반 간격)는 단별로 조절할 수 있습니다. 원하는 길이로 잘라 만드는 조립식앵글도 함께 상담해 드립니다. 최소·최대 크기는 " + TBD,
+        body: "가로·깊이는 100mm 단위 규격 중에서 공간에 맞는 크기를 고르실 수 있고, 높이(선반 간격)는 단별로 조절할 수 있습니다. 원하는 길이로 잘라 만드는 조립식앵글도 함께 상담해 드립니다. 가로·깊이 규격은 300~1200mm(100mm 단위)와 450mm입니다.",
       },
       { title: "프레임 색상", body: "백색" },
       { title: "선반 단수", body: TBD },
