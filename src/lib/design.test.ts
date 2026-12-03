@@ -1,0 +1,27 @@
+import { expect, test } from "vitest";
+import { drawingSize, project, quoteHref, type Design } from "./design";
+
+const empty: Design = { product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" };
+
+test("그림 값: 빈 입력은 기본값, 벗어난 값은 범위 안으로", () => {
+  expect(drawingSize(empty)).toEqual({ width: 1200, depth: 450, height: 1800, tiers: 4, bays: 1 });
+  expect(drawingSize({ ...empty, width: "1,500", tiers: "999", depth: "abc" })).toMatchObject({ width: 1500, tiers: 30, depth: 450 });
+});
+
+test("견적 주소: 적은 값만, 단독이면 연결 개수 제외", () => {
+  expect(quoteHref({ ...empty, width: "900", bays: "3" })).toBe("/quote?type=custom&layout=single&width=900");
+  expect(quoteHref({ ...empty, layout: "connected", bays: "3" })).toBe("/quote?type=custom&layout=connected&bays=3");
+});
+
+test("견적 주소: 규격·색상은 조립식앵글일 때만", () => {
+  const d = { ...empty, angleSize: "620", color: "zinc" };
+  expect(quoteHref(d)).not.toContain("color");
+  expect(quoteHref({ ...d, product: "assembly-angle" })).toContain("angleSize=620&color=zinc");
+});
+
+test("3D 투영: 정면에서는 가로가 그대로, 뒤쪽 점은 더 멀고 위에 보인다", () => {
+  expect(project(100, 0, 0, 0).x).toBe(100);
+  const back = project(0, 0, 100, 0);
+  expect(back.far).toBeGreaterThan(0);
+  expect(back.y).toBeLessThan(0);
+});

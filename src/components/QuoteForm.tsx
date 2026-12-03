@@ -28,13 +28,15 @@ async function shrinkPhoto(file: File): Promise<Blob | null> {
 }
 const initial: QuoteState = { status: "idle" };
 
-/** 주소의 ?type=custom|install, ?product=slug 로 미리 선택 (메뉴·제품 페이지에서 넘어올 때) */
+/** 주소의 ?type=, ?product=, 치수 값(설계 도구)으로 첫 번째 제품 줄을 미리 채운다 */
 export function QuoteFormFromParams() {
   const params = useSearchParams();
-  return <QuoteForm type={params.get("type") ?? ""} product={params.get("product") ?? ""} />;
+  const prefill: Record<string, string> = { inquiryType: params.get("type") ?? "" };
+  for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "angleSize", "color"]) prefill[`${k}.0`] = params.get(k) ?? "";
+  return <QuoteForm key={params.toString()} prefill={prefill} />;
 }
 
-export function QuoteForm({ type = "", product = "" }: { type?: string; product?: string }) {
+export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }) {
   const [state, action, pending] = useActionState(submitQuote, initial);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoNote, setPhotoNote] = useState("");
@@ -42,7 +44,7 @@ export function QuoteForm({ type = "", product = "" }: { type?: string; product?
   const [rows, setRows] = useState([0]);
   const nextRow = useRef(1);
   const formRef = useRef<HTMLFormElement>(null);
-  const values: Record<string, string> = "values" in state ? state.values : { inquiryType: type, "product.0": product };
+  const values: Record<string, string> = "values" in state ? state.values : prefill;
   const errors = state.status === "error" ? state.errors : {};
   const v = (k: string) => values[k] ?? "";
   const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color)\.\d+$/;
