@@ -58,7 +58,7 @@ export function slots(length: number): [number, number][] {
 export const ASSEMBLY_MAX = 3000;
 export const RECOMMENDED_SPAN = 1800;
 
-const mm = (raw: string) => Number(raw.replace(/[,s]/g, "")) || 0;
+const mm = (raw: string) => Number(raw.replace(/[,\s]/g, "")) || 0;
 const bayCount = (d: Design) => (d.layout === "connected" ? drawingSize(d).bays : 1);
 
 /** 조립식앵글이면 취급 길이를 넘는 값을 최대로 맞춘다 (연결형 가로는 한 칸 기준) */
@@ -66,7 +66,8 @@ export function limitDesign(d: Design): { design: Design; limited: boolean } {
   const design = { ...d };
   let limited = false;
   if (d.product === "assembly-angle") {
-    const max = { width: ASSEMBLY_MAX * bayCount(d), depth: ASSEMBLY_MAX, height: ASSEMBLY_MAX };
+    // 20000: 견적 접수가 받는 최대 mm
+    const max = { width: Math.min(ASSEMBLY_MAX * bayCount(d), 20000), depth: ASSEMBLY_MAX, height: ASSEMBLY_MAX };
     for (const k of ["width", "depth", "height"] as const) {
       if (mm(d[k]) > max[k]) {
         design[k] = String(max[k]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
 import { drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
@@ -48,6 +48,9 @@ function describe(d: Design) {
 }
 
 export function DesignTool() {
+  // 치수를 지웠다 다시 넣어도 돌린 각도와 사람 비교가 유지되도록 여기에 둔다
+  const [angle, setAngle] = useState(-30);
+  const [person, setPerson] = useState(false);
   const [cart, saveCart] = useCart();
   // 담기를 눌렀는데 치수가 비어 있었는지 (채우면 안내가 사라진다)
   const [tried, setTried] = useState(false);
@@ -177,7 +180,7 @@ export function DesignTool() {
             가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다.
           </p>
         ) : (
-          <ShelfPreview design={fitted} />
+          <ShelfPreview design={fitted} angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
         )}
         <button
           type="button"
@@ -630,8 +633,28 @@ function wrapAngle(angle: number) {
   return ((((angle + 180) % 360) + 360) % 360) - 180;
 }
 
-function ShelfPreview({ design }: { design: Design }) {
-  const [angle, setAngle] = useState(-30);
+const PERSON = 1700; // 크기 비교용 사람 키(mm)
+const PERSON_HALF = 260; // 어깨 폭의 절반
+
+/** 발끝이 원점인 단순한 사람 실루엣 */
+function Person() {
+  return (
+    <g fill="#8a94a3">
+      <circle cx="0" cy="-1575" r="125" />
+      <path d="M-150-1420H150Q260-1420 260-1300V-760H170V-1200H150V0H25V-700H-25V0H-150V-1200H-170V-760H-260V-1300Q-260-1420-150-1420Z" />
+    </g>
+  );
+}
+
+function ShelfPreview({
+  design, angle, setAngle, person, setPerson,
+}: {
+  design: Design;
+  angle: number;
+  setAngle: Dispatch<SetStateAction<number>>;
+  person: boolean;
+  setPerson: Dispatch<SetStateAction<boolean>>;
+}) {
   const drag = useRef<{ id: number; x: number; delta: number; frame: number } | null>(null);
   const size = useMemo(
     () => drawingSize(design),
@@ -645,9 +668,15 @@ function ShelfPreview({ design }: { design: Design }) {
   const view = useMemo(() => {
     const radius = Math.hypot(width, depth) / 2;
     const half = (height / 2) * Math.cos(PITCH) + radius * Math.sin(PITCH);
-    const pad = Math.max(radius, half) * 0.2;
-    return { x: -radius - pad, y: -half - pad, width: 2 * (radius + pad), height: 2 * (half + pad), font: pad * 0.45 };
-  }, [width, depth, height]);
+    // 사람은 어느 각도에서도 선반과 겹치지 않게 화면 오른쪽, 선반과 같은 바닥 높이에 세운다
+    const floor = (height / 2) * Math.cos(PITCH);
+    const tall = PERSON * Math.cos(PITCH);
+    const pad = Math.max(radius, half, person ? tall / 2 : 0) * 0.2;
+    const personX = radius + pad + PERSON_HALF;
+    const top = person ? Math.min(-half, floor - tall) - pad : -half - pad;
+    const right = person ? personX + PERSON_HALF + pad : radius + pad;
+    return { x: -radius - pad, y: top, width: right + radius + pad, height: half + pad - top, font: pad * 0.45, personX, floor };
+  }, [width, depth, height, person]);
 
   useEffect(() => () => cancelAnimationFrame(drag.current?.frame ?? 0), []);
 
@@ -687,7 +716,7 @@ function ShelfPreview({ design }: { design: Design }) {
     { key: "d", text: depth, p: at(side, height, depth / 2), dy: view.font * 1.3 },
     { key: "h", text: height, p: at(width - side, height / 2, front), dy: 0 },
   ];
-  const label = `가로 ${width}mm, 깊이 ${depth}mm, 높이 ${height}mm, ${tiers}단${bays > 1 ? `, ${bays}개 연결` : ""} 선반 그림`;
+  const label = `가로 ${width}mm, 깊이 ${depth}mm, 높이 ${height}mm, ${tiers}단${bays > 1 ? `, ${bays}개 연결` : ""} 선반 그림${person ? ", 옆에 키 170cm 사람" : ""}`;
 
   return (
     <figure className="bg-steel-100 bg-blueprint p-3">
@@ -705,6 +734,16 @@ function ShelfPreview({ design }: { design: Design }) {
           onLostPointerCapture={endDrag}
         >
           {!assembly && <SimpleShelf size={size} at={at} />}
+          {person && (
+            <g transform={`translate(${view.personX} ${view.floor})`}>
+              {/* 발밑 바닥선 */}
+              <line x1={-PERSON_HALF * 1.4} x2={PERSON_HALF * 1.4} stroke="#8a94a3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <g transform={`scale(1 ${Math.cos(PITCH)})`}>
+                <Person />
+              </g>
+              <text y={-PERSON * Math.cos(PITCH) - view.font * 0.5} fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle">170cm</text>
+            </g>
+          )}
           <g fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle" paintOrder="stroke" stroke="#fff" strokeWidth={view.font * 0.25}>
             {dims.map(({ key, text, p, dy }) => (
               <text key={key} x={p.x} y={p.y + dy}>{text}</text>
@@ -713,6 +752,15 @@ function ShelfPreview({ design }: { design: Design }) {
         </svg>
       </div>
       <p className="text-center text-[14px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
+      <button
+        type="button"
+        aria-pressed={person}
+        onClick={() => setPerson((on) => !on)}
+        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[14px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
+      >
+        {person && <span aria-hidden="true" className="mr-1">✓</span>}
+        사람 크기 비교
+      </button>
       {/* 막대는 키보드로 선택했을 때만 보인다 */}
       <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[14px] focus-within:font-bold focus-within:text-navy">
         돌려 보기

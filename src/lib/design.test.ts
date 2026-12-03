@@ -45,3 +45,8 @@ test("담기 필수 치수: 빈칸·0·글자는 빠진 것", () => {
   expect(missingSizes({ ...empty, width: "1,200", depth: "0", height: "abc" })).toEqual(["depth", "height", "tiers"]);
   expect(missingSizes({ ...empty, width: "900", depth: "450", height: "1800", tiers: "4" })).toEqual([]);
 });
+
+test("취급 길이 검사는 띄어쓰기를 무시하고, 가로는 견적 접수 한도를 넘지 않는다", () => {
+  const base = { product: "assembly-angle", layout: "connected", bays: "8", width: "24 000", depth: "450", height: "1800", tiers: "4", angleSize: "", color: "" } as const;
+  expect(limitDesign(base).design.width).toBe("20000");
+});

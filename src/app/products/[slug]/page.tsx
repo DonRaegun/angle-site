@@ -37,15 +37,10 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
   return (
     <>
-      {/* 제품 탭: 목록으로 돌아가기와 다른 제품 이동을 한 곳에서 */}
+      {/* 제품 탭: 다른 제품으로 바로 이동 (전체 목록은 상단 메뉴 "제품 안내") */}
       <nav aria-label="제품 선택" className="border-b border-line bg-white">
         <Container>
-          <ul className="flex justify-between overflow-x-auto text-[14px] font-bold whitespace-nowrap sm:justify-start sm:gap-1 sm:text-base">
-            <li className="border-r border-line pr-1 sm:mr-2 sm:pr-2">
-              <Link href="/products" className="flex min-h-12 items-center px-1 text-muted hover:text-navy sm:px-2">
-                ← 전체
-              </Link>
-            </li>
+          <ul className="flex justify-between overflow-x-auto text-[14px] font-bold whitespace-nowrap sm:-ml-4 sm:justify-start sm:gap-1 sm:text-base">
             {products.map((o) => (
               <li key={o.slug}>
                 <Link
