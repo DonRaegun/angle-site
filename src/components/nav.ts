@@ -17,14 +17,8 @@ export const navItems: NavItem[] = [
     label: "제품 안내",
     children: products.map((p) => ({ href: `/products/${p.slug}`, label: p.name })),
   },
-  {
-    href: "/design", // 맞춤 제작 상담 안내 페이지
-    label: "맞춤 제작",
-    children: [
-      { href: "/design", label: "맞춤 제작 안내" },
-      { href: "/quote?type=custom", label: "제작 문의" },
-    ],
-  },
+  // 문의는 "견적 문의" 하나로 — 하위 메뉴 없이 설계 도구로 바로 간다
+  { href: "/design", label: "맞춤 제작" },
   {
     href: "/cases",
     label: "시공사례",
