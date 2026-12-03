@@ -35,6 +35,11 @@ export function quoteHref(designs: Design[]) {
   return `/quote?${q}`;
 }
 
+/** 담기 전에 꼭 적어야 하는 치수 중 비었거나 숫자가 아닌 것 */
+export function missingSizes(d: Design) {
+  return (["width", "depth", "height", "tiers"] as const).filter((k) => !/^[1-9]\d*$/.test(d[k].replace(/[,\s]/g, "")));
+}
+
 export const PITCH = 0.35; // 위에서 내려다보는 각도(라디안)
 
 /** 선반 중심을 원점으로 한 3차원 점(y는 아래가 +, z는 뒤가 +)을 화면 좌표와 깊이(클수록 멀다)로 */

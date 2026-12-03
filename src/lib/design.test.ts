@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drawingSize, limitDesign, suggestedBays, project, quoteHref, slots, type Design } from "./design";
+import { drawingSize, limitDesign, missingSizes, suggestedBays, project, quoteHref, slots, type Design } from "./design";
 
 const empty: Design = { product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" };
 
@@ -39,4 +39,9 @@ test("조립식앵글: 3000 제한과 1800 초과 연결 권장", () => {
   expect(suggestedBays({ ...a, width: "1800" })).toBeNull();
   expect(suggestedBays({ ...a, width: "2400" })).toBe(2);
   expect(suggestedBays({ ...a, layout: "connected", bays: "2", width: "3600" })).toBeNull();
+});
+
+test("담기 필수 치수: 빈칸·0·글자는 빠진 것", () => {
+  expect(missingSizes({ ...empty, width: "1,200", depth: "0", height: "abc" })).toEqual(["depth", "height", "tiers"]);
+  expect(missingSizes({ ...empty, width: "900", depth: "450", height: "1800", tiers: "4" })).toEqual([]);
 });

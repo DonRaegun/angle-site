@@ -3,15 +3,15 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, CART_KEY, limitDesign, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
-const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30";
+const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
 const sizes = [
-  ["width", "가로 (mm)", "1200"],
-  ["depth", "깊이 (mm)", "450"],
-  ["height", "높이 (mm)", "1800"],
-  ["tiers", "단수 (선반 개수)", "4"],
+  ["width", "가로 (mm)", "예: 1200"],
+  ["depth", "깊이 (mm)", "예: 450"],
+  ["height", "높이 (mm)", "예: 1800"],
+  ["tiers", "단수 (선반 개수)", "예: 4"],
 ] as const;
 
 const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
@@ -49,6 +49,9 @@ function describe(d: Design) {
 
 export function DesignTool() {
   const [cart, saveCart] = useCart();
+  // 담기를 눌렀는데 치수가 비어 있었는지 (채우면 안내가 사라진다)
+  const [tried, setTried] = useState(false);
+  const sizeRef = useRef<HTMLDivElement>(null);
   const [d, setD] = useState<Design>({
     product: "", layout: "single", bays: "", width: "", depth: "",
     height: "", tiers: "", angleSize: "", color: "",
@@ -68,6 +71,18 @@ export function DesignTool() {
   // 그림과 견적에는 취급 길이에 맞춘 값을 쓴다
   const { design: fitted, limited } = limitDesign(d);
   const bays = suggestedBays(d); // 원래 적은 가로를 지킨 채 연결을 권한다
+
+  const missing = tried ? missingSizes(d) : [];
+  const add = () => {
+    const empty = missingSizes(d);
+    setTried(empty.length > 0);
+    if (empty.length > 0) {
+      sizeRef.current?.querySelector<HTMLElement>(`[data-size="${empty[0]}"]`)?.focus();
+      return;
+    }
+    // 연결 개수를 비워 두면 그림과 같은 개수로 담는다
+    saveCart([...cart, fitted.layout === "connected" && !fitted.bays ? { ...fitted, bays: "2" } : fitted]);
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
@@ -122,19 +137,19 @@ export function DesignTool() {
             <input inputMode="numeric" placeholder="2" value={d.bays} onChange={(e) => set("bays", e.target.value)} className={field} />
           </label>
         )}
-        <div className="grid grid-cols-2 gap-3">
+        <div ref={sizeRef} className="grid grid-cols-2 gap-3">
           {sizes.map(([k, label, hint]) => (
             <label key={k} className="grid gap-1 text-[15px] font-bold">
               {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
               {d.product === "boltless-angle" && (k === "depth" || (k === "width" && d.layout === "single")) ? (
-                <select value={d[k]} onChange={(e) => set(k, e.target.value)} className={field}>
+                <select data-size={k} aria-required="true" aria-invalid={missing.includes(k)} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field}>
                   <option value="">규격 선택</option>
                   {boltlessSizes.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
               ) : (
-                <input inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
+                <input data-size={k} aria-required="true" aria-invalid={missing.includes(k)} inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
               )}
             </label>
           ))}
@@ -157,16 +172,26 @@ export function DesignTool() {
             </div>
           )}
         </div>
-        <ShelfPreview design={fitted} />
+        {missingSizes(fitted).length > 0 ? (
+          <p className="flex min-h-[22rem] items-center justify-center bg-steel-100 bg-blueprint px-6 text-center font-bold text-steel-600">
+            가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다.
+          </p>
+        ) : (
+          <ShelfPreview design={fitted} />
+        )}
         <button
           type="button"
           disabled={cart.length >= MAX_ITEMS}
-          // 연결 개수를 비워 두면 그림과 같은 개수로 담는다
-          onClick={() => saveCart([...cart, fitted.layout === "connected" && !fitted.bays ? { ...fitted, bays: "2" } : fitted])}
+          onClick={add}
           className="min-h-12 rounded bg-accent px-6 font-bold text-white hover:opacity-90 disabled:opacity-50"
         >
           견적에 담기
         </button>
+        {missing.length > 0 && (
+          <p role="alert" className="font-bold text-accent">
+            가로·깊이·높이·단수를 입력해 주세요.
+          </p>
+        )}
         <div aria-live="polite" className="empty:hidden">
           {cart.length > 0 && (
             <div className="border border-line bg-white p-4">
@@ -687,7 +712,9 @@ function ShelfPreview({ design }: { design: Design }) {
           </g>
         </svg>
       </div>
-      <label className="flex items-center gap-3 text-[14px] font-bold text-navy">
+      <p className="text-center text-[14px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
+      {/* 막대는 키보드로 선택했을 때만 보인다 */}
+      <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[14px] focus-within:font-bold focus-within:text-navy">
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
