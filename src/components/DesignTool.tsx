@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, project, quoteHref, type Design } from "@/lib/design";
+import { drawingSize, PITCH, project, quoteHref, slots, type Design } from "@/lib/design";
 import { layouts } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30";
@@ -139,18 +139,28 @@ function ShelfPreview({ design }: { design: Design }) {
     [x, 0],
     [x, depth],
   ]);
+  // 두 점(3차원) 사이를 따라 난 구멍들의 화면 좌표
+  type P3 = [number, number, number];
+  const holes = (a: P3, b: P3) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const along = (t: number) => at(a[0] + ((b[0] - a[0]) * t) / len, a[1] + ((b[1] - a[1]) * t) / len, a[2] + ((b[2] - a[2]) * t) / len);
+    return assembly ? slots(len).map(([s, e]) => [along(s), along(e)]) : [];
+  };
+
   // 먼 것부터 그려야 앞의 것이 가린다
   const parts = [
     ...shelves.map((y) => {
       const c = [at(0, y, 0), at(width, y, 0), at(width, y, depth), at(0, y, depth)];
-      return { key: `s${y}`, far: c.reduce((n, p) => n + p.far, 0) / 4, points: c, shelf: true };
+      const corners: P3[] = [[0, y, 0], [width, y, 0], [width, y, depth], [0, y, depth]];
+      const marks = corners.flatMap((a, i) => holes(a, corners[(i + 1) % 4]));
+      return { key: `s${y}`, far: c.reduce((n, p) => n + p.far, 0) / 4, points: c, shelf: true, marks };
     }),
     ...posts.flatMap(([x, z]) => {
       // 기둥은 선반 사이마다 나눠야 앞뒤 순서가 맞는다
       const cuts = [...new Set([0, ...shelves, height])].sort((p, q) => p - q);
       return cuts.slice(1).map((y, i) => {
         const c = [at(x, cuts[i], z), at(x, y, z)];
-        return { key: `p${x}-${z}-${y}`, far: (c[0].far + c[1].far) / 2, points: c, shelf: false };
+        return { key: `p${x}-${z}-${y}`, far: (c[0].far + c[1].far) / 2, points: c, shelf: false, marks: holes([x, cuts[i], z], [x, y, z]) };
       });
     }),
   ].sort((p, q) => q.far - p.far);
@@ -181,15 +191,23 @@ function ShelfPreview({ design }: { design: Design }) {
           if (e.currentTarget.hasPointerCapture(e.pointerId)) setAngle((a) => ((a + e.movementX * 0.6 + 540) % 360) - 180);
         }}
       >
-        {parts.map(({ key, points, shelf }) => {
+        {parts.map(({ key, points, shelf, marks }) => {
           const line = points.map((p) => `${p.x},${p.y}`).join(" ");
-          return shelf ? (
-            <polygon key={key} points={line} fill={color} fillOpacity=".75" stroke="#334155" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          ) : (
-            // 흰색도 보이도록 어두운 테두리를 먼저 깐다
+          // 조립식앵글은 선반 테두리도 앵글이라 기둥처럼 굵게, 그 위에 구멍
+          const rail = shelf ? `${line} ${points[0].x},${points[0].y}` : line;
+          return (
             <g key={key} strokeLinecap="round">
-              <polyline points={line} stroke="#334155" strokeWidth={post + 2} vectorEffect="non-scaling-stroke" />
-              <polyline points={line} stroke={color} strokeWidth={post} vectorEffect="non-scaling-stroke" />
+              {shelf && <polygon points={line} fill={color} fillOpacity=".75" stroke="#334155" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+              {(!shelf || assembly) && (
+                // 흰색도 보이도록 어두운 테두리를 먼저 깐다
+                <>
+                  <polyline points={rail} fill="none" stroke="#334155" strokeWidth={post + 2} vectorEffect="non-scaling-stroke" />
+                  <polyline points={rail} fill="none" stroke={color} strokeWidth={post} vectorEffect="non-scaling-stroke" />
+                </>
+              )}
+              {marks.map(([a, b], i) => (
+                <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={design.color === "white" || design.color === "zinc" ? "#475569" : "#fff"} strokeWidth={post / 3} vectorEffect="non-scaling-stroke" />
+              ))}
             </g>
           );
         })}

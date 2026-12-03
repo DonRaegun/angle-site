@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drawingSize, project, quoteHref, type Design } from "./design";
+import { drawingSize, project, quoteHref, slots, type Design } from "./design";
 
 const empty: Design = { product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" };
 
@@ -24,4 +24,9 @@ test("3D 투영: 정면에서는 가로가 그대로, 뒤쪽 점은 더 멀고 �
   const back = project(0, 0, 100, 0);
   expect(back.far).toBeGreaterThan(0);
   expect(back.y).toBeLessThan(0);
+});
+
+test("조립식앵글 구멍: 100mm에 2개", () => {
+  expect(slots(100)).toEqual([[10, 40], [60, 90]]);
+  expect(slots(1800)).toHaveLength(36);
 });

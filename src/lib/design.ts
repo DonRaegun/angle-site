@@ -36,3 +36,8 @@ export function project(x: number, y: number, z: number, yaw: number) {
   const rz = x * Math.sin(yaw) + z * Math.cos(yaw);
   return { x: rx, y: y * Math.cos(PITCH) - rz * Math.sin(PITCH), far: rz * Math.cos(PITCH) + y * Math.sin(PITCH) };
 }
+
+/** 조립식앵글 큰 구멍: 50mm 간격 (사업주 확인 2026-12-03: 2개당 약 100mm). 구멍 길이 30mm는 사진을 보고 잡은 그림용 값 */
+export function slots(length: number): [number, number][] {
+  return Array.from({ length: Math.floor(length / 50) }, (_, i) => [i * 50 + 10, i * 50 + 40]);
+}
