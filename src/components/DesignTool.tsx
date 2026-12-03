@@ -306,9 +306,9 @@ function boltlessScene(size: Dimensions) {
   const flange = Math.min(38, bayWidth * 0.2, depth * 0.2);
   const gauge = Math.min(2, flange / 4);
   const rim = Math.min(55, spacing * 0.4);
-  const ply = Math.min(12, rim / 2);
+  const ply = Math.min(18, spacing * 0.2);
   const gap = Math.min(80, height * 0.05);
-  const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim) * i) / (tiers - 1)));
+  const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim - ply) * i) / (tiers - 1)));
   const steel: RGB = [232, 236, 240]; // 밝은 배경에서도 윤곽이 보이도록 흰색보다 살짝 어둡게
   const faces: Surface[] = [];
   const box = addBox.bind(null, faces);
@@ -319,10 +319,12 @@ function boltlessScene(size: Dimensions) {
     const last = bay === bays - 1; // 오른쪽 기둥과 깊이 받침대는 마지막 칸만 (나머지는 다음 칸 것을 함께 쓴다)
 
     for (const y of levels) {
-      box([left + gauge, y + 3, gauge], [right - gauge, y + 3 + ply, depth - gauge], plywoodFace);
+      // 합판은 받침대 위에 얹혀 옆면(두께)이 보인다
+      box([left, y, 0], [right, y + ply, depth], plywoodFace, undefined, true);
+      const under = y + ply;
       // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
-      for (const z of [0, depth - gauge]) box([left, y, z], [right, y + rim, z + gauge], steel);
-      for (const x of last ? [left, right - gauge] : [left]) box([x, y, gauge], [x + gauge, y + rim, depth - gauge], steel);
+      for (const z of [0, depth - gauge]) box([left, under, z], [right, under + rim, z + gauge], steel);
+      for (const x of last ? [left, right - gauge] : [left]) box([x, under, gauge], [x + gauge, under + rim, depth - gauge], steel);
     }
 
     // 기둥은 받침대 바로 안쪽
@@ -343,7 +345,7 @@ function boltlessScene(size: Dimensions) {
   }
 
   // joints: 받침대가 걸린 높이. 부품이 끼워져 있어 이 구간의 구멍은 보이지 않는다
-  return { faces, spacing, tiers, ply, rim, joints: levels };
+  return { faces, spacing, tiers, ply, rim: ply + rim, joints: levels };
 }
 
 function assemblyScene(size: Dimensions, spec: string, color: string) {
