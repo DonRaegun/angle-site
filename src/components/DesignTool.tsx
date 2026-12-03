@@ -390,7 +390,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
   // 맨 아래 선반 밑은 약간 띄운다 (사업주 확인). 100mm는 그림용 값
   const gap = Math.min(100, height * 0.08);
   const levels = shelfLevels(size).map((_, i) => (tiers === 1 ? 0 : ((height - gap - ply - rim) * i) / (tiers - 1)));
-  const brace = Math.min(118, bayWidth * 0.38, depth * 0.65, spacing * 0.73);
+  const brace = Math.min(220, bayWidth * 0.38, depth * 0.45, spacing * 0.6); // 가로대·기둥 밖으로 보이는 그림용 크기
   const steel = Object.hasOwn(steelPaint, color) ? steelPaint[color] : steelPaint.bluegray;
   const faces: Surface[] = [];
 
@@ -479,16 +479,17 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
 
         }
 
-        // 삼각대(보강판)는 맨 위 모서리
-        const plateY = levels[0] + ply + gauge;
-        const plateZ = z + dz * (2 * gauge + 0.3);
-        faces.push({
-          origin: [xEdge, plateY, plateZ],
-          endU: [xEdge + dx * brace, plateY, plateZ],
-          endV: [xEdge, plateY + brace, plateZ],
-          color: shade(steel, 0.8),
-          finish: "brace",
-        });
+        // 삼각대(보강판)는 맨 위 모서리의 바깥면에 네 면 모두 (사업주 확인)
+        const plateY = levels[0] + ply;
+        const plate = (corner: Point, along: Point) =>
+          faces.push({ origin: corner, endU: along, endV: [corner[0], plateY + brace, corner[2]], color: shade(steel, 0.8), finish: "brace" });
+        const plateZ = z - dz * 0.3;
+        plate([x, plateY, plateZ], [x + dx * brace, plateY, plateZ]);
+        // 옆면은 선반 바깥 끝에만
+        if (onLeft ? bay === 0 : bay === bays - 1) {
+          const plateX = x - dx * 0.3;
+          plate([plateX, plateY, z], [plateX, plateY, z + dz * brace]);
+        }
       }
     }
   }
@@ -595,9 +596,9 @@ function drawAssembly(
 
         let fill = face.color;
         if (face.finish === "brace") {
-          const curve = 1 - Math.sqrt(Math.max(0, u));
-          if (v > curve * curve) continue;
-          if (u < edgeU || v < edgeV || v > curve * curve - edgeV) fill = outline;
+          const curve = Math.max(0, 1 - u) ** 1.15; // 빗변이 살짝 오목한 삼각형
+          if (v > curve) continue;
+          if (u < edgeU || v < edgeV || v > curve - edgeV) fill = outline;
         } else {
           if (u < edgeU || u > 1 - edgeU || v < edgeV || v > 1 - edgeV) fill = outline;
           if (face.finish === "ply") {
