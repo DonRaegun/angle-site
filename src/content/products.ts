@@ -83,6 +83,23 @@ export const products: Product[] = [
     // 문구는 불리한 표현 없이 "고를 수 있다"로 쓴다 (사업주 요청)
     features: ["볼트 없이 끼워 조립", "선반 높이 단별 조절", "가로·깊이 100mm 단위 규격"],
     image: { src: "/products/boltless-angle/lineup.webp", alt: "합판 선반을 끼운 백색 무볼트앵글 선반 여러 대 (실제 제품 사진)" },
+    variantGroups: [
+      {
+        title: "부품 · 백색",
+        items: [
+          {
+            label: "기둥 앵글",
+            img: { src: "/products/boltless-angle/post-white.webp", alt: "백색 무볼트앵글 기둥 예시 이미지" },
+            note: "AI로 만든 예시 이미지 · 실제와 다를 수 있음",
+          },
+          {
+            label: "가로·깊이 받침대",
+            img: { src: "/products/boltless-angle/beam-white.webp", alt: "백색 무볼트앵글 가로·깊이 받침대" },
+            note: "예시 사진 · 실제와 다를 수 있음",
+          },
+        ],
+      },
+    ],
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "끼움 방식의 조립 구조", body: "볼트 없이 기둥에 부품을 끼워 조립합니다. 세부 구조는 " + TBD },

@@ -241,7 +241,7 @@ type Surface = {
   endU: Point;
   endV: Point;
   color: RGB;
-  finish?: "slots" | "post" | "brace" | "ply";
+  finish?: "slots" | "post" | "brace" | "ply" | "keyhole";
   alongU?: boolean;
 };
 
@@ -251,6 +251,7 @@ const steelPaint: Record<string, RGB> = {
   zinc: [180, 186, 191],
 };
 const wood: RGB = [218, 190, 148];
+const plywoodFace: RGB = [214, 182, 156];
 const rubber: RGB = [39, 46, 55];
 const axes: Axis[] = [0, 1, 2];
 
@@ -266,6 +267,82 @@ function shelfLevels({ height, tiers }: Dimensions) {
   return Array.from({ length: tiers }, (_, i) =>
     tiers === 1 ? 0 : (height * 0.94 * i) / (tiers - 1),
   );
+}
+
+function addBox(
+  faces: Surface[],
+  low: Point,
+  high: Point,
+  material: RGB,
+  perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" },
+  plywood = false,
+) {
+  for (const normal of axes) {
+    const [u, v] = axes.filter((axis) => axis !== normal);
+    for (const positive of [false, true]) {
+      const origin: Point = [...low];
+      origin[normal] = positive ? high[normal] : low[normal];
+      const endU: Point = [...origin];
+      const endV: Point = [...origin];
+      endU[u] = high[u];
+      endV[v] = high[v];
+      const factor = normal === 1 ? (positive ? 0.65 : 1.12) : normal === 0 ? 0.82 : 0.95;
+      faces.push({
+        origin, endU, endV,
+        color: shade(material, factor),
+        finish: perforation?.normal === normal ? perforation.finish : plywood && normal !== 1 ? "ply" : undefined,
+        alongU: perforation?.along === u,
+      });
+    }
+  }
+}
+
+// 무볼트앵글 (가게 제품 사진 기준): 백색 ㄱ자 타공 기둥, 선반마다 네 면을 두르는 백색 받침대, 그 안에 합판.
+// 연결형은 한 대씩 나란히 세운다. 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
+function boltlessScene(size: Dimensions) {
+  const { width, depth, height, tiers, bays } = size;
+  const bayWidth = width / bays;
+  const spacing = tiers === 1 ? height : shelfLevels(size)[1];
+  const flange = Math.min(38, bayWidth * 0.2, depth * 0.2);
+  const gauge = Math.min(2, flange / 4);
+  const rim = Math.min(55, spacing * 0.4);
+  const ply = Math.min(12, rim / 2);
+  const gap = Math.min(80, height * 0.05);
+  const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim) * i) / (tiers - 1)));
+  const steel: RGB = [232, 236, 240]; // 밝은 배경에서도 윤곽이 보이도록 흰색보다 살짝 어둡게
+  const faces: Surface[] = [];
+  const box = addBox.bind(null, faces);
+
+  for (let bay = 0; bay < bays; bay++) {
+    const left = bay * bayWidth;
+    const right = (bay + 1) * bayWidth;
+
+    for (const y of levels) {
+      box([left + gauge, y + 3, gauge], [right - gauge, y + 3 + ply, depth - gauge], plywoodFace);
+      // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
+      for (const z of [0, depth - gauge]) box([left, y, z], [right, y + rim, z + gauge], steel);
+      for (const x of [left, right - gauge]) box([x, y, gauge], [x + gauge, y + rim, depth - gauge], steel);
+    }
+
+    // 기둥은 받침대 바로 안쪽
+    for (const [x, dx] of [[left + gauge, 1], [right - gauge, -1]]) {
+      for (const [z, dz] of [[gauge, 1], [depth - gauge, -1]]) {
+        box(
+          [Math.min(x, x + dx * flange), 0, Math.min(z, z + dz * gauge)],
+          [Math.max(x, x + dx * flange), height, Math.max(z, z + dz * gauge)],
+          steel, { normal: 2, along: 1, finish: "keyhole" },
+        );
+        box(
+          [Math.min(x, x + dx * gauge), 0, Math.min(z + dz * gauge, z + dz * flange)],
+          [Math.max(x, x + dx * gauge), height, Math.max(z + dz * gauge, z + dz * flange)],
+          steel, { normal: 0, along: 1, finish: "keyhole" },
+        );
+      }
+    }
+  }
+
+  // joints: 받침대가 걸린 높이. 부품이 끼워져 있어 이 구간의 구멍은 보이지 않는다
+  return { faces, spacing, tiers, ply, rim, joints: levels };
 }
 
 function assemblyScene(size: Dimensions, spec: string, color: string) {
@@ -284,32 +361,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
   const steel = Object.hasOwn(steelPaint, color) ? steelPaint[color] : steelPaint.bluegray;
   const faces: Surface[] = [];
 
-  function box(
-    low: Point,
-    high: Point,
-    material: RGB,
-    perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" },
-    plywood = false,
-  ) {
-    for (const normal of axes) {
-      const [u, v] = axes.filter((axis) => axis !== normal);
-      for (const positive of [false, true]) {
-        const origin: Point = [...low];
-        origin[normal] = positive ? high[normal] : low[normal];
-        const endU: Point = [...origin];
-        const endV: Point = [...origin];
-        endU[u] = high[u];
-        endV[v] = high[v];
-        const factor = normal === 1 ? (positive ? 0.65 : 1.12) : normal === 0 ? 0.82 : 0.95;
-        faces.push({
-          origin, endU, endV,
-          color: shade(material, factor),
-          finish: perforation?.normal === normal ? perforation.finish : plywood && normal !== 1 ? "ply" : undefined,
-          alongU: perforation?.along === u,
-        });
-      }
-    }
-  }
+  const box = addBox.bind(null, faces);
 
   for (let bay = 0; bay < bays; bay++) {
     const left = bay * bayWidth;
@@ -408,7 +460,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
     }
   }
 
-  return { faces, spacing, tiers, ply, rim };
+  return { faces, spacing, tiers, ply, rim, joints: [] as number[] };
 }
 
 type PreviewBox = { x: number; y: number; width: number; height: number };
@@ -474,6 +526,8 @@ function drawAssembly(
     const slotCount = Math.floor(alongLength / 50);
     const showSlots = (face.finish === "slots" || face.finish === "post") && slotRadius * scale >= 0.55;
     const showBolts = face.finish === "post" && scale * Math.min(6.5, acrossLength * 0.22) >= 0.65;
+    const showKeyholes = face.finish === "keyhole" && 6.5 * scale >= 0.55;
+    const hole = shade(face.color, 0.55);
     const boltRadius = Math.min(6.5, acrossLength * 0.22, scene.rim * 0.32);
     const edgeU = Math.min(0.09, 0.65 * Math.hypot(vx, vy) / Math.abs(determinant));
     const edgeV = Math.min(0.09, 0.65 * Math.hypot(ux, uy) / Math.abs(determinant));
@@ -519,6 +573,18 @@ function drawAssembly(
           }
         }
 
+        if (showKeyholes) {
+          const along = (face.alongU ? u : v) * alongLength;
+          const across = Math.abs((face.alongU ? v : u) - 0.5) * acrossLength;
+          const step = along % 50; // 50mm 간격: 작은 원 구멍 아래에 큰 구멍
+          const middle = Math.abs(step - 32);
+          const big = middle <= 11 && across <= 6.5 - Math.max(0, middle - 5) * 0.4;
+          const dot = (step - 12) * (step - 12) + across * across < 9;
+          const holeTop = along - step + 9; // 이 칸의 구멍이 차지하는 구간: holeTop ~ holeTop + 34
+          const joined = scene.joints.some((y) => holeTop < y + scene.rim && holeTop + 34 > y);
+          if (!joined && along > 8 && along < alongLength - 8 && (big || dot)) fill = hole;
+        }
+
         if (showSlots || showBolts) {
           const along = (face.alongU ? u : v) * alongLength;
           const across = ((face.alongU ? v : u) - 0.5) * acrossLength;
@@ -560,8 +626,9 @@ function drawAssembly(
 }
 
 function AssemblyCanvas({
-  size, view, yaw, spec, color,
+  size, view, yaw, spec, color, boltless,
 }: {
+  boltless: boolean;
   size: Dimensions;
   view: PreviewBox;
   yaw: number;
@@ -569,7 +636,10 @@ function AssemblyCanvas({
   color: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useMemo(() => assemblyScene(size, spec, color), [size, spec, color]);
+  const scene = useMemo(
+    () => (boltless ? boltlessScene(size) : assemblyScene(size, spec, color)),
+    [size, spec, color, boltless],
+  );
 
   useEffect(() => {
     const element = canvas.current;
@@ -662,21 +732,25 @@ function ShelfPreview({
     [design.width, design.depth, design.height, design.tiers, design.layout, design.bays],
   );
   const { width, depth, height, tiers, bays } = size;
-  const assembly = design.product === "assembly-angle";
+  const boltless = design.product === "boltless-angle";
+  const solid = boltless || design.product === "assembly-angle"; // 입체 그림이 있는 제품
   const yaw = (angle * Math.PI) / 180;
   const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
   const view = useMemo(() => {
     const radius = Math.hypot(width, depth) / 2;
     const half = (height / 2) * Math.cos(PITCH) + radius * Math.sin(PITCH);
-    // 사람은 어느 각도에서도 선반과 겹치지 않게 화면 오른쪽, 선반과 같은 바닥 높이에 세운다
+    // 사람은 어느 각도에서도 선반과 겹치지 않게 화면 오른쪽에 세운다
     const floor = (height / 2) * Math.cos(PITCH);
     const tall = PERSON * Math.cos(PITCH);
     const pad = Math.max(radius, half, person ? tall / 2 : 0) * 0.2;
     const personX = radius + pad + PERSON_HALF;
     const top = person ? Math.min(-half, floor - tall) - pad : -half - pad;
     const right = person ? personX + PERSON_HALF + pad : radius + pad;
-    return { x: -radius - pad, y: top, width: right + radius + pad, height: half + pad - top, font: pad * 0.45, personX, floor };
+    return { x: -radius - pad, y: top, width: right + radius + pad, height: half + pad - top, font: pad * 0.45, personX };
   }, [width, depth, height, person]);
+
+  // 사람 발은 지금 각도에서 가장 앞(화면 아래)에 있는 선반 다리 높이에 맞춘다
+  const feet = (height / 2) * Math.cos(PITCH) + ((width * Math.abs(Math.sin(yaw)) + depth * Math.abs(Math.cos(yaw))) / 2) * Math.sin(PITCH);
 
   useEffect(() => () => cancelAnimationFrame(drag.current?.frame ?? 0), []);
 
@@ -721,7 +795,7 @@ function ShelfPreview({
   return (
     <figure className="bg-steel-100 bg-blueprint p-3">
       <div className="relative">
-        {assembly && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} />}
+        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} boltless={boltless} />}
         <svg
           viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
           className="relative block h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
@@ -733,9 +807,9 @@ function ShelfPreview({
           onPointerCancel={endDrag}
           onLostPointerCapture={endDrag}
         >
-          {!assembly && <SimpleShelf size={size} at={at} />}
+          {!solid && <SimpleShelf size={size} at={at} />}
           {person && (
-            <g transform={`translate(${view.personX} ${view.floor})`}>
+            <g transform={`translate(${view.personX} ${feet})`}>
               {/* 발밑 바닥선 */}
               <line x1={-PERSON_HALF * 1.4} x2={PERSON_HALF * 1.4} stroke="#8a94a3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               <g transform={`scale(1 ${Math.cos(PITCH)})`}>
