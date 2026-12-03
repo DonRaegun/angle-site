@@ -1,4 +1,5 @@
 import { assemblyAngle, products } from "../content/products";
+import { spanLabel, splitBays } from "./design";
 import {
   bizPlaces,
   customerTypes,
@@ -19,11 +20,12 @@ const phoneDisplay = (p: string) =>
   p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
 
 function itemLine(it: QuoteInput["items"][number]) {
+  const spans = it.width && it.bays ? splitBays(it.width, it.bays, it.product ?? "") : [];
   const parts = [
     products.find((p) => p.slug === it.product)?.name ?? "제품 미정",
     it.angleSize && `${it.angleSize} 규격`,
     it.color && assemblyAngle.colors.find((c) => c.value === it.color)?.label,
-    it.layout && (it.layout === "connected" && it.bays ? `연결형 ${it.bays}개 연결` : label(layouts, it.layout)),
+    it.layout && (it.layout === "connected" && it.bays ? `연결형 ${it.bays}개 연결${spans.length ? ` (${spanLabel(spans)})` : ""}` : label(layouts, it.layout)),
     [it.width, it.depth, it.height].some(Boolean) &&
       `가로 ${it.width ?? "?"} × 깊이 ${it.depth ?? "?"} × 높이 ${it.height ?? "?"}mm`,
     it.tiers && `${it.tiers}단`,

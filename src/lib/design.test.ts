@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drawingSize, limitDesign, missingSizes, suggestedBays, project, quoteHref, slots, type Design } from "./design";
+import { bayText, snapDesign, splitBays, drawingSize, limitDesign, missingSizes, suggestedBays, project, quoteHref, slots, type Design } from "./design";
 
 const empty: Design = { product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" };
 
@@ -49,4 +49,27 @@ test("담기 필수 치수: 빈칸·0·글자는 빠진 것", () => {
 test("취급 길이 검사는 띄어쓰기를 무시하고, 가로는 견적 접수 한도를 넘지 않는다", () => {
   const base = { product: "assembly-angle", layout: "connected", bays: "8", width: "24 000", depth: "450", height: "1800", tiers: "4", angleSize: "", color: "" } as const;
   expect(limitDesign(base).design.width).toBe("20000");
+});
+
+test("무볼트 연결형: 전체 가로를 규격 칸으로 나눔", () => {
+  const base: Design = { ...empty, product: "boltless-angle", layout: "connected", bays: "3", width: "1800" };
+  expect(bayText(base)).toBe("한 칸 600mm × 3칸 = 전체 1800mm");
+  expect(bayText({ ...base, layout: "single" })).toBeNull();
+  expect(splitBays(2000, 3, "boltless-angle")).toEqual([700, 700, 600]);
+  expect(splitBays(1350, 3, "boltless-angle")).toEqual([450, 450, 450]);
+  expect(snapDesign(base).snapped).toBe(false);
+  expect(snapDesign({ ...base, width: "2050" }).design.width).toBe("2000");
+  expect(snapDesign({ ...base, width: "9000" }).design.width).toBe("3600");
+  expect(snapDesign({ ...base, width: "800" }).design.width).toBe("");
+});
+
+test("조립식: 가로·깊이만 50mm 단위, 칸은 고르게 나누고 마지막 칸을 줄임", () => {
+  const assembly: Design = { ...empty, product: "assembly-angle", layout: "connected", bays: "3", width: "2024", depth: "449", height: "1833" };
+  expect(snapDesign(assembly).design).toMatchObject({ width: "2000", depth: "400", height: "1833" });
+  expect(snapDesign({ ...assembly, width: "2000", depth: "450" }).snapped).toBe(false);
+  expect(snapDesign({ ...assembly, product: "light-rack" }).snapped).toBe(false);
+  expect(splitBays(2000, 3, "assembly-angle")).toEqual([700, 700, 600]);
+  expect(splitBays(1950, 3, "assembly-angle")).toEqual([650, 650, 650]);
+  expect(splitBays(100, 3, "assembly-angle").every((v) => v > 0)).toBe(true);
+  expect(bayText({ ...assembly, width: "2000" })).toBe("칸별 700 + 700 + 600mm = 전체 2000mm");
 });

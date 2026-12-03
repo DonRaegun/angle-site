@@ -1,4 +1,6 @@
 // 설계 도구(/design)의 계산 — 입력 문자열을 그림 크기와 견적 문의 주소로 바꾼다.
+import { boltlessSizes } from "../content/products";
+
 export type Design = { product: string; layout: "single" | "connected"; bays: string; width: string; depth: string; height: string; tiers: string; angleSize: string; color: string };
 
 const clamp = (raw: string, fallback: number, min: number, max: number) => {
@@ -78,8 +80,78 @@ export function limitDesign(d: Design): { design: Design; limited: boolean } {
   return { design, limited };
 }
 
+/**
+ * 조립식앵글의 가로·깊이는 구멍 간격에 맞춰 50mm 단위로만 자른다 (작은 쪽). 높이는 그대로.
+ * 무볼트 연결형의 전체 가로는 규격 칸의 합으로 맞추고, 가장 작은 구성보다 짧으면 비운다.
+ */
+export function snapDesign(d: Design): { design: Design; snapped: boolean } {
+  const design = { ...d };
+  let snapped = false;
+  if (d.product === "assembly-angle") {
+    for (const k of ["width", "depth"] as const) {
+      const value = mm(d[k]);
+      if (value >= 50 && value % 50) {
+        design[k] = String(value - (value % 50));
+        snapped = true;
+      }
+    }
+  }
+  if (d.product === "boltless-angle" && d.layout === "connected" && mm(d.width)) {
+    const total = boltlessSpans(mm(d.width), bayCount(d)).reduce((a, b) => a + b, 0);
+    if (total !== mm(d.width)) {
+      design.width = total ? String(total) : "";
+      snapped = true;
+    }
+  }
+  return { design, snapped };
+}
+
+/**
+ * 무볼트 칸 구성: 앞 칸은 같은 규격, 마지막 칸은 같거나 작은 규격. 합이 전체 가로를 넘지 않는 구성 중
+ * 가장 긴 것에서 100mm 안쪽이면 가장 고른 것을 고른다. 만들 수 없으면 빈 배열
+ */
+function boltlessSpans(total: number, count: number): number[] {
+  if (count === 1) return [total];
+  const all = boltlessSizes.flatMap((each) =>
+    boltlessSizes
+      .filter((last) => last <= each && each * (count - 1) + last <= total)
+      .map((last) => ({ spread: each - last, sum: each * (count - 1) + last, spans: [...Array<number>(count - 1).fill(each), last] })),
+  );
+  const max = Math.max(...all.map((c) => c.sum));
+  return all.filter((c) => c.sum > max - 100).sort((a, b) => a.spread - b.spread || b.sum - a.sum)[0]?.spans ?? [];
+}
+
+/** 칸별 가로. 조립식은 50mm 단위로 되도록 고르게 나누고 마지막 칸만 줄인다. 무볼트는 규격 칸으로만 */
+export function splitBays(total: number, count: number, product: string) {
+  if (product === "boltless-angle") {
+    const spans = boltlessSpans(total, count);
+    // 규격 합이 아닌 길이(견적 양식에 직접 적은 값)는 칸을 나누지 않는다
+    return spans.reduce((a, b) => a + b, 0) === total ? spans : [];
+  }
+  const assembly = product === "assembly-angle";
+  let each = assembly ? Math.ceil(total / count / 50) * 50 : total / count;
+  if (total - each * (count - 1) <= 0) each = total / count;
+  return Array.from({ length: count }, (_, i) => (i < count - 1 ? each : total - each * (count - 1)));
+}
+
+/** "한 칸 600mm × 3칸" 또는 "칸별 700 + 700 + 600mm" */
+export function spanLabel(spans: number[]) {
+  const whole = spans.every(Number.isInteger);
+  return spans.every((v) => Math.abs(v - spans[0]) < 0.5) // 나눗셈 오차는 같은 칸으로
+    ? `한 칸 ${whole ? "" : "약 "}${Math.round(spans[0])}mm × ${spans.length}칸`
+    : `칸별 ${spans.map(Math.round).join(" + ")}mm`;
+}
+
 /** 한 칸이 권장 길이를 넘으면 권하는 연결 개수, 아니면 null */
 export function suggestedBays(d: Design): number | null {
   if (d.product !== "assembly-angle" || mm(d.width) / bayCount(d) <= RECOMMENDED_SPAN) return null;
   return Math.min(10, Math.ceil(mm(d.width) / RECOMMENDED_SPAN));
+}
+
+/** "… = 전체 1800mm" — 연결형이고 가로를 적었을 때만 */
+export function bayText(d: Design) {
+  const total = mm(d.width);
+  if (d.layout !== "connected" || !total) return null;
+  const spans = splitBays(total, bayCount(d), d.product);
+  return spans.length ? `${spanLabel(spans)} = 전체 ${total}mm` : null;
 }

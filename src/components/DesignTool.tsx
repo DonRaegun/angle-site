@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { bayText, snapDesign, spanLabel, splitBays, drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
@@ -44,7 +44,7 @@ function describe(d: Design) {
   const name = products.find((p) => p.slug === d.product)?.name ?? "제품 상담";
   const size = [d.width && `가로 ${d.width}`, d.depth && `깊이 ${d.depth}`, d.height && `높이 ${d.height}`, d.tiers && `${d.tiers}단`];
   const color = d.product === "assembly-angle" ? [d.angleSize, assemblyAngle.colors.find((c) => c.value === d.color)?.label] : [];
-  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, ...size, ...color].filter(Boolean).join(" · ");
+  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color].filter(Boolean).join(" · ");
 }
 
 export function DesignTool() {
@@ -72,12 +72,14 @@ export function DesignTool() {
     });
 
   // 그림과 견적에는 취급 길이에 맞춘 값을 쓴다
-  const { design: fitted, limited } = limitDesign(d);
+  const { design: capped, limited } = limitDesign(d);
+  const { design: fitted, snapped } = snapDesign(capped);
   const bays = suggestedBays(d); // 원래 적은 가로를 지킨 채 연결을 권한다
 
-  const missing = tried ? missingSizes(d) : [];
+  const spans = bayText(fitted);
+  const missing = tried ? missingSizes(fitted) : [];
   const add = () => {
-    const empty = missingSizes(d);
+    const empty = missingSizes(fitted);
     setTried(empty.length > 0);
     if (empty.length > 0) {
       sizeRef.current?.querySelector<HTMLElement>(`[data-size="${empty[0]}"]`)?.focus();
@@ -145,7 +147,14 @@ export function DesignTool() {
             <label key={k} className="grid gap-1 text-[15px] font-bold">
               {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
               {d.product === "boltless-angle" && (k === "depth" || (k === "width" && d.layout === "single")) ? (
-                <select data-size={k} aria-required="true" aria-invalid={missing.includes(k)} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field}>
+                <select
+                  data-size={k}
+                  aria-required="true"
+                  aria-invalid={missing.includes(k)}
+                  value={d[k]}
+                  onChange={(e) => set(k, e.target.value)}
+                  className={field}
+                >
                   <option value="">규격 선택</option>
                   {boltlessSizes.map((s) => (
                     <option key={s} value={s}>{s}</option>
@@ -157,11 +166,25 @@ export function DesignTool() {
             </label>
           ))}
         </div>
+        {spans && !(snapped && d.product === "boltless-angle") && <p aria-live="polite" className="font-bold text-navy">{spans}</p>}
       </div>
 
       <div className="grid min-w-0 gap-4">
         <div aria-live="polite" className="grid gap-3 empty:hidden">
           {limited && <p className="border-l-4 border-navy bg-paper px-4 py-3">조립식앵글은 3000mm까지 맞춰 드립니다. 그림과 견적에는 최대 길이로 담습니다.</p>}
+          {snapped && d.product === "boltless-angle" && (
+            <p className="border-l-4 border-navy bg-paper px-4 py-3">
+              {fitted.width
+                ? `입력하신 ${d.width}mm는 규격에 맞춰 전체 ${fitted.width}mm(${spanLabel(splitBays(Number(fitted.width), drawingSize(d).bays, d.product))})로 담습니다.`
+                : `전체 가로는 ${boltlessSizes[0] * drawingSize(d).bays}mm부터 입력해 주세요.`}
+              <span className="mt-1 block text-[15px] text-muted">한 칸 규격: 300~1200mm(100mm 단위), 450mm</span>
+            </p>
+          )}
+          {snapped && d.product === "assembly-angle" && (
+            <p className="border-l-4 border-navy bg-paper px-4 py-3">
+              조립식앵글 가로·깊이는 50mm 단위로 제작합니다. 그림과 견적에는 가로 {fitted.width || "-"}mm · 깊이 {fitted.depth || "-"}mm로 담습니다.
+            </p>
+          )}
           {bays && (
             <div className="flex flex-wrap items-center gap-3 border-l-4 border-navy bg-paper px-4 py-3">
               <p>가로가 긴 선반은 연결형으로 만들면 튼튼하게 쓰실 수 있습니다.</p>
@@ -301,7 +324,9 @@ function addBox(
 // 연결형은 중간 기둥을 함께 쓰고 연결대를 건다 (사업주 확인 2026-12-03). 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
 function boltlessScene(size: Dimensions) {
   const { width, depth, height, tiers, bays } = size;
-  const bayWidth = width / bays;
+  const spans = splitBays(width, bays, "boltless-angle");
+  const xs = spans.reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
+  const bayWidth = Math.min(...spans); // 부재 크기는 가장 좁은 칸에 맞춘다
   const spacing = tiers === 1 ? height : shelfLevels(size)[1];
   const flange = Math.min(38, bayWidth * 0.2, depth * 0.2);
   const gauge = Math.min(2, flange / 4);
@@ -314,8 +339,8 @@ function boltlessScene(size: Dimensions) {
   const box = addBox.bind(null, faces);
 
   for (let bay = 0; bay < bays; bay++) {
-    const left = bay * bayWidth;
-    const right = (bay + 1) * bayWidth;
+    const left = xs[bay];
+    const right = xs[bay + 1];
     const last = bay === bays - 1; // 오른쪽 기둥과 깊이 받침대는 마지막 칸만 (나머지는 다음 칸 것을 함께 쓴다)
 
     for (const y of levels) {
@@ -350,7 +375,8 @@ function boltlessScene(size: Dimensions) {
 
 function assemblyScene(size: Dimensions, spec: string, color: string) {
   const { width, depth, height, tiers, bays } = size;
-  const bayWidth = width / bays;
+  const xs = splitBays(width, bays, "assembly-angle").reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
+  const bayWidth = Math.min(...splitBays(width, bays, "assembly-angle")); // 부재 크기는 가장 좁은 칸에 맞춘다
   const spacing = tiers === 1 ? height : shelfLevels(size)[1];
   const flange = Math.min(spec === "420" ? 40 : 60, bayWidth * 0.23, depth * 0.23);
   const gauge = Math.min(2, flange / 4);
@@ -367,8 +393,8 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
   const box = addBox.bind(null, faces);
 
   for (let bay = 0; bay < bays; bay++) {
-    const left = bay * bayWidth;
-    const right = (bay + 1) * bayWidth;
+    const left = xs[bay];
+    const right = xs[bay + 1];
 
     for (const y of levels) {
       box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], wood, undefined, true);
@@ -736,7 +762,8 @@ function ShelfPreview({
   );
   const { width, depth, height, tiers, bays } = size;
   const boltless = design.product === "boltless-angle";
-  const solid = boltless || design.product === "assembly-angle"; // 입체 그림이 있는 제품
+  const assembly = design.product === "assembly-angle";
+  const solid = boltless || assembly; // 입체 그림이 있는 제품
   const yaw = (angle * Math.PI) / 180;
   const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
   const view = useMemo(() => {
@@ -788,8 +815,15 @@ function ShelfPreview({
 
   const front = Math.cos(yaw) >= 0 ? 0 : depth;
   const side = Math.sin(yaw) <= 0 ? width : 0;
+  const spans = bays <= 4 ? splitBays(width, bays, design.product) : [width];
   const dims = [
-    { key: "w", text: width, p: at(width / 2, height, front), dy: view.font * 1.3 },
+    // 4칸까지는 칸마다 한 칸 크기를, 그보다 많으면 겹치지 않게 전체 길이만 적는다
+    ...spans.map((span, i) => ({
+      key: `w${i}`,
+      text: Math.round(span),
+      p: at(spans.slice(0, i).reduce((a, b) => a + b, 0) + span / 2, height, front),
+      dy: view.font * 1.3,
+    })),
     { key: "d", text: depth, p: at(side, height, depth / 2), dy: view.font * 1.3 },
     { key: "h", text: height, p: at(width - side, height / 2, front), dy: 0 },
   ];
