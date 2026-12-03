@@ -8,15 +8,15 @@ test("그림 값: 빈 입력은 기본값, 벗어난 값은 범위 안으로", (
   expect(drawingSize({ ...empty, width: "1,500", tiers: "999", depth: "abc" })).toMatchObject({ width: 1500, tiers: 30, depth: 450 });
 });
 
-test("견적 주소: 적은 값만, 단독이면 연결 개수 제외", () => {
-  expect(quoteHref({ ...empty, width: "900", bays: "3" })).toBe("/quote?type=custom&layout=single&width=900");
-  expect(quoteHref({ ...empty, layout: "connected", bays: "3" })).toBe("/quote?type=custom&layout=connected&bays=3");
+test("견적 주소: 적은 값만, 단독이면 연결 개수 제외, 여러 개는 순번", () => {
+  expect(quoteHref([{ ...empty, width: "900", bays: "3" }])).toBe("/quote?type=custom&layout.0=single&width.0=900");
+  expect(quoteHref([empty, { ...empty, layout: "connected", bays: "3" }])).toBe("/quote?type=custom&layout.0=single&layout.1=connected&bays.1=3");
 });
 
 test("견적 주소: 규격·색상은 조립식앵글일 때만", () => {
   const d = { ...empty, angleSize: "620", color: "zinc" };
-  expect(quoteHref(d)).not.toContain("color");
-  expect(quoteHref({ ...d, product: "assembly-angle" })).toContain("angleSize=620&color=zinc");
+  expect(quoteHref([d])).not.toContain("color");
+  expect(quoteHref([{ ...d, product: "assembly-angle" }])).toContain("angleSize.0=620&color.0=zinc");
 });
 
 test("3D 투영: 정면에서는 가로가 그대로, 뒤쪽 점은 더 멀고 위에 보인다", () => {

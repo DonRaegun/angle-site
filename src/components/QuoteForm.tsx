@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
 import { assemblyAngle, products } from "@/content/products";
+import { CART_KEY } from "@/lib/design";
 import { bizPlaces, customerTypes, elevators, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
@@ -32,7 +33,13 @@ const initial: QuoteState = { status: "idle" };
 export function QuoteFormFromParams() {
   const params = useSearchParams();
   const prefill: Record<string, string> = { inquiryType: params.get("type") ?? "" };
-  for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "angleSize", "color"]) prefill[`${k}.0`] = params.get(k) ?? "";
+  for (let i = 0; i < MAX_ITEMS; i++) {
+    for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "angleSize", "color"]) {
+      // 번호 없는 ?product= 는 첫 번째 줄
+      const v = params.get(`${k}.${i}`) ?? (i === 0 ? params.get(k) : null);
+      if (v) prefill[`${k}.${i}`] = v;
+    }
+  }
   return <QuoteForm key={params.toString()} prefill={prefill} />;
 }
 
@@ -41,8 +48,11 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [photoNote, setPhotoNote] = useState("");
   // 제품 줄: 고유 번호 목록(지워도 다른 줄 입력값이 섞이지 않게 key로 사용). 칸 이름은 순서대로 width.0, width.1 …
-  const [rows, setRows] = useState([0]);
-  const nextRow = useRef(1);
+  const [rows, setRows] = useState(() => {
+    const last = Math.max(0, ...Object.keys(prefill).map((k) => Number(k.split(".")[1]) || 0));
+    return Array.from({ length: last + 1 }, (_, i) => i);
+  });
+  const nextRow = useRef(rows.length);
   const formRef = useRef<HTMLFormElement>(null);
   const values: Record<string, string> = "values" in state ? state.values : prefill;
   const errors = state.status === "error" ? state.errors : {};
@@ -50,6 +60,11 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color)\.\d+$/;
   const itemsOpen =
     Object.keys(values).some((k) => rowKey.test(k) && values[k]) || Object.keys(errors).some((k) => rowKey.test(k));
+
+  // 접수가 끝나면 설계 도구에 담아 둔 목록을 비운다
+  useEffect(() => {
+    if (state.status === "done") sessionStorage.removeItem(CART_KEY);
+  }, [state]);
 
   // 오류가 나면 첫 번째 잘못된 칸으로 이동
   useEffect(() => {

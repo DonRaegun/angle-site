@@ -17,14 +17,21 @@ export function drawingSize(d: Design) {
   };
 }
 
-/** 적은 값만 견적 양식으로 넘긴다 (검사는 양식을 보낼 때 서버가 한다) */
-export function quoteHref(d: Design) {
-  const q = new URLSearchParams({ type: "custom", layout: d.layout });
-  for (const k of ["product", "bays", "width", "depth", "height", "tiers"] as const) {
-    if (d[k].trim() && (k !== "bays" || d.layout === "connected")) q.set(k, d[k].trim());
-  }
-  // 규격·색상은 조립식앵글에만 있다
-  if (d.product === "assembly-angle") for (const k of ["angleSize", "color"] as const) if (d[k]) q.set(k, d[k]);
+/** 담은 선반 목록을 보관하는 곳 (이 탭의 sessionStorage) */
+export const CART_KEY = "design-cart";
+
+/** 담은 선반들을 견적 양식 주소로. 칸 이름은 양식과 같은 width.0, width.1 … (검사는 서버가 한다) */
+export function quoteHref(designs: Design[]) {
+  const q = new URLSearchParams({ type: "custom" });
+  designs.forEach((d, i) => {
+    q.set(`layout.${i}`, d.layout);
+    for (const k of ["product", "bays", "width", "depth", "height", "tiers", "angleSize", "color"] as const) {
+      // 연결 개수는 연결형만, 규격·색상은 조립식앵글만
+      if (k === "bays" && d.layout !== "connected") continue;
+      if ((k === "angleSize" || k === "color") && d.product !== "assembly-angle") continue;
+      if (d[k].trim()) q.set(`${k}.${i}`, d[k].trim());
+    }
+  });
   return `/quote?${q}`;
 }
 

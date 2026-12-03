@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, limitDesign, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
-import { layouts } from "@/lib/quote";
+import { drawingSize, PITCH, CART_KEY, limitDesign, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30";
 const sizes = [
@@ -17,7 +17,38 @@ const sizes = [
 const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
 const zincOk = (size: string) => (assemblyAngle.zincSizes as readonly string[]).includes(size);
 
+// 담은 목록은 다른 페이지를 다녀와도 남도록 sessionStorage에 둔다
+const CART_EVENT = "design-cart-change";
+function subscribeCart(onChange: () => void) {
+  window.addEventListener(CART_EVENT, onChange);
+  return () => window.removeEventListener(CART_EVENT, onChange);
+}
+function useCart() {
+  const raw = useSyncExternalStore(subscribeCart, () => sessionStorage.getItem(CART_KEY) ?? "[]", () => "[]");
+  const cart = useMemo<Design[]>(() => {
+    try {
+      const v: unknown = JSON.parse(raw);
+      return Array.isArray(v) ? (v as Design[]).slice(0, MAX_ITEMS) : [];
+    } catch {
+      return [];
+    }
+  }, [raw]);
+  const save = (next: Design[]) => {
+    sessionStorage.setItem(CART_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(CART_EVENT));
+  };
+  return [cart, save] as const;
+}
+
+function describe(d: Design) {
+  const name = products.find((p) => p.slug === d.product)?.name ?? "제품 상담";
+  const size = [d.width && `가로 ${d.width}`, d.depth && `깊이 ${d.depth}`, d.height && `높이 ${d.height}`, d.tiers && `${d.tiers}단`];
+  const color = d.product === "assembly-angle" ? [d.angleSize, assemblyAngle.colors.find((c) => c.value === d.color)?.label] : [];
+  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, ...size, ...color].filter(Boolean).join(" · ");
+}
+
 export function DesignTool() {
+  const [cart, saveCart] = useCart();
   const [d, setD] = useState<Design>({
     product: "", layout: "single", bays: "", width: "", depth: "",
     height: "", tiers: "", angleSize: "", color: "",
@@ -127,9 +158,46 @@ export function DesignTool() {
           )}
         </div>
         <ShelfPreview design={fitted} />
-        <ButtonLink href={quoteHref(fitted)} variant="accent">
-          견적에 추가
-        </ButtonLink>
+        <button
+          type="button"
+          disabled={cart.length >= MAX_ITEMS}
+          // 연결 개수를 비워 두면 그림과 같은 개수로 담는다
+          onClick={() => saveCart([...cart, fitted.layout === "connected" && !fitted.bays ? { ...fitted, bays: "2" } : fitted])}
+          className="min-h-12 rounded bg-accent px-6 font-bold text-white hover:opacity-90 disabled:opacity-50"
+        >
+          견적에 담기
+        </button>
+        <div aria-live="polite" className="empty:hidden">
+          {cart.length > 0 && (
+            <div className="border border-line bg-white p-4">
+              <p className="font-extrabold">
+                담은 선반 {cart.length}개{cart.length >= MAX_ITEMS && ` (한 번에 ${MAX_ITEMS}개까지)`}
+              </p>
+              <ol className="mt-2 border-t border-line">
+                {cart.map((item, i) => (
+                  <li key={i} className="flex items-center justify-between gap-3 border-b border-line py-2">
+                    <span className="text-[15px]">
+                      {i + 1}. {describe(item)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`${i + 1}번 선반 삭제`}
+                      onClick={() => saveCart(cart.filter((_, j) => j !== i))}
+                      className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
+                    >
+                      삭제
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 grid">
+                <ButtonLink href={quoteHref(cart)} variant="accent">
+                  {cart.length}개 견적 문의하기
+                </ButtonLink>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
