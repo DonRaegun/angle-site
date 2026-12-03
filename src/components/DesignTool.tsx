@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, limitDesign, project, quoteHref, suggestedBays, type Design } from "@/lib/design";
+import { drawingSize, PITCH, limitDesign, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30";
@@ -222,7 +222,10 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
       const top = y + ply;
       const bottom = top + rim;
 
-      for (const front of [true, false]) {
+      // 총 가로 3000 이하면 맨 위 가로 앵글은 한 번에 길게 간다 (첫 칸에서 전체를 그림)
+      const onePiece = y === levels[0] && width <= ASSEMBLY_MAX;
+      const end = onePiece ? width : right;
+      for (const front of onePiece && bay > 0 ? [] : [true, false]) {
         const z = front ? gauge : depth - gauge;
         const inward = front ? 1 : -1;
         const lip = Math.min(flange, depth / 4);
@@ -230,12 +233,12 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
         const zLip = z + inward * lip;
         box(
           [left + gauge, top, Math.min(z, zEdge)],
-          [right - gauge, bottom, Math.max(z, zEdge)],
+          [end - gauge, bottom, Math.max(z, zEdge)],
           steel, { normal: 2, along: 0, finish: "slots" },
         );
         box(
           [left + gauge, top, Math.min(zEdge, zLip)],
-          [right - gauge, top + gauge, Math.max(zEdge, zLip)],
+          [end - gauge, top + gauge, Math.max(zEdge, zLip)],
           steel,
         );
       }
