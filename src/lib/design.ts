@@ -41,3 +41,32 @@ export function project(x: number, y: number, z: number, yaw: number) {
 export function slots(length: number): [number, number][] {
   return Array.from({ length: Math.floor(length / 50) }, (_, i) => [i * 50 + 10, i * 50 + 40]);
 }
+
+// 조립식앵글 (사업주 확인 2026-12-03): 3000mm까지 취급, 한 칸 가로가 1800mm를 넘으면 연결형 권장
+export const ASSEMBLY_MAX = 3000;
+export const RECOMMENDED_SPAN = 1800;
+
+const mm = (raw: string) => Number(raw.replace(/[,s]/g, "")) || 0;
+const bayCount = (d: Design) => (d.layout === "connected" ? drawingSize(d).bays : 1);
+
+/** 조립식앵글이면 취급 길이를 넘는 값을 최대로 맞춘다 (연결형 가로는 한 칸 기준) */
+export function limitDesign(d: Design): { design: Design; limited: boolean } {
+  const design = { ...d };
+  let limited = false;
+  if (d.product === "assembly-angle") {
+    const max = { width: ASSEMBLY_MAX * bayCount(d), depth: ASSEMBLY_MAX, height: ASSEMBLY_MAX };
+    for (const k of ["width", "depth", "height"] as const) {
+      if (mm(d[k]) > max[k]) {
+        design[k] = String(max[k]);
+        limited = true;
+      }
+    }
+  }
+  return { design, limited };
+}
+
+/** 한 칸이 권장 길이를 넘으면 권하는 연결 개수, 아니면 null */
+export function suggestedBays(d: Design): number | null {
+  if (d.product !== "assembly-angle" || mm(d.width) / bayCount(d) <= RECOMMENDED_SPAN) return null;
+  return Math.min(10, Math.ceil(mm(d.width) / RECOMMENDED_SPAN));
+}

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { drawingSize, project, quoteHref, slots, type Design } from "./design";
+import { drawingSize, limitDesign, suggestedBays, project, quoteHref, slots, type Design } from "./design";
 
 const empty: Design = { product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" };
 
@@ -29,4 +29,14 @@ test("3D 투영: 정면에서는 가로가 그대로, 뒤쪽 점은 더 멀고 �
 test("조립식앵글 구멍: 100mm에 2개", () => {
   expect(slots(100)).toEqual([[10, 40], [60, 90]]);
   expect(slots(1800)).toHaveLength(36);
+});
+
+test("조립식앵글: 3000 제한과 1800 초과 연결 권장", () => {
+  const a = { ...empty, product: "assembly-angle" };
+  expect(limitDesign({ ...a, width: "5000", height: "3000" }).design).toMatchObject({ width: "3000", height: "3000" });
+  expect(limitDesign({ ...a, layout: "connected", bays: "2", width: "5000" }).limited).toBe(false);
+  expect(limitDesign({ ...empty, width: "5000" }).limited).toBe(false);
+  expect(suggestedBays({ ...a, width: "1800" })).toBeNull();
+  expect(suggestedBays({ ...a, width: "2400" })).toBe(2);
+  expect(suggestedBays({ ...a, layout: "connected", bays: "2", width: "3600" })).toBeNull();
 });

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boltlessSizes, products } from "@/content/products";
-import { drawingSize, PITCH, project, quoteHref, slots, type Design } from "@/lib/design";
+import { drawingSize, PITCH, limitDesign, project, quoteHref, suggestedBays, type Design } from "@/lib/design";
 import { layouts } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30";
@@ -14,21 +14,29 @@ const sizes = [
   ["tiers", "단수 (선반 개수)", "4"],
 ] as const;
 
+const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
+const zincOk = (size: string) => (assemblyAngle.zincSizes as readonly string[]).includes(size);
+
 export function DesignTool() {
-  const [d, setD] = useState<Design>({ product: "", layout: "single", bays: "", width: "", depth: "", height: "", tiers: "", angleSize: "", color: "" });
+  const [d, setD] = useState<Design>({
+    product: "", layout: "single", bays: "", width: "", depth: "",
+    height: "", tiers: "", angleSize: "", color: "",
+  });
+
   const set = (k: keyof Design, v: string) =>
     setD((p) => {
       const next = { ...p, [k]: v };
-      // 없는 조합(예: 420 아연)은 색상을 비운다
       if (next.color === "zinc" && next.angleSize && !zincOk(next.angleSize)) next.color = "";
-      // 무볼트앵글로 바꾸면 규격에 없는 치수는 비운다 (연결형 가로는 전체 길이라 제외)
       if (next.product === "boltless-angle") {
         if (!isSpec(next.depth)) next.depth = "";
         if (next.layout === "single" && !isSpec(next.width)) next.width = "";
       }
       return next;
     });
-  const assembly = d.product === "assembly-angle";
+
+  // 그림과 견적에는 취급 길이에 맞춘 값을 쓴다
+  const { design: fitted, limited } = limitDesign(d);
+  const bays = suggestedBays(d); // 원래 적은 가로를 지킨 채 연결을 권한다
 
   return (
     <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
@@ -36,31 +44,27 @@ export function DesignTool() {
         <label className="grid gap-1 font-bold">
           제품
           <select value={d.product} onChange={(e) => set("product", e.target.value)} className={field}>
-            <option value="">아직 모름</option>
+            <option value="">선택 전</option>
             {products.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.name}
-              </option>
+              <option key={p.slug} value={p.slug}>{p.name}</option>
             ))}
           </select>
         </label>
-        {assembly && (
+        {d.product === "assembly-angle" && (
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1 font-bold">
               규격
               <select value={d.angleSize} onChange={(e) => set("angleSize", e.target.value)} className={field}>
-                <option value="">아직 모름</option>
+                <option value="">선택 전</option>
                 {assemblyAngle.sizes.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
+                  <option key={s} value={s}>{s}</option>
                 ))}
               </select>
             </label>
             <label className="grid gap-1 font-bold">
               색상
               <select value={d.color} onChange={(e) => set("color", e.target.value)} className={field}>
-                <option value="">아직 모름</option>
+                <option value="">선택 전</option>
                 {assemblyAngle.colors.map((c) => (
                   <option key={c.value} value={c.value} disabled={c.value === "zinc" && d.angleSize !== "" && !zincOk(d.angleSize)}>
                     {c.value === "zinc" ? "아연 (620)" : c.label}
@@ -95,9 +99,7 @@ export function DesignTool() {
                 <select value={d[k]} onChange={(e) => set(k, e.target.value)} className={field}>
                   <option value="">규격 선택</option>
                   {boltlessSizes.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
+                    <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
               ) : (
@@ -108,9 +110,24 @@ export function DesignTool() {
         </div>
       </div>
 
-      <div className="grid gap-4">
-        <ShelfPreview design={d} />
-        <ButtonLink href={quoteHref(d)} variant="accent">
+      <div className="grid min-w-0 gap-4">
+        <div aria-live="polite" className="grid gap-3 empty:hidden">
+          {limited && <p className="border-l-4 border-navy bg-paper px-4 py-3">조립식앵글은 3000mm까지 맞춰 드립니다. 그림과 견적에는 최대 길이로 담습니다.</p>}
+          {bays && (
+            <div className="flex flex-wrap items-center gap-3 border-l-4 border-navy bg-paper px-4 py-3">
+              <p>가로가 긴 선반은 연결형으로 만들면 튼튼하게 쓰실 수 있습니다.</p>
+              <button
+                type="button"
+                onClick={() => setD((p) => ({ ...p, layout: "connected", bays: String(bays) }))}
+                className="min-h-11 rounded border border-navy bg-white px-4 font-bold text-navy hover:bg-paper"
+              >
+                {bays}칸 연결로 바꾸기
+              </button>
+            </div>
+          )}
+        </div>
+        <ShelfPreview design={fitted} />
+        <ButtonLink href={quoteHref(fitted)} variant="accent">
           견적에 추가
         </ButtonLink>
       </div>
@@ -118,112 +135,486 @@ export function DesignTool() {
   );
 }
 
-const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
-const zincOk = (size: string) => (assemblyAngle.zincSizes as readonly string[]).includes(size);
-const paint: Record<string, string> = { bluegray: "#6b7f92", white: "#ffffff", zinc: "#b4babf" };
+type Dimensions = ReturnType<typeof drawingSize>;
+type Point = [number, number, number];
+type Axis = 0 | 1 | 2;
+type RGB = readonly [number, number, number];
 
-/** 입력한 비율대로 그린 선반. 끌거나 막대를 움직여 돌려 본다 (라이브러리 없이 SVG로 투영) */
+type Surface = {
+  origin: Point;
+  endU: Point;
+  endV: Point;
+  color: RGB;
+  finish?: "slots" | "post" | "brace" | "ply";
+  alongU?: boolean;
+};
+
+const steelPaint: Record<string, RGB> = {
+  bluegray: [76, 107, 138],
+  white: [245, 247, 249],
+  zinc: [180, 186, 191],
+};
+const wood: RGB = [218, 190, 148];
+const rubber: RGB = [39, 46, 55];
+const axes: Axis[] = [0, 1, 2];
+
+function shade(color: RGB, factor: number): RGB {
+  return [
+    Math.min(255, Math.round(color[0] * factor)),
+    Math.min(255, Math.round(color[1] * factor)),
+    Math.min(255, Math.round(color[2] * factor)),
+  ];
+}
+
+function shelfLevels({ height, tiers }: Dimensions) {
+  return Array.from({ length: tiers }, (_, i) =>
+    tiers === 1 ? 0 : (height * 0.94 * i) / (tiers - 1),
+  );
+}
+
+function assemblyScene(size: Dimensions, spec: string, color: string) {
+  const { width, depth, height, tiers, bays } = size;
+  const bayWidth = width / bays;
+  const levels = shelfLevels(size);
+  const spacing = tiers === 1 ? height : levels[1];
+  const flange = Math.min(spec === "420" ? 40 : 60, bayWidth * 0.23, depth * 0.23);
+  const gauge = Math.min(2, flange / 4);
+  const rim = Math.min(flange, spacing * 0.42);
+  const ply = Math.min(18, spacing * 0.23);
+  const shoe = Math.min(9, height * 0.025);
+  const brace = Math.min(118, bayWidth * 0.38, depth * 0.65, spacing * 0.73);
+  const steel = Object.hasOwn(steelPaint, color) ? steelPaint[color] : steelPaint.bluegray;
+  const faces: Surface[] = [];
+
+  function box(
+    low: Point,
+    high: Point,
+    material: RGB,
+    perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" },
+    plywood = false,
+  ) {
+    for (const normal of axes) {
+      const [u, v] = axes.filter((axis) => axis !== normal);
+      for (const positive of [false, true]) {
+        const origin: Point = [...low];
+        origin[normal] = positive ? high[normal] : low[normal];
+        const endU: Point = [...origin];
+        const endV: Point = [...origin];
+        endU[u] = high[u];
+        endV[v] = high[v];
+        const factor = normal === 1 ? (positive ? 0.65 : 1.12) : normal === 0 ? 0.82 : 0.95;
+        faces.push({
+          origin, endU, endV,
+          color: shade(material, factor),
+          finish: perforation?.normal === normal ? perforation.finish : plywood && normal !== 1 ? "ply" : undefined,
+          alongU: perforation?.along === u,
+        });
+      }
+    }
+  }
+
+  for (let bay = 0; bay < bays; bay++) {
+    const left = bay * bayWidth;
+    const right = (bay + 1) * bayWidth;
+
+    for (const y of levels) {
+      box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], wood, undefined, true);
+      const top = y + ply;
+      const bottom = top + rim;
+
+      for (const front of [true, false]) {
+        const z = front ? gauge : depth - gauge;
+        const inward = front ? 1 : -1;
+        const lip = Math.min(flange, depth / 4);
+        const zEdge = z + inward * gauge;
+        const zLip = z + inward * lip;
+        box(
+          [left + gauge, top, Math.min(z, zEdge)],
+          [right - gauge, bottom, Math.max(z, zEdge)],
+          steel, { normal: 2, along: 0, finish: "slots" },
+        );
+        box(
+          [left + gauge, top, Math.min(zEdge, zLip)],
+          [right - gauge, top + gauge, Math.max(zEdge, zLip)],
+          steel,
+        );
+      }
+
+      for (const onLeft of [true, false]) {
+        const x = onLeft ? left + gauge : right - gauge;
+        const inward = onLeft ? 1 : -1;
+        const xEdge = x + inward * gauge;
+        const xLip = x + inward * flange;
+        box(
+          [Math.min(x, xEdge), top, 2 * gauge],
+          [Math.max(x, xEdge), bottom, depth - 2 * gauge],
+          steel, { normal: 0, along: 2, finish: "slots" },
+        );
+        box(
+          [Math.min(xEdge, xLip), top, 2 * gauge],
+          [Math.max(xEdge, xLip), top + gauge, depth - 2 * gauge],
+          steel,
+        );
+      }
+    }
+
+    for (const onLeft of [true, false]) {
+      const x = onLeft ? left : right;
+      const dx = onLeft ? 1 : -1;
+      for (const front of [true, false]) {
+        const z = front ? 0 : depth;
+        const dz = front ? 1 : -1;
+        const xEdge = x + dx * gauge;
+        const xEnd = x + dx * flange;
+        const zEdge = z + dz * gauge;
+        const zEnd = z + dz * flange;
+        const xMin = Math.min(x, xEnd);
+        const xMax = Math.max(x, xEnd);
+        const zMin = Math.min(z, zEnd);
+        const zMax = Math.max(z, zEnd);
+
+        // 연결형 가운데 기둥은 함께 쓴다 (폭대 2개가 겹쳐 달림)
+        if (onLeft || bay === bays - 1) {
+          box(
+            [xMin, 0, Math.min(z, zEdge)],
+            [xMax, height - shoe, Math.max(z, zEdge)],
+            steel, { normal: 2, along: 1, finish: "post" },
+          );
+          box(
+            [Math.min(x, xEdge), 0, Math.min(zEdge, zEnd)],
+            [Math.max(x, xEdge), height - shoe, Math.max(zEdge, zEnd)],
+            steel, { normal: 0, along: 1, finish: "post" },
+          );
+          box([xMin, height - shoe, zMin], [xMax, height, zMax], rubber);
+
+        }
+
+        // 삼각대(보강판)는 맨 위 모서리
+        const plateY = levels[0] + ply + gauge;
+        const plateZ = z + dz * (2 * gauge + 0.3);
+        faces.push({
+          origin: [xEdge, plateY, plateZ],
+          endU: [xEdge + dx * brace, plateY, plateZ],
+          endV: [xEdge, plateY + brace, plateZ],
+          color: shade(steel, 0.8),
+          finish: "brace",
+        });
+      }
+    }
+  }
+
+  return { faces, spacing, tiers, ply, rim };
+}
+
+type PreviewBox = { x: number; y: number; width: number; height: number };
+
+function drawAssembly(
+  canvas: HTMLCanvasElement,
+  scene: ReturnType<typeof assemblyScene>,
+  size: Dimensions,
+  view: PreviewBox,
+  yaw: number,
+) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const cssWidth = canvas.clientWidth;
+  const cssHeight = canvas.clientHeight;
+  if (!cssWidth || !cssHeight) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 840 / cssWidth, 530 / cssHeight);
+  const width = Math.max(1, Math.round(cssWidth * ratio));
+  const height = Math.max(1, Math.round(cssHeight * ratio));
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+
+  const image = context.createImageData(width, height);
+  const rgba = image.data;
+  const depth = new Float32Array(width * height);
+  depth.fill(Infinity);
+
+  const scale = Math.min(width / view.width, height / view.height);
+  const offsetX = (width - view.width * scale) / 2 - view.x * scale;
+  const offsetY = (height - view.height * scale) / 2 - view.y * scale;
+
+  function screen([x, y, z]: Point) {
+    const p = project(x - size.width / 2, y - size.height / 2, z - size.depth / 2, yaw);
+    return { x: offsetX + scale * p.x, y: offsetY + scale * p.y, far: p.far };
+  }
+
+  for (const face of scene.faces) {
+    const a = screen(face.origin);
+    const b = screen(face.endU);
+    const c = screen(face.endV);
+    const ux = b.x - a.x;
+    const uy = b.y - a.y;
+    const vx = c.x - a.x;
+    const vy = c.y - a.y;
+    const determinant = ux * vy - uy * vx;
+    if (Math.abs(determinant) < 0.001) continue;
+
+    const d = { x: a.x + ux + vx, y: a.y + uy + vy };
+    const edges = [[a, b], [b, d], [d, c], [c, a]];
+    const startY = Math.max(0, Math.ceil(Math.min(a.y, b.y, c.y, d.y) - 0.5));
+    const endY = Math.min(height - 1, Math.floor(Math.max(a.y, b.y, c.y, d.y) - 0.5));
+    const du = vy / determinant;
+    const dv = -uy / determinant;
+    const farU = b.far - a.far;
+    const farV = c.far - a.far;
+    const stepFar = du * farU + dv * farV;
+    const lengthU = Math.hypot(...face.endU.map((n, i) => n - face.origin[i]));
+    const lengthV = Math.hypot(...face.endV.map((n, i) => n - face.origin[i]));
+    const alongLength = face.alongU ? lengthU : lengthV;
+    const acrossLength = face.alongU ? lengthV : lengthU;
+    const slotRadius = Math.min(4.5, acrossLength * 0.22);
+    const slotCount = Math.floor(alongLength / 50);
+    const showSlots = (face.finish === "slots" || face.finish === "post") && slotRadius * scale >= 0.55;
+    const showBolts = face.finish === "post" && scale * Math.min(6.5, acrossLength * 0.22) >= 0.65;
+    const boltRadius = Math.min(6.5, acrossLength * 0.22, scene.rim * 0.32);
+    const edgeU = Math.min(0.09, 0.65 * Math.hypot(vx, vy) / Math.abs(determinant));
+    const edgeV = Math.min(0.09, 0.65 * Math.hypot(ux, uy) / Math.abs(determinant));
+    const outline = shade(face.color, 0.72);
+    const layer = shade(face.color, 0.84);
+    const bolt: RGB = [225, 232, 238];
+    const boltRim: RGB = [88, 101, 113];
+    const plyAlongU = face.endU[1] !== face.origin[1];
+
+    for (let py = startY; py <= endY; py++) {
+      const y = py + 0.5;
+      let minX = Infinity;
+      let maxX = -Infinity;
+      for (const [p, q] of edges) {
+        if (y < Math.min(p.y, q.y) || y >= Math.max(p.y, q.y)) continue;
+        const x = p.x + ((y - p.y) * (q.x - p.x)) / (q.y - p.y);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+      }
+
+      const first = Math.max(0, Math.ceil(minX - 0.5));
+      const last = Math.min(width - 1, Math.floor(maxX - 0.5));
+      const x = first + 0.5 - a.x;
+      const relY = y - a.y;
+      let u = (x * vy - relY * vx) / determinant;
+      let v = (ux * relY - uy * x) / determinant;
+      let far = a.far + u * farU + v * farV;
+
+      for (let px = first; px <= last; px++, u += du, v += dv, far += stepFar) {
+        const pixel = py * width + px;
+        if (far >= depth[pixel]) continue;
+
+        let fill = face.color;
+        if (face.finish === "brace") {
+          const curve = 1 - Math.sqrt(Math.max(0, u));
+          if (v > curve * curve) continue;
+          if (u < edgeU || v < edgeV || v > curve * curve - edgeV) fill = outline;
+        } else {
+          if (u < edgeU || u > 1 - edgeU || v < edgeV || v > 1 - edgeV) fill = outline;
+          if (face.finish === "ply") {
+            const through = plyAlongU ? u : v;
+            if (Math.floor(through * 7) % 2 === 1) fill = layer;
+          }
+        }
+
+        if (showSlots || showBolts) {
+          const along = (face.alongU ? u : v) * alongLength;
+          const across = ((face.alongU ? v : u) - 0.5) * acrossLength;
+          let head = false;
+
+          if (showBolts) {
+            const firstBolt = scene.ply + scene.rim * 0.5;
+            const level = Math.round((along - firstBolt) / scene.spacing);
+            const offset = along - firstBolt - level * scene.spacing;
+            if (level >= 0 && level < scene.tiers) {
+              const distance = offset * offset + across * across;
+              if (distance < boltRadius * boltRadius) {
+                head = true;
+                fill = distance > boltRadius * boltRadius * 0.63 ? boltRim : bolt;
+                far = far;
+              }
+            }
+          }
+
+          if (showSlots && !head) {
+            const index = Math.floor(along / 50);
+            if (index >= 0 && index < slotCount) {
+              const end = Math.max(0, Math.abs(along - index * 50 - 25) - (15 - slotRadius));
+              if (end * end + across * across < slotRadius * slotRadius) continue;
+            }
+          }
+        }
+
+        depth[pixel] = far;
+        const channel = pixel * 4;
+        rgba[channel] = fill[0];
+        rgba[channel + 1] = fill[1];
+        rgba[channel + 2] = fill[2];
+        rgba[channel + 3] = 255;
+      }
+    }
+  }
+  context.putImageData(image, 0, 0);
+}
+
+function AssemblyCanvas({
+  size, view, yaw, spec, color,
+}: {
+  size: Dimensions;
+  view: PreviewBox;
+  yaw: number;
+  spec: string;
+  color: string;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useMemo(() => assemblyScene(size, spec, color), [size, spec, color]);
+
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let frame = 0;
+
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        drawAssembly(element!, scene, size, view, yaw);
+      });
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(element);
+    schedule();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [scene, size, view, yaw]);
+
+  return <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
+
+type ProjectPoint = ReturnType<typeof project>;
+type ProjectAt = (x: number, y: number, z: number) => ProjectPoint;
+
+function SimpleShelf({ size, at }: { size: Dimensions; at: ProjectAt }) {
+  const { width, depth, height, bays } = size;
+  const levels = shelfLevels(size);
+  const cuts = [...levels, height];
+  const parts = levels.map((y) => {
+    const points = [at(0, y, 0), at(width, y, 0), at(width, y, depth), at(0, y, depth)];
+    return { points, shelf: true, far: points.reduce((sum, p) => sum + p.far, 0) / 4 };
+  });
+
+  for (let i = 0; i <= bays; i++) {
+    const x = (width * i) / bays;
+    for (const z of [0, depth]) {
+      for (let j = 1; j < cuts.length; j++) {
+        const a = at(x, cuts[j - 1], z);
+        const b = at(x, cuts[j], z);
+        parts.push({ points: [a, b], shelf: false, far: (a.far + b.far) / 2 });
+      }
+    }
+  }
+
+  return parts.sort((a, b) => b.far - a.far).map(({ points, shelf }, i) => {
+    const line = points.map((p) => `${p.x},${p.y}`).join(" ");
+    return shelf ? (
+      <polygon key={i} points={line} fill="var(--color-navy)" fillOpacity={0.75} stroke="#334155" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+    ) : (
+      <polyline key={i} points={line} fill="none" strokeLinecap="round" stroke="#334155" strokeWidth="10" vectorEffect="non-scaling-stroke" />
+    );
+  });
+}
+
+function wrapAngle(angle: number) {
+  return ((((angle + 180) % 360) + 360) % 360) - 180;
+}
+
 function ShelfPreview({ design }: { design: Design }) {
   const [angle, setAngle] = useState(-30);
-  const yaw = (angle * Math.PI) / 180;
-  const { width, depth, height, tiers, bays } = drawingSize(design);
+  const drag = useRef<{ id: number; x: number; delta: number; frame: number } | null>(null);
+  const size = useMemo(
+    () => drawingSize(design),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 치수가 바뀔 때만 다시 계산 (색상·제품 변경은 제외)
+    [design.width, design.depth, design.height, design.tiers, design.layout, design.bays],
+  );
+  const { width, depth, height, tiers, bays } = size;
   const assembly = design.product === "assembly-angle";
-  const color = (assembly && paint[design.color]) || "var(--color-navy)";
-  const post = assembly && design.angleSize === "420" ? 4 : 6; // 규격 차이를 보여 주는 정도의 선 굵기
+  const yaw = (angle * Math.PI) / 180;
+  const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
+  const view = useMemo(() => {
+    const radius = Math.hypot(width, depth) / 2;
+    const half = (height / 2) * Math.cos(PITCH) + radius * Math.sin(PITCH);
+    const pad = Math.max(radius, half) * 0.2;
+    return { x: -radius - pad, y: -half - pad, width: 2 * (radius + pad), height: 2 * (half + pad), font: pad * 0.45 };
+  }, [width, depth, height]);
 
-  // 원점은 선반 중심
-  const at = (x: number, y: number, z: number) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
-  const foot = height * 0.06;
-  const shelves = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - foot) * i) / (tiers - 1)));
-  const posts = Array.from({ length: bays + 1 }, (_, i) => (width * i) / bays).flatMap((x) => [
-    [x, 0],
-    [x, depth],
-  ]);
-  // 두 점(3차원) 사이를 따라 난 구멍들의 화면 좌표
-  type P3 = [number, number, number];
-  const holes = (a: P3, b: P3) => {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-    const along = (t: number) => at(a[0] + ((b[0] - a[0]) * t) / len, a[1] + ((b[1] - a[1]) * t) / len, a[2] + ((b[2] - a[2]) * t) / len);
-    return assembly ? slots(len).map(([s, e]) => [along(s), along(e)]) : [];
-  };
+  useEffect(() => () => cancelAnimationFrame(drag.current?.frame ?? 0), []);
 
-  // 먼 것부터 그려야 앞의 것이 가린다
-  const parts = [
-    ...shelves.map((y) => {
-      const c = [at(0, y, 0), at(width, y, 0), at(width, y, depth), at(0, y, depth)];
-      const corners: P3[] = [[0, y, 0], [width, y, 0], [width, y, depth], [0, y, depth]];
-      const marks = corners.flatMap((a, i) => holes(a, corners[(i + 1) % 4]));
-      return { key: `s${y}`, far: c.reduce((n, p) => n + p.far, 0) / 4, points: c, shelf: true, marks };
-    }),
-    ...posts.flatMap(([x, z]) => {
-      // 기둥은 선반 사이마다 나눠야 앞뒤 순서가 맞는다
-      const cuts = [...new Set([0, ...shelves, height])].sort((p, q) => p - q);
-      return cuts.slice(1).map((y, i) => {
-        const c = [at(x, cuts[i], z), at(x, y, z)];
-        return { key: `p${x}-${z}-${y}`, far: (c[0].far + c[1].far) / 2, points: c, shelf: false, marks: holes([x, cuts[i], z], [x, y, z]) };
-      });
-    }),
-  ].sort((p, q) => q.far - p.far);
+  function startDrag(e: PointerEvent<SVGSVGElement>) {
+    if (drag.current || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, x: e.clientX, delta: 0, frame: 0 };
+  }
 
-  // 돌려도 크기가 변하지 않게, 어느 각도에서나 들어가는 화면 범위
-  const r = Math.hypot(width, depth) / 2;
-  const half = (height / 2) * Math.cos(PITCH) + r * Math.sin(PITCH);
-  const pad = Math.max(r, half) * 0.2;
-  const font = pad * 0.45;
+  function moveDrag(e: PointerEvent<SVGSVGElement>) {
+    const current = drag.current;
+    if (!current || current.id !== e.pointerId) return;
+    current.delta += (e.clientX - current.x) * 0.6;
+    current.x = e.clientX;
+    if (current.frame) return;
+    current.frame = requestAnimationFrame(() => {
+      const delta = current.delta;
+      current.delta = 0;
+      current.frame = 0;
+      setAngle((previous) => wrapAngle(previous + delta));
+    });
+  }
+
+  function endDrag(e: PointerEvent<SVGSVGElement>) {
+    const current = drag.current;
+    if (!current || current.id !== e.pointerId) return;
+    drag.current = null;
+    cancelAnimationFrame(current.frame);
+    const delta = current.delta;
+    if (delta) setAngle((previous) => wrapAngle(previous + delta));
+  }
+
   const front = Math.cos(yaw) >= 0 ? 0 : depth;
   const side = Math.sin(yaw) <= 0 ? width : 0;
   const dims = [
-    { key: "w", text: width, p: at(width / 2, height, front), dy: font * 1.3 },
-    { key: "d", text: depth, p: at(side, height, depth / 2), dy: font * 1.3 },
+    { key: "w", text: width, p: at(width / 2, height, front), dy: view.font * 1.3 },
+    { key: "d", text: depth, p: at(side, height, depth / 2), dy: view.font * 1.3 },
     { key: "h", text: height, p: at(width - side, height / 2, front), dy: 0 },
   ];
   const label = `가로 ${width}mm, 깊이 ${depth}mm, 높이 ${height}mm, ${tiers}단${bays > 1 ? `, ${bays}개 연결` : ""} 선반 그림`;
 
   return (
     <figure className="bg-steel-100 bg-blueprint p-3">
-      <svg
-        viewBox={`${-r - pad} ${-half - pad} ${(r + pad) * 2} ${(half + pad) * 2}`}
-        className="h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        role="img"
-        aria-label={label}
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) setAngle((a) => ((a + e.movementX * 0.6 + 540) % 360) - 180);
-        }}
-      >
-        {parts.map(({ key, points, shelf, marks }) => {
-          const line = points.map((p) => `${p.x},${p.y}`).join(" ");
-          // 조립식앵글은 선반 테두리도 앵글이라 기둥처럼 굵게, 그 위에 구멍
-          const rail = shelf ? `${line} ${points[0].x},${points[0].y}` : line;
-          return (
-            <g key={key} strokeLinecap="round">
-              {shelf && <polygon points={line} fill={color} fillOpacity=".75" stroke="#334155" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
-              {(!shelf || assembly) && (
-                // 흰색도 보이도록 어두운 테두리를 먼저 깐다
-                <>
-                  <polyline points={rail} fill="none" stroke="#334155" strokeWidth={post + 2} vectorEffect="non-scaling-stroke" />
-                  <polyline points={rail} fill="none" stroke={color} strokeWidth={post} vectorEffect="non-scaling-stroke" />
-                </>
-              )}
-              {marks.map(([a, b], i) => (
-                <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={design.color === "white" || design.color === "zinc" ? "#475569" : "#fff"} strokeWidth={post / 3} vectorEffect="non-scaling-stroke" />
-              ))}
-            </g>
-          );
-        })}
-        <g fill="var(--color-navy)" fontSize={font} fontWeight="700" textAnchor="middle" paintOrder="stroke" stroke="#fff" strokeWidth={font * 0.25}>
-          {dims.map((m) => (
-            <text key={m.key} x={m.p.x} y={m.p.y + m.dy}>
-              {m.text}
-            </text>
-          ))}
-        </g>
-      </svg>
+      <div className="relative">
+        {assembly && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} />}
+        <svg
+          viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+          className="relative block h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+          role="img"
+          aria-label={label}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
+        >
+          {!assembly && <SimpleShelf size={size} at={at} />}
+          <g fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle" paintOrder="stroke" stroke="#fff" strokeWidth={view.font * 0.25}>
+            {dims.map(({ key, text, p, dy }) => (
+              <text key={key} x={p.x} y={p.y + dy}>{text}</text>
+            ))}
+          </g>
+        </svg>
+      </div>
       <label className="flex items-center gap-3 text-[14px] font-bold text-navy">
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
-      <figcaption className="text-right text-[12px] text-steel-600">단위 mm · 모양과 비율을 보는 설명용 그림 (색은 실제와 다를 수 있음)</figcaption>
+      <figcaption className="text-right text-[12px] text-steel-600">단위 mm · 색상, 합판, 보강 위치는 설계 미리보기 기준</figcaption>
     </figure>
   );
 }
