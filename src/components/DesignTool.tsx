@@ -175,13 +175,15 @@ function shelfLevels({ height, tiers }: Dimensions) {
 function assemblyScene(size: Dimensions, spec: string, color: string) {
   const { width, depth, height, tiers, bays } = size;
   const bayWidth = width / bays;
-  const levels = shelfLevels(size);
-  const spacing = tiers === 1 ? height : levels[1];
+  const spacing = tiers === 1 ? height : shelfLevels(size)[1];
   const flange = Math.min(spec === "420" ? 40 : 60, bayWidth * 0.23, depth * 0.23);
   const gauge = Math.min(2, flange / 4);
   const rim = Math.min(flange, spacing * 0.42);
   const ply = Math.min(18, spacing * 0.23);
   const shoe = Math.min(9, height * 0.025);
+  // 맨 아래 선반 밑은 약간 띄운다 (사업주 확인). 100mm는 그림용 값
+  const gap = Math.min(100, height * 0.08);
+  const levels = shelfLevels(size).map((_, i) => (tiers === 1 ? 0 : ((height - gap - ply - rim) * i) / (tiers - 1)));
   const brace = Math.min(118, bayWidth * 0.38, depth * 0.65, spacing * 0.73);
   const steel = Object.hasOwn(steelPaint, color) ? steelPaint[color] : steelPaint.bluegray;
   const faces: Surface[] = [];
@@ -226,7 +228,9 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
       const onePiece = y === levels[0] && width <= ASSEMBLY_MAX;
       const end = onePiece ? width : right;
       for (const front of onePiece && bay > 0 ? [] : [true, false]) {
-        const z = front ? gauge : depth - gauge;
+        // 한 번에 가는 맨 위 앵글은 중간 기둥 바깥에 대어 기둥을 가린다
+        const out = onePiece && bays > 1 ? -gauge : gauge;
+        const z = front ? out : depth - out;
         const inward = front ? 1 : -1;
         const lip = Math.min(flange, depth / 4);
         const zEdge = z + inward * gauge;
@@ -278,13 +282,15 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
 
         // 연결형 가운데 기둥은 함께 쓴다 (폭대 2개가 겹쳐 달림)
         if (onLeft || bay === bays - 1) {
+          const underTop = onLeft && bay > 0 && width <= ASSEMBLY_MAX;
+          const postTop = underTop ? levels[0] + ply : 0;
           box(
-            [xMin, 0, Math.min(z, zEdge)],
+            [xMin, postTop, Math.min(z, zEdge)],
             [xMax, height - shoe, Math.max(z, zEdge)],
             steel, { normal: 2, along: 1, finish: "post" },
           );
           box(
-            [Math.min(x, xEdge), 0, Math.min(zEdge, zEnd)],
+            [Math.min(x, xEdge), postTop, Math.min(zEdge, zEnd)],
             [Math.max(x, xEdge), height - shoe, Math.max(zEdge, zEnd)],
             steel, { normal: 0, along: 1, finish: "post" },
           );
@@ -617,7 +623,7 @@ function ShelfPreview({ design }: { design: Design }) {
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
-      <figcaption className="text-right text-[12px] text-steel-600">단위 mm · 색상, 합판, 보강 위치는 설계 미리보기 기준</figcaption>
+      <figcaption className="text-right text-[12px] text-steel-600">단위 mm · 예시 그림이며 실물과 다를 수 있습니다</figcaption>
     </figure>
   );
 }
