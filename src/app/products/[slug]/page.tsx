@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { business, CONSULT, TBD } from "@/content/business";
 import { productBySlug, products } from "@/content/products";
 import { cases, filterCases } from "@/content/cases";
-import { ButtonLink, Container, Eyebrow, Photo, SectionHead, TextLink } from "@/components/ui";
+import { ButtonLink, Container, Photo, SectionHead, TextLink } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
 import { ProductDrawing } from "@/components/ProductDrawing";
 
@@ -40,11 +40,13 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       <section className="border-b border-line bg-paper">
         <Container className="grid gap-8 py-10 lg:grid-cols-2 lg:gap-14 lg:py-14">
           <div className="lg:order-2 lg:self-center">
-            <Eyebrow>
-              <Link href="/products" className="hover:text-navy hover:underline">
-                제품 안내
-              </Link>
-            </Eyebrow>
+            <Link
+              href="/products"
+              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded border border-navy bg-white px-4 font-bold text-navy hover:bg-paper"
+            >
+              <span aria-hidden="true">←</span>
+              제품 목록
+            </Link>
             <h1 className="text-[32px] font-extrabold lg:text-[40px]">{p.name}</h1>
             <p className="mt-4 text-[17px] text-muted lg:text-lg">{p.summary}</p>
             <ul className="mt-6 grid gap-2 border-t border-line pt-6 font-bold">
