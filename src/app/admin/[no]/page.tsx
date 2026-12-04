@@ -8,6 +8,8 @@ import { buildQuoteEmail, itemLine } from "@/lib/quoteEmail";
 import { formatPhone } from "@/lib/quote";
 import { removeQuote } from "../actions";
 import { MarkRead } from "../MarkRead";
+import { Opening } from "../Opening";
+import { Skeleton } from "../Skeleton";
 import { ReplyDraft } from "../ReplyDraft";
 import { StatusBadge } from "../StatusBadge";
 import { StatusButtons } from "../StatusButtons";
@@ -19,8 +21,8 @@ export const instant = false;
 export default function QuoteDetailPage({ params }: PageProps<"/admin/[no]">) {
   return (
     <div data-wide className="mx-auto max-w-[720px] px-4 py-4 sm:px-6 lg:max-w-[1200px]">
-      <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록</Link>
-      <Suspense fallback={<p className="mt-4">불러오는 중…</p>}>
+      <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록<Opening /></Link>
+      <Suspense fallback={<Skeleton />}>
         <Detail params={params} />
       </Suspense>
     </div>

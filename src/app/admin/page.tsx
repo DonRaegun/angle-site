@@ -5,6 +5,8 @@ import { adminConfigured, isAdmin, listQuotes } from "@/lib/admin";
 import { age, statuses, views, type Status } from "@/lib/adminStatus";
 import { inquiryTypes } from "@/lib/quote";
 import { login, logout } from "./actions";
+import { Opening } from "./Opening";
+import { Skeleton } from "./Skeleton";
 import { ExcelDownload } from "./ExcelDownload";
 import { StatusBadge } from "./StatusBadge";
 
@@ -16,7 +18,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6">
       <h1 className="sr-only">문의 관리</h1>
-      <Suspense fallback={<p className="mt-6">불러오는 중…</p>}>
+      <Suspense fallback={<Skeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </div>
@@ -53,6 +55,7 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
         {views.map((v) => (
           <Link key={v.key} href={v.key === "open" ? "/admin" : `/admin?view=${v.key}`} aria-current={v === current ? "page" : undefined} className={`${tab(v === current)} ${v.key === "open" ? "col-span-2" : ""}`}>
             {v.label} <span>{all.filter((r) => v.has(r.status)).length}</span>
+            <Opening />
           </Link>
         ))}
       </nav>
@@ -80,6 +83,7 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
               </span>
               <span className="text-[15px] text-muted">
                 {inquiryTypes.find((t) => t.value === r.inquiry_type)?.label} · {when(r.created_at)}
+                <Opening />
               </span>
             </Link>
           </li>
