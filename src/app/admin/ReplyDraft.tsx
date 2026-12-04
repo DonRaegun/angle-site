@@ -1,0 +1,70 @@
+"use client";
+
+import { useState } from "react";
+import { business } from "@/content/business";
+import { formatPhone } from "@/lib/quote";
+
+const won = (v: string) => Number(v.replace(/\D/g, ""));
+const field = "min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3";
+const button = "inline-flex min-h-12 items-center justify-center rounded border border-navy px-4 font-bold text-navy";
+
+/** 견적 답장 작성. 사이트가 보내지 않고, 복사하거나 문자·메일 앱을 열어 사장님이 직접 보낸다 */
+export function ReplyDraft({ name, phone, email }: { name: string; phone: string; email: string }) {
+  const [item, setItem] = useState("");
+  const [make, setMake] = useState("");
+  const [install, setInstall] = useState("");
+  const [copied, setCopied] = useState("");
+  const total = won(make) + won(install);
+  const line = (label: string, v: number) => (v ? `${label} ${v.toLocaleString("ko-KR")}원` : "");
+  const text = [
+    `[${business.name} 견적] ${name} 님`,
+    item.trim(),
+    line("제작", won(make)),
+    line("설치", won(install)),
+    line("합계", total),
+    `문의 ${business.phoneDisplay}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const copy = async (value: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(`${what} 복사했습니다.`);
+    } catch {
+      setCopied("복사가 되지 않아, 글을 직접 선택해 복사해 주세요.");
+    }
+  };
+
+  return (
+    <section className="mt-8 grid gap-3">
+      <h2 className="font-extrabold">견적 답장</h2>
+      <label className="grid gap-1 font-bold">
+        품목·크기
+        <textarea value={item} onChange={(e) => setItem(e.target.value)} rows={3} placeholder="조립식앵글 1200×450×1800, 4단 1개" className={`${field} py-2`} />
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="grid gap-1 font-bold">
+          제작 금액 (원)
+          <input inputMode="numeric" value={make} onChange={(e) => setMake(e.target.value)} className={field} />
+        </label>
+        <label className="grid gap-1 font-bold">
+          설치 금액 (원)
+          <input inputMode="numeric" value={install} onChange={(e) => setInstall(e.target.value)} className={field} />
+        </label>
+      </div>
+      <p aria-label="보낼 내용" className="border border-line bg-paper p-4 break-words whitespace-pre-wrap">{text}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => copy(text, "견적 내용을")} className="min-h-12 rounded bg-accent px-4 font-bold text-white">견적 내용 복사</button>
+        <button type="button" onClick={() => copy(formatPhone(phone), "받는 번호를")} className={button}>번호 {formatPhone(phone)} 복사</button>
+        <a href={`sms:${phone}?body=${encodeURIComponent(text)}`} className={button}>휴대폰 문자 앱 열기</a>
+        {email && (
+          <a href={`mailto:${email}?subject=${encodeURIComponent(`[${business.name}] 견적 안내`)}&body=${encodeURIComponent(text)}`} className={button}>
+            메일 앱 열기
+          </a>
+        )}
+      </div>
+      <p aria-live="polite" className="font-bold text-navy">{copied}</p>
+    </section>
+  );
+}

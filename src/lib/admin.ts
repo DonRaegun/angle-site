@@ -1,0 +1,98 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { makeToken, MIN_PASSWORD, SESSION_DAYS, samePassword, validToken } from "./adminSession";
+import type { QuoteInput } from "./quote";
+import { db, storeConfigured } from "./quoteStore";
+import { statuses, type Status } from "./adminStatus";
+
+const COOKIE = "admin_session";
+// 비밀번호나 서버 비밀키를 바꾸면 기존 로그인은 모두 풀린다
+const secret = () => `${process.env.ADMIN_PASSWORD}:${process.env.SUPABASE_SERVICE_ROLE_KEY}`;
+
+/** 설정이 빠지면 관리 화면은 아예 열리지 않는다 */
+export const adminConfigured = () => storeConfigured() && (process.env.ADMIN_PASSWORD?.length ?? 0) >= MIN_PASSWORD;
+
+export async function isAdmin() {
+  const token = (await cookies()).get(COOKIE)?.value ?? "";
+  return adminConfigured() && validToken(token, secret());
+}
+
+/** 손님 정보를 읽거나 바꾸는 모든 곳에서 먼저 부른다 */
+async function requireAdmin() {
+  if (!(await isAdmin())) redirect("/admin");
+}
+
+export async function logIn(password: string) {
+  if (!adminConfigured() || !samePassword(password, process.env.ADMIN_PASSWORD!)) return false;
+  (await cookies()).set(COOKIE, makeToken(secret()), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/admin",
+    maxAge: SESSION_DAYS * 86_400,
+  });
+  return true;
+}
+
+export async function logOut() {
+  (await cookies()).delete({ name: COOKIE, path: "/admin" });
+}
+
+export type Row = {
+  request_no: string; created_at: string; status: string;
+  customer_type: QuoteInput["customerType"]; name: string; phone: string; company: string; email: string;
+  inquiry_type: QuoteInput["inquiryType"]; place: string; items: QuoteInput["items"]; receive_mode: QuoteInput["receiveMode"];
+  region: string; floor: string; elevator: QuoteInput["elevator"]; due_date: string; tax_invoice: boolean; message: string; photo_paths: string[];
+};
+
+export const toQuote = (r: Row) =>
+  ({
+    customerType: r.customer_type, name: r.name, phone: r.phone, company: r.company, email: r.email,
+    inquiryType: r.inquiry_type, place: r.place, items: r.items, receiveMode: r.receive_mode,
+    region: r.region, floor: r.floor, elevator: r.elevator, dueDate: r.due_date, taxInvoice: r.tax_invoice, message: r.message,
+  }) as QuoteInput;
+
+async function rows(query: string): Promise<Row[]> {
+  await requireAdmin();
+  const res = await db(`/rest/v1/quote_requests?${query}`);
+  if (!res.ok) throw new Error(`문의 읽기 실패 ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+const isRequestNo = (no: string) => /^\d{8}-\d{3,}$/.test(no);
+
+/** 최근 100건 (openOnly: 완료·취소 제외) */
+export const listQuotes = (openOnly: boolean) =>
+  rows(`select=*&order=created_at.desc&limit=100${openOnly ? "&status=not.in.(done,canceled)" : ""}`);
+
+export const getQuote = async (no: string) => (isRequestNo(no) ? (await rows(`select=*&request_no=eq.${no}`))[0] : undefined);
+
+/** 첨부 사진은 비공개 저장소라 10분짜리 주소를 만들어 보여 준다 */
+export async function photoUrls(paths: string[]) {
+  await requireAdmin();
+  const urls = await Promise.all(
+    paths.map(async (path) => {
+      const res = await db(`/storage/v1/object/sign/quote-photos/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresIn: 600 }),
+      });
+      if (!res.ok) return null;
+      const { signedURL } = (await res.json()) as { signedURL: string };
+      return `${process.env.SUPABASE_URL}/storage/v1${signedURL}`;
+    }),
+  );
+  return urls.filter((u): u is string => u !== null);
+}
+
+export async function setStatus(no: string, status: string) {
+  await requireAdmin();
+  if (!isRequestNo(no) || !statuses.includes(status as Status)) return;
+  const res = await db(`/rest/v1/quote_requests?request_no=eq.${no}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new Error(`상태 저장 실패 ${res.status} ${await res.text()}`);
+}

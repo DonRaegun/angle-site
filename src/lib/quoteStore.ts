@@ -21,7 +21,7 @@ const authHeaders = (key: string): Record<string, string> =>
 export const CONSENT_VERSION = "2026-12-01";
 export const storeConfigured = () => Boolean(env().url && env().key);
 
-const db = (path: string, init: RequestInit = {}) =>
+export const db = (path: string, init: RequestInit = {}) =>
   fetch(`${env().url}${path}`, {
     ...init,
     headers: { ...authHeaders(env().key!), ...init.headers },

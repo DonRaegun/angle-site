@@ -27,8 +27,8 @@ export const business = {
   email: "kyw86700@hanmail.net", // 사업주 요청으로 사이트에 표시 (2026-12-01). 견적 알림도 이 주소(.env.local QUOTE_NOTIFY_EMAIL)
   serviceArea: TBD,
   intro: TBD, // 업체 소개 문구 — 사실인 내용만
-  privacyOfficer: TBD,
-  retentionMonths: TBD,
+  privacyOfficer: "대표 공영우", // 2026-12-04 결정
+  retentionMonths: "12", // 2026-12-04 결정. 자동 삭제 없음 — 지난 문의는 직접 지워야 한다
 };
 
 // 사이트 주소: 직접 지정(NEXT_PUBLIC_SITE_URL) > Vercel 운영 주소(자동) > 로컬. 서버에서만 쓰인다(sitemap·robots·메타데이터)

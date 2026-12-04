@@ -11,7 +11,8 @@ const isTextInput = (el: EventTarget | null) =>
 /** 모바일 하단 고정 전화·견적 버튼. 입력 중(키보드 열림)에는 숨겨 양식을 가리지 않는다. */
 export function MobileActionBar() {
   const [hidden, setHidden] = useState(false);
-  const onQuote = usePathname() === "/quote";
+  const pathname = usePathname();
+  const onQuote = pathname === "/quote";
 
   useEffect(() => {
     const onIn = (e: FocusEvent) => isTextInput(e.target) && setHidden(true);
@@ -28,7 +29,7 @@ export function MobileActionBar() {
     document.body.classList.toggle("keyboard-open", hidden);
   }, [hidden]);
 
-  if (hidden) return null;
+  if (hidden || pathname.startsWith("/admin")) return null; // 관리 화면에는 손님용 버튼을 두지 않는다
 
   return (
     <div
