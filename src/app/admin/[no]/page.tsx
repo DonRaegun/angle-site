@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getQuote, photoUrls, toQuote } from "@/lib/admin";
-import { canDelete, statuses, statusLabels } from "@/lib/adminStatus";
+import { canDelete } from "@/lib/adminStatus";
 import { buildQuoteEmail, itemLine } from "@/lib/quoteEmail";
 import { formatPhone } from "@/lib/quote";
-import { changeStatus, removeQuote } from "../actions";
+import { removeQuote } from "../actions";
 import { MarkRead } from "../MarkRead";
 import { ReplyDraft } from "../ReplyDraft";
 import { StatusBadge } from "../StatusBadge";
+import { StatusButtons } from "../StatusButtons";
 import { SubmitButton } from "../SubmitButton";
 
 export const metadata: Metadata = { title: "문의 내용", robots: { index: false, follow: false } };
@@ -105,17 +106,7 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
 
       <section className={card}>
         <h2 className={heading}>처리 상태</h2>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {statuses.filter((s) => s !== "new").map((s) => (
-            <form key={s} action={changeStatus}>
-              <input type="hidden" name="no" value={row.request_no} />
-              <input type="hidden" name="status" value={s} />
-              <SubmitButton aria-pressed={row.status === s} className="min-h-12 w-full rounded border border-navy font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">
-                {statusLabels[s]}
-              </SubmitButton>
-            </form>
-          ))}
-        </div>
+        <StatusButtons no={row.request_no} status={row.status} />
       </section>
       {(row.status === "done" || row.status === "canceled") &&
         (canDelete(row.status, row.created_at) ? (
