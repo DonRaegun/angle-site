@@ -60,7 +60,7 @@ export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
               href={map}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-3 inline-flex min-h-11 items-center font-bold text-navy underline"
+              className="mt-2 flex min-h-12 w-fit items-center rounded border border-navy bg-white px-6 font-bold text-navy hover:bg-paper"
             >
               지도·길찾기
             </a>

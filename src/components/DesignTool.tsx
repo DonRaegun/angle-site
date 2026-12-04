@@ -203,7 +203,7 @@ export function DesignTool() {
           )}
         </div>
         {missingSizes(fitted).length > 0 ? (
-          <p className="flex min-h-[22rem] items-center justify-center bg-steel-100 bg-blueprint px-6 text-center font-bold text-steel-600">
+          <p className="flex min-h-32 items-center lg:min-h-[22rem] justify-center bg-steel-100 bg-blueprint px-6 text-center font-bold text-steel-600">
             가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다.
           </p>
         ) : (

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function QuotePage() {
   return (
     <>
-      <PageTitle eyebrow="견적 문의" lead="치수만 알려 주시면 바로 견적을 안내해 드립니다. 필수 항목은 이름·연락처·문의 유형뿐입니다.">
+      <PageTitle eyebrow="견적 문의" lead="치수만 알려 주시면 바로 견적을 안내해 드립니다. 이름·연락처·문의 유형을 적고 개인정보 수집·이용에 동의하시면 접수됩니다.">
         견적 문의
       </PageTitle>
 

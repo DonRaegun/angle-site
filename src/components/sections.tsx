@@ -70,31 +70,34 @@ export function UseFinder() {
 export function ProductCompare() {
   const rows = [
     ["조립식앵글", "볼트·너트 체결", "원하는 길이로 절단", "620·420 규격, 청회색·백색·아연"],
-    ["무볼트앵글", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 약 100mm 단위, 백색"],
+    ["무볼트앵글", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 300~1200mm(100mm 단위)·450mm, 백색"],
     ["경량랙", "기둥 프레임 + 빔", "독립형·연결형", "—"],
     ["중량랙", "기둥·빔·보강 구조", "독립형·연결형", "—"],
   ];
+  const heads = ["제품", "결합 방식", "구성", "규격·색상"];
   return (
+    // 휴대폰에서는 옆으로 밀지 않게 제품별로 세로로 쌓는다
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] border-collapse text-left text-[15px]">
+      <table className="w-full border-collapse text-left text-[15px] max-sm:block sm:min-w-[34rem]">
         <caption className="sr-only">제품 4종 비교</caption>
-        <thead>
+        <thead className="max-sm:sr-only">
           <tr className="border-b-2 border-navy">
-            {["제품", "결합 방식", "구성", "규격·색상"].map((h) => (
+            {heads.map((h) => (
               <th key={h} scope="col" className="py-3 pr-4 font-bold">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block max-sm:border-t-2 max-sm:border-navy">
           {rows.map((r) => (
-            <tr key={r[0]} className="border-b border-line">
-              <th scope="row" className="py-3 pr-4 font-bold">
+            <tr key={r[0]} className="border-b border-line max-sm:block max-sm:py-3">
+              <th scope="row" className="py-3 pr-4 font-bold max-sm:block max-sm:py-0 max-sm:text-base">
                 {r[0]}
               </th>
               {r.slice(1).map((c, i) => (
-                <td key={i} className="py-3 pr-4 text-muted">
+                <td key={i} className="py-3 pr-4 text-muted max-sm:grid max-sm:grid-cols-[5.5rem_1fr] max-sm:gap-2 max-sm:py-0 max-sm:pt-1">
+                  <span aria-hidden="true" className="font-bold text-ink sm:hidden">{heads[i + 1]}</span>
                   {c}
                 </td>
               ))}
