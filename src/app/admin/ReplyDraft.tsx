@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { business } from "@/content/business";
 import { formatPhone } from "@/lib/quote";
+import { changeStatus } from "./actions";
 
 const won = (v: string) => Number(v.replace(/\D/g, ""));
 const field = "min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3";
 const button = "inline-flex min-h-12 items-center justify-center rounded border border-navy px-4 font-bold text-navy";
 
 /** 견적 답장 작성. 사이트가 보내지 않고, 복사하거나 문자·메일 앱을 열어 사장님이 직접 보낸다 */
-export function ReplyDraft({ name, phone, email }: { name: string; phone: string; email: string }) {
+export function ReplyDraft({ no, status, name, phone, email }: { no: string; status: string; name: string; phone: string; email: string }) {
+  const [used, setUsed] = useState(false); // 복사하거나 문자·메일 앱을 연 뒤
   const [item, setItem] = useState("");
   const [make, setMake] = useState("");
   const [install, setInstall] = useState("");
@@ -55,16 +57,24 @@ export function ReplyDraft({ name, phone, email }: { name: string; phone: string
       </div>
       <p aria-label="보낼 내용" className="border border-line bg-paper p-4 break-words whitespace-pre-wrap">{text}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => copy(text, "견적 내용을")} className="min-h-12 rounded bg-accent px-4 font-bold text-white">견적 내용 복사</button>
+        <button type="button" onClick={() => { setUsed(true); void copy(text, "견적 내용을"); }} className="min-h-12 rounded bg-accent px-4 font-bold text-white">견적 내용 복사</button>
         <button type="button" onClick={() => copy(formatPhone(phone), "받는 번호를")} className={button}>번호 {formatPhone(phone)} 복사</button>
-        <a href={`sms:${phone}?body=${encodeURIComponent(text)}`} className={button}>휴대폰 문자 앱 열기</a>
+        <a href={`sms:${phone}?body=${encodeURIComponent(text)}`} onClick={() => setUsed(true)} className={button}>휴대폰 문자 앱 열기</a>
         {email && (
-          <a href={`mailto:${email}?subject=${encodeURIComponent(`[${business.name}] 견적 안내`)}&body=${encodeURIComponent(text)}`} className={button}>
+          <a href={`mailto:${email}?subject=${encodeURIComponent(`[${business.name}] 견적 안내`)}&body=${encodeURIComponent(text)}`} onClick={() => setUsed(true)} className={button}>
             메일 앱 열기
           </a>
         )}
       </div>
       <p aria-live="polite" className="font-bold text-navy">{copied}</p>
+      {used && status !== "sent" && (
+        <form action={changeStatus} className="grid gap-1">
+          <input type="hidden" name="no" value={no} />
+          <input type="hidden" name="status" value="sent" />
+          <p>보내셨으면 눌러 주세요.</p>
+          <button className="min-h-12 rounded bg-navy px-4 font-bold text-white">견적 보냄으로 표시</button>
+        </form>
+      )}
     </section>
   );
 }

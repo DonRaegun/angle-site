@@ -6,6 +6,7 @@ import { getQuote, photoUrls, toQuote } from "@/lib/admin";
 import { statuses, statusLabels } from "@/lib/adminStatus";
 import { buildQuoteEmail } from "@/lib/quoteEmail";
 import { changeStatus } from "../actions";
+import { MarkRead } from "../MarkRead";
 import { ReplyDraft } from "../ReplyDraft";
 
 export const metadata: Metadata = { title: "문의 내용", robots: { index: false, follow: false } };
@@ -36,7 +37,7 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
 
       <h2 className="mt-8 font-extrabold">처리 상태</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        {statuses.map((s) => (
+        {statuses.filter((s) => s !== "new").map((s) => (
           <form key={s} action={changeStatus}>
             <input type="hidden" name="no" value={row.request_no} />
             <input type="hidden" name="status" value={s} />
@@ -63,7 +64,8 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
         </ul>
       )}
 
-      <ReplyDraft key={row.request_no} name={row.name} phone={row.phone} email={row.email} />
+      <ReplyDraft key={row.request_no} no={row.request_no} status={row.status} name={row.name} phone={row.phone} email={row.email} />
+      {row.status === "new" && <MarkRead no={row.request_no} />}
     </>
   );
 }

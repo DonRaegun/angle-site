@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { adminConfigured, isAdmin, listQuotes } from "@/lib/admin";
-import { statusLabels } from "@/lib/adminStatus";
+import { age, statusLabels, views } from "@/lib/adminStatus";
 import { inquiryTypes } from "@/lib/quote";
 import { login, logout } from "./actions";
 
@@ -22,7 +22,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 }
 
 async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
-  const { wrong, all } = await searchParams;
+  const { wrong, view } = await searchParams;
   if (!(await isAdmin())) {
     if (!adminConfigured()) return <p className="mt-6">관리 화면 설정이 필요합니다.</p>;
     return (
@@ -36,30 +36,38 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
       </form>
     );
   }
-  const list = await listQuotes(!all);
-  const fresh = list.filter((r) => r.status === "new").length;
-  const tab = (on: boolean) => `inline-flex min-h-11 items-center rounded border border-navy px-4 font-bold ${on ? "bg-navy text-white" : "text-navy"}`;
+  const all = await listQuotes();
+  const current = views.find((v) => v.key === view) ?? views[0];
+  const list = all.filter((r) => current.has(r.status));
+  const tab = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 rounded border border-navy px-3 font-bold ${on ? "bg-navy text-white" : "text-navy"}`;
   return (
     <>
-      <p className="mt-2 font-bold text-accent">새 문의 {fresh}건</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Link href="/admin" className={tab(!all)}>처리할 문의</Link>
-        <Link href="/admin?all=1" className={tab(Boolean(all))}>전체</Link>
-        <form action={logout} className="ml-auto">
-          <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
-        </form>
-      </div>
-      {list.length === 0 && <p className="mt-6 text-muted">{all ? "접수된 문의가 아직 있지 않습니다." : "처리할 문의를 모두 마쳤습니다."}</p>}
-      <ul className="mt-4 border-t border-line">
+      <nav aria-label="문의 상태" className="mt-4 flex flex-wrap gap-2">
+        {views.map((v) => (
+          <Link key={v.key} href={v.key === "open" ? "/admin" : `/admin?view=${v.key}`} aria-current={v === current ? "page" : undefined} className={tab(v === current)}>
+            {v.label} <span>{all.filter((r) => v.has(r.status)).length}</span>
+          </Link>
+        ))}
+      </nav>
+      <form action={logout} className="mt-2 text-right">
+        <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
+      </form>
+      {list.length === 0 && (
+        <p className="mt-4 text-muted">
+          {all.length === 0 ? "접수된 문의가 아직 있지 않습니다." : current.key === "open" ? "처리할 문의를 모두 마쳤습니다." : `${current.label} 문의는 0건입니다.`}
+        </p>
+      )}
+      <ul className="mt-2 border-t border-line">
         {list.map((r) => (
           <li key={r.request_no} className="border-b border-line">
-            <Link href={`/admin/${r.request_no}`} className="grid gap-1 py-3 hover:bg-paper">
+            <Link href={`/admin/${r.request_no}`} className={`grid gap-1 py-3 hover:bg-paper ${r.status === "new" ? "font-extrabold" : ""}`}>
               <span className="font-bold">
                 <span className={r.status === "new" ? "text-accent" : "text-navy"}>[{statusLabels[r.status] ?? r.status}]</span> {r.name}
                 {r.company && ` · ${r.company}`}
               </span>
               <span className="text-[15px] text-muted">
                 {inquiryTypes.find((t) => t.value === r.inquiry_type)?.label} · {when(r.created_at)}
+                {views[0].has(r.status) && ` · ${age(r.created_at)}`}
               </span>
             </Link>
           </li>

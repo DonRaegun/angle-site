@@ -19,3 +19,9 @@ export async function changeStatus(formData: FormData) {
   await setStatus(String(formData.get("no")), String(formData.get("status")));
   revalidatePath("/admin");
 }
+
+/** 문의를 열면 "안 읽음" → "답변 전". 그 밖의 상태는 그대로 둔다 */
+export async function markRead(no: string) {
+  await setStatus(no, "read", "new");
+  revalidatePath("/admin");
+}

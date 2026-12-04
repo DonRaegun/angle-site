@@ -62,9 +62,8 @@ async function rows(query: string): Promise<Row[]> {
 
 const isRequestNo = (no: string) => /^\d{8}-\d{3,}$/.test(no);
 
-/** 최근 100건 (openOnly: 완료·취소 제외) */
-export const listQuotes = (openOnly: boolean) =>
-  rows(`select=*&order=created_at.desc&limit=100${openOnly ? "&status=not.in.(done,canceled)" : ""}`);
+// shortcut: 최근 1000건만 세고 보여 준다(Supabase 기본 최대치), 넘으면 서버에서 상태별로 세고 쪽을 나눈다
+export const listQuotes = () => rows("select=request_no,created_at,status,name,company,inquiry_type&order=created_at.desc&limit=1000");
 
 export const getQuote = async (no: string) => (isRequestNo(no) ? (await rows(`select=*&request_no=eq.${no}`))[0] : undefined);
 
@@ -86,10 +85,11 @@ export async function photoUrls(paths: string[]) {
   return urls.filter((u): u is string => u !== null);
 }
 
-export async function setStatus(no: string, status: string) {
+/** from: 지금 상태가 이 값일 때만 바꾼다 */
+export async function setStatus(no: string, status: string, from?: Status) {
   await requireAdmin();
   if (!isRequestNo(no) || !statuses.includes(status as Status)) return;
-  const res = await db(`/rest/v1/quote_requests?request_no=eq.${no}`, {
+  const res = await db(`/rest/v1/quote_requests?request_no=eq.${no}${from ? `&status=eq.${from}` : ""}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ status }),
