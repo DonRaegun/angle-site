@@ -79,9 +79,16 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           </li>
         ))}
       </ul>
-      <form action={logout} className="mt-4 text-right">
-        <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
-      </form>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        {/* Link가 아닌 a: 파일 내려받기 */}
+        <a href="/admin/export" download className="inline-flex min-h-12 items-center rounded border border-navy bg-white px-4 font-bold text-navy">
+          엑셀용 파일 내려받기
+        </a>
+        <form action={logout}>
+          <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
+        </form>
+      </div>
+      <p className="mt-2 text-sm text-muted">문의 전체를 저장합니다. 손님 연락처가 들어 있으니 가게 PC에 보관해 주세요.</p>
     </>
   );
 }
