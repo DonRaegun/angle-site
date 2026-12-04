@@ -16,7 +16,7 @@ export const instant = false;
 
 export default function QuoteDetailPage({ params }: PageProps<"/admin/[no]">) {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-4 sm:px-6">
+    <div data-wide className="mx-auto max-w-[720px] px-4 py-4 sm:px-6 lg:max-w-[1200px]">
       <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록</Link>
       <Suspense fallback={<p className="mt-4">불러오는 중…</p>}>
         <Detail params={params} />
@@ -43,17 +43,23 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
   );
   return (
     <>
+      {/* PC: 이름·상태·연락 버튼을 한 줄에 */}
+      <div className="lg:flex lg:flex-wrap lg:items-center lg:gap-x-4">
       <h1 className="mt-1 text-2xl font-extrabold">{row.name} 님 문의</h1>
       <p className="mt-2 flex flex-wrap items-center gap-2">
         <StatusBadge status={row.status} />
         <span className="text-[17px] font-bold">{formatPhone(row.phone)}</span>
       </p>
-      <div className="mt-3 hidden gap-2 sm:flex">{buttons}</div>
+      <div className="mt-3 hidden gap-2 sm:flex lg:mt-1 lg:ml-auto">{buttons}</div>
+      </div>
       {/* 휴대폰: 화면 아래 고정. 입력 중(키보드 열림)에는 감춘다 */}
       <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-line bg-white px-4 py-1.5 in-[.keyboard-open]:hidden sm:hidden" style={{ paddingBottom: "calc(0.375rem + env(safe-area-inset-bottom))" }}>
         {buttons}
       </div>
 
+      {/* PC(1024px 이상): 왼쪽은 읽는 곳, 오른쪽은 답하는 곳 */}
+      <div className="lg:grid lg:grid-cols-[42fr_58fr] lg:items-start lg:gap-6">
+      <div className="min-w-0">
       {q.items.length > 0 && (
         <section className={card}>
           <h2 className={heading}>요청 제품</h2>
@@ -92,6 +98,8 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
         </ul>
       )}
 
+      </div>
+      <div className="min-w-0">
       <ReplyDraft key={row.request_no} no={row.request_no} status={row.status} name={row.name} phone={row.phone} email={row.email} />
 
       <section className={card}>
@@ -108,6 +116,8 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
           ))}
         </div>
       </section>
+      </div>
+      </div>
       {row.status === "new" && <MarkRead no={row.request_no} />}
     </>
   );
