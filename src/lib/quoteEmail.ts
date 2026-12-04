@@ -19,7 +19,7 @@ const label = (list: readonly { value: string; label: string }[], v: string) => 
 const phoneDisplay = (p: string) =>
   p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
 
-function itemLine(it: QuoteInput["items"][number]) {
+export function itemLine(it: QuoteInput["items"][number]) {
   const spans = it.width && it.bays ? splitBays(it.width, it.bays, it.product ?? "") : [];
   const parts = [
     products.find((p) => p.slug === it.product)?.name ?? "제품 미정",

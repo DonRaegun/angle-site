@@ -4,17 +4,19 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getQuote, photoUrls, toQuote } from "@/lib/admin";
 import { statuses, statusLabels } from "@/lib/adminStatus";
-import { buildQuoteEmail } from "@/lib/quoteEmail";
+import { buildQuoteEmail, itemLine } from "@/lib/quoteEmail";
+import { formatPhone } from "@/lib/quote";
 import { changeStatus } from "../actions";
 import { MarkRead } from "../MarkRead";
 import { ReplyDraft } from "../ReplyDraft";
+import { StatusBadge } from "../StatusBadge";
 
 export const metadata: Metadata = { title: "문의 내용", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default function QuoteDetailPage({ params }: PageProps<"/admin/[no]">) {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-[720px] px-4 py-4 sm:px-6">
       <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록</Link>
       <Suspense fallback={<p className="mt-4">불러오는 중…</p>}>
         <Detail params={params} />
@@ -27,29 +29,55 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
   const row = await getQuote((await params).no); // 로그인 확인은 getQuote 안에서
   if (!row) notFound();
   const q = toQuote(row);
-  // 알림 메일과 같은 정리 (첫 안내 두 줄은 뺀다)
-  const summary = buildQuoteEmail(q, row.request_no, row.photo_paths.length).text.split("\n").slice(1).join("\n");
+  // 알림 메일의 "이름: 값" 줄만 쓴다 (제품과 남긴 말씀은 따로 보여 준다)
+  const info = buildQuoteEmail({ ...q, items: [], message: "" }, row.request_no, row.photo_paths.length).text.split("\n").slice(1);
   const photos = await photoUrls(row.photo_paths);
+  const card = "mt-3 rounded border border-line bg-white p-4 break-words";
+  const heading = "text-[17px] font-extrabold";
+  const call = "flex min-h-13 items-center justify-center rounded border border-navy px-6 font-bold";
+  const buttons = (
+    <>
+      <a href={`tel:${row.phone}`} className={`${call} bg-navy text-white`}>전화 걸기</a>
+      <a href={`sms:${row.phone}`} className={`${call} bg-white text-navy`}>문자 보내기</a>
+    </>
+  );
   return (
     <>
-      <h1 className="mt-2 text-2xl font-extrabold">{row.name} 님 문의</h1>
-      <a href={`tel:${row.phone}`} className="mt-4 inline-flex min-h-12 items-center rounded bg-navy px-6 font-bold text-white">전화 걸기</a>
-
-      <h2 className="mt-8 font-extrabold">처리 상태</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {statuses.filter((s) => s !== "new").map((s) => (
-          <form key={s} action={changeStatus}>
-            <input type="hidden" name="no" value={row.request_no} />
-            <input type="hidden" name="status" value={s} />
-            <button aria-pressed={row.status === s} className="min-h-11 rounded border border-navy px-4 font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">
-              {statusLabels[s]}
-            </button>
-          </form>
-        ))}
+      <h1 className="mt-1 text-2xl font-extrabold">{row.name} 님 문의</h1>
+      <p className="mt-2 flex flex-wrap items-center gap-2">
+        <StatusBadge status={row.status} />
+        <span className="text-[17px] font-bold">{formatPhone(row.phone)}</span>
+      </p>
+      <div className="mt-3 hidden gap-2 sm:flex">{buttons}</div>
+      {/* 휴대폰: 화면 아래 고정. 입력 중(키보드 열림)에는 감춘다 */}
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-line bg-white px-4 py-1.5 in-[.keyboard-open]:hidden sm:hidden" style={{ paddingBottom: "calc(0.375rem + env(safe-area-inset-bottom))" }}>
+        {buttons}
       </div>
 
-      <h2 className="mt-8 font-extrabold">문의 내용</h2>
-      <p className="mt-2 border border-line bg-paper p-4 break-words whitespace-pre-wrap">{summary}</p>
+      {q.items.length > 0 && (
+        <section className={card}>
+          <h2 className={heading}>요청 제품</h2>
+          <ol className="mt-2 grid gap-2 font-bold">
+            {q.items.map((it, i) => (
+              <li key={i}>{i + 1}. {itemLine(it)}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {q.message && (
+        <section className={card}>
+          <h2 className={heading}>남긴 말씀</h2>
+          <p className="mt-2 whitespace-pre-wrap">{q.message}</p>
+        </section>
+      )}
+      <section className={card}>
+        <h2 className={heading}>고객·설치 정보</h2>
+        <ul className="mt-2 grid gap-1">
+          {info.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
 
       {photos.length > 0 && (
         <ul className="mt-4 grid grid-cols-3 gap-2">
@@ -65,6 +93,21 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
       )}
 
       <ReplyDraft key={row.request_no} no={row.request_no} status={row.status} name={row.name} phone={row.phone} email={row.email} />
+
+      <section className={card}>
+        <h2 className={heading}>처리 상태</h2>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {statuses.filter((s) => s !== "new").map((s) => (
+            <form key={s} action={changeStatus}>
+              <input type="hidden" name="no" value={row.request_no} />
+              <input type="hidden" name="status" value={s} />
+              <button aria-pressed={row.status === s} className="min-h-12 w-full rounded border border-navy font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">
+                {statusLabels[s]}
+              </button>
+            </form>
+          ))}
+        </div>
+      </section>
       {row.status === "new" && <MarkRead no={row.request_no} />}
     </>
   );

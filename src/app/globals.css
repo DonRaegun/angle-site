@@ -104,3 +104,8 @@ h3 {
     padding-bottom: 0;
   }
 }
+
+/* 관리 화면(/admin)에서는 손님용 머리글·바닥글을 감춘다 */
+body:has([data-admin]) > :is(header, footer) {
+  display: none;
+}

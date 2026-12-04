@@ -39,8 +39,8 @@ export function ReplyDraft({ no, status, name, phone, email }: { no: string; sta
   };
 
   return (
-    <section className="mt-8 grid gap-3">
-      <h2 className="font-extrabold">견적 답장</h2>
+    <section className="mt-3 grid gap-3 rounded border border-line bg-white p-4">
+      <h2 className="text-[17px] font-extrabold">견적 답장</h2>
       <label className="grid gap-1 font-bold">
         품목·크기
         <textarea value={item} onChange={(e) => setItem(e.target.value)} rows={3} placeholder="조립식앵글 1200×450×1800, 4단 1개" className={`${field} py-2`} />
