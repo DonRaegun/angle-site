@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { logIn, logOut, setStatus } from "@/lib/admin";
+import { deleteQuote, logIn, logOut, setStatus } from "@/lib/admin";
 
 export async function login(formData: FormData) {
   const ok = await logIn(String(formData.get("password") ?? ""));
@@ -24,4 +24,10 @@ export async function changeStatus(formData: FormData) {
 export async function markRead(no: string) {
   await setStatus(no, "read", "new");
   revalidatePath("/admin");
+}
+
+export async function removeQuote(formData: FormData) {
+  await deleteQuote(String(formData.get("no")));
+  revalidatePath("/admin");
+  redirect("/admin");
 }

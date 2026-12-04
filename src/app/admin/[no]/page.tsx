@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getQuote, photoUrls, toQuote } from "@/lib/admin";
-import { statuses, statusLabels } from "@/lib/adminStatus";
+import { canDelete, statuses, statusLabels } from "@/lib/adminStatus";
 import { buildQuoteEmail, itemLine } from "@/lib/quoteEmail";
 import { formatPhone } from "@/lib/quote";
-import { changeStatus } from "../actions";
+import { changeStatus, removeQuote } from "../actions";
 import { MarkRead } from "../MarkRead";
 import { ReplyDraft } from "../ReplyDraft";
 import { StatusBadge } from "../StatusBadge";
@@ -117,6 +117,20 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
           ))}
         </div>
       </section>
+      {(row.status === "done" || row.status === "canceled") &&
+        (canDelete(row.status, row.created_at) ? (
+          // 두 번 눌러야 지워진다
+          <details className={card}>
+            <summary className="min-h-11 cursor-pointer content-center font-bold text-accent">이 문의 삭제</summary>
+            <p className="mt-2">문의 내용과 첨부 사진이 완전히 지워지며 되돌릴 수 없습니다. 남길 내용은 먼저 엑셀 파일로 받아 주세요.</p>
+            <form action={removeQuote} className="mt-3">
+              <input type="hidden" name="no" value={row.request_no} />
+              <SubmitButton className="min-h-12 w-full rounded bg-accent font-bold text-white">삭제하기</SubmitButton>
+            </form>
+          </details>
+        ) : (
+          <p className="mt-3 text-sm text-muted">삭제는 접수한 다음 날부터 할 수 있습니다.</p>
+        ))}
       </div>
       </div>
       {row.status === "new" && <MarkRead no={row.request_no} />}

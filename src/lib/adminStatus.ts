@@ -22,3 +22,9 @@ export function age(iso: string, now = Date.now()) {
   const days = day(now) - day(Date.parse(iso));
   return days > 0 ? `${days}일 지남` : "오늘 접수";
 }
+
+/** 삭제는 끝난 문의만. 접수 당일 문의는 지우지 않는다:
+ *  접수번호가 "오늘 건수+1"이라 오늘 것을 지우면 번호가 겹쳐 새 접수가 저장되지 않는다 */
+export function canDelete(status: string, createdAt: string, now = Date.now()) {
+  return closed(status) && age(createdAt, now) !== "오늘 접수";
+}

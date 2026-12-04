@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { makeToken, MIN_PASSWORD, SESSION_DAYS, samePassword, validToken } from "./adminSession";
 import type { QuoteInput } from "./quote";
 import { db, storeConfigured } from "./quoteStore";
-import { statuses, type Status } from "./adminStatus";
+import { canDelete, statuses, type Status } from "./adminStatus";
 
 const COOKIE = "admin_session";
 // 비밀번호나 서버 비밀키를 바꾸면 기존 로그인은 모두 풀린다
@@ -105,4 +105,23 @@ export async function setStatus(no: string, status: string, from?: Status) {
     body: JSON.stringify({ status }),
   });
   if (!res.ok) throw new Error(`상태 저장 실패 ${res.status} ${await res.text()}`);
+}
+
+/** 첨부 사진을 먼저 지우고 문의를 지운다 (사진 삭제가 실패하면 문의를 남겨 다시 시도할 수 있게) */
+export async function deleteQuote(no: string) {
+  const row = await getQuote(no); // 로그인 확인은 getQuote 안에서
+  if (!row || !canDelete(row.status, row.created_at)) return;
+  if (row.photo_paths.length) {
+    const res = await db("/storage/v1/object/quote-photos", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: row.photo_paths }),
+    });
+    if (!res.ok) throw new Error(`사진 삭제 실패 ${res.status} ${await res.text()}`);
+  }
+  const res = await db(`/rest/v1/quote_requests?request_no=eq.${no}&status=in.(done,canceled)`, {
+    method: "DELETE",
+    headers: { Prefer: "return=minimal" },
+  });
+  if (!res.ok) throw new Error(`문의 삭제 실패 ${res.status} ${await res.text()}`);
 }
