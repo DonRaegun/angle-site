@@ -4,6 +4,7 @@ import { useState } from "react";
 import { business } from "@/content/business";
 import { formatPhone } from "@/lib/quote";
 import { changeStatus } from "./actions";
+import { SubmitButton } from "./SubmitButton";
 
 const won = (v: string) => Number(v.replace(/\D/g, ""));
 const field = "min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3";
@@ -72,7 +73,7 @@ export function ReplyDraft({ no, status, name, phone, email }: { no: string; sta
           <input type="hidden" name="no" value={no} />
           <input type="hidden" name="status" value="sent" />
           <p>보내셨으면 눌러 주세요.</p>
-          <button className="min-h-12 rounded bg-navy px-4 font-bold text-white">견적 보냄으로 표시</button>
+          <SubmitButton className="min-h-12 rounded bg-navy px-4 font-bold text-white">견적 보냄으로 표시</SubmitButton>
         </form>
       )}
     </section>

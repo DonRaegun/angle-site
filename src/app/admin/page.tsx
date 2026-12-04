@@ -5,6 +5,7 @@ import { adminConfigured, isAdmin, listQuotes } from "@/lib/admin";
 import { age, statuses, views, type Status } from "@/lib/adminStatus";
 import { inquiryTypes } from "@/lib/quote";
 import { login, logout } from "./actions";
+import { ExcelDownload } from "./ExcelDownload";
 import { StatusBadge } from "./StatusBadge";
 
 export const metadata: Metadata = { title: "문의 관리", robots: { index: false, follow: false } };
@@ -55,6 +56,11 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           </Link>
         ))}
       </nav>
+      {all.length > 0 && (
+        <div className="mt-4">
+          <ExcelDownload />
+        </div>
+      )}
       {list.length === 0 && (
         <p className="mt-6 text-muted">
           {all.length === 0 ? "접수된 문의가 아직 있지 않습니다." : current.key === "open" ? "처리할 문의를 모두 마쳤습니다." : `${current.label} 문의는 0건입니다.`}
@@ -79,16 +85,9 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        {/* Link가 아닌 a: 파일 내려받기 */}
-        <a href="/admin/export" download className="inline-flex min-h-12 items-center rounded border border-navy bg-white px-4 font-bold text-navy">
-          엑셀 파일 내려받기
-        </a>
-        <form action={logout}>
-          <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
-        </form>
-      </div>
-      <p className="mt-2 text-sm text-muted">문의 전체를 저장합니다. 손님 연락처가 들어 있으니 가게 PC에 보관해 주세요.</p>
+      <form action={logout} className="mt-4 text-right">
+        <button className="min-h-11 px-2 text-muted underline">로그아웃</button>
+      </form>
     </>
   );
 }

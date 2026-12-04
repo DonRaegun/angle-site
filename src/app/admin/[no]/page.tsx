@@ -10,6 +10,7 @@ import { changeStatus } from "../actions";
 import { MarkRead } from "../MarkRead";
 import { ReplyDraft } from "../ReplyDraft";
 import { StatusBadge } from "../StatusBadge";
+import { SubmitButton } from "../SubmitButton";
 
 export const metadata: Metadata = { title: "문의 내용", robots: { index: false, follow: false } };
 export const instant = false;
@@ -109,9 +110,9 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
             <form key={s} action={changeStatus}>
               <input type="hidden" name="no" value={row.request_no} />
               <input type="hidden" name="status" value={s} />
-              <button aria-pressed={row.status === s} className="min-h-12 w-full rounded border border-navy font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">
+              <SubmitButton aria-pressed={row.status === s} className="min-h-12 w-full rounded border border-navy font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white">
                 {statusLabels[s]}
-              </button>
+              </SubmitButton>
             </form>
           ))}
         </div>
