@@ -1,7 +1,7 @@
 "use client";
 
 // 메인 배너 — 디자인·그림은 ChatGPT가 시안 이미지를 바탕으로 작성한 코드를 이 프로젝트에 맞게 옮긴 것.
-// 선반·결합부 이미지는 생성한 제품 예시 이미지이며 실제 제품 사진·도면이 아니다.
+// 결합부 확대는 실제 사진, 선반은 생성한 예시 이미지. 도면이 아니다.
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
@@ -215,7 +215,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
           {slide.desc}
         </span>
         <span className="mt-2 block text-[11px] text-[#d3d9df]">
-          제품 예시 이미지 · 실제 제품과 다를 수 있음
+          확대는 실제 사진 · 선반은 예시 이미지
         </span>
       </span>
     </Link>
@@ -229,8 +229,8 @@ function JointImage({ bolt }: { bolt: boolean }) {
       src={img.joint[`${bolt}`]}
       alt={
         bolt
-          ? "조립식앵글 볼트·너트 체결부 예시 이미지"
-          : "무볼트앵글 전면 끼움 결합부 예시 이미지"
+          ? "조립식앵글 볼트·너트 체결부 (실제 시공 사진)"
+          : "무볼트앵글 전면 끼움 결합부 (실제 제품 사진, 배경 제거)"
       }
       width={900}
       height={675}

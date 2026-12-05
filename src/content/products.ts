@@ -41,7 +41,7 @@ export const products: Product[] = [
     name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
     features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "620은 청회색·백색·아연, 420은 청회색·백색"],
-    image: { src: "/cases/balcony-assembly-angle.webp", alt: "베란다에 설치한 백색 조립식앵글 선반 (실제 시공 사진)" },
+    image: { src: "/cases/office-assembly-angle-620.webp", alt: "실내에 두 줄로 설치한 청회색 조립식앵글 합판 선반 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "앵글 규격", body: "620, 420 두 가지 규격이 있습니다. 숫자는 길이가 아니라 앵글 크기 규격이며, 길이는 필요한 만큼 잘라 드립니다." },
@@ -53,7 +53,7 @@ export const products: Product[] = [
       { title: "보강 부품", body: TBD },
       { title: "활용 사례", body: TBD },
     ],
-    // 사업주 제공 사진 (2026-12-01). 420 청회색은 실물 사진이 없어 사업주가 AI로 만든 예시 이미지(실물 사진 생기면 교체)
+    // 사업주 제공 사진 (2026-12-01). 420 청회색은 실물 사진(2026-12-05)의 배경을 바꾼 것
     variantGroups: [
       {
         title: "620 규격",
@@ -66,11 +66,7 @@ export const products: Product[] = [
       {
         title: "420 규격",
         items: [
-          {
-            label: "청회색",
-            img: { src: "/products/assembly-angle/420-bluegray.webp", alt: "조립식앵글 420 규격 청회색 예시 이미지" },
-            note: "AI로 만든 예시 이미지 · 실제와 다를 수 있음",
-          },
+          { label: "청회색", img: { src: "/products/assembly-angle/420-bluegray.webp", alt: "조립식앵글 420 규격 청회색 (실물 사진, 배경 교체)" } },
           { label: "백색", img: { src: "/products/assembly-angle/420-white.webp", alt: "조립식앵글 420 규격 백색" } },
         ],
       },
@@ -91,16 +87,9 @@ export const products: Product[] = [
       {
         title: "부품 · 백색",
         items: [
-          {
-            label: "기둥 앵글",
-            img: { src: "/products/boltless-angle/post-white.webp", alt: "백색 무볼트앵글 기둥 예시 이미지" },
-            note: "AI로 만든 예시 이미지 · 실제와 다를 수 있음",
-          },
-          {
-            label: "가로·깊이 받침대",
-            img: { src: "/products/boltless-angle/beam-white.webp", alt: "백색 무볼트앵글 가로·깊이 받침대" },
-            note: "예시 사진 · 실제와 다를 수 있음",
-          },
+          { label: "기둥 앵글", img: { src: "/products/boltless-angle/post-white.webp", alt: "백색 무볼트앵글 기둥 (실물 사진 보정)" } },
+          { label: "가로·깊이 받침대", img: { src: "/products/boltless-angle/beam-white.webp", alt: "백색 무볼트앵글 받침대 끝 끼움 부분 (실물 사진 보정)" } },
+          { label: "연결대", img: { src: "/products/boltless-angle/tie-white.webp", alt: "백색 무볼트앵글 연결대 (실제 제품 사진, 배경만 교체)" } },
         ],
       },
     ],

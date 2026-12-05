@@ -31,6 +31,21 @@ const real = (c: Omit<InstallationCase, "region" | "spec" | "work" | "date" | "i
 
 // 등록일이 같으면 이 순서대로 보인다 — 메인 첫 3건이 창고·가정·다른 종류로 섞이게 배치
 export const cases: InstallationCase[] = [
+  {
+    ...real({
+      slug: "office-assembly-angle-620",
+      title: "청회색 조립식앵글 620 합판 선반 설치",
+      product: "assembly-angle",
+      kind: "조립식앵글",
+      purpose: "사무실",
+      images: [
+        { src: "/cases/office-assembly-angle-620.webp", alt: "실내에 두 줄로 설치한 청회색 조립식앵글 3단 합판 선반" },
+        { src: "/cases/office-assembly-angle-620-room.webp", alt: "벽면을 따라 청회색 조립식앵글 선반을 둘러 설치한 실내" },
+        { src: "/cases/office-assembly-angle-620-side.webp", alt: "청회색 조립식앵글 선반의 기둥과 합판 선반 근접 모습" },
+      ],
+    }),
+    date: "2026-12-05",
+  },
   real({
     slug: "cold-storage-pallet-rack",
     title: "저온창고 파레트랙 설치",
