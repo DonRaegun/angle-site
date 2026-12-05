@@ -1,7 +1,7 @@
 "use client";
 
 // 메인 배너 — 디자인·그림은 ChatGPT가 시안 이미지를 바탕으로 작성한 코드를 이 프로젝트에 맞게 옮긴 것.
-// 결합부 확대는 실제 사진, 선반은 생성한 예시 이미지. 도면이 아니다.
+// 결합부 확대는 실제 사진, 선반은 예시 이미지(조립식은 코드로 그림, 무볼트는 AI 생성). 도면이 아니다.
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
@@ -48,10 +48,10 @@ const img = {
 // L: 왼쪽(먼 쪽) 기둥, FR: 앞 오른쪽(가까운) 기둥, BR: 뒤 오른쪽 기둥, joint: 확대 카드가 보여 주는 결합 위치
 const rackGeo = {
   true: {
-    L: { x: 12.4, top: 15.4, bottom: 137.9 },
-    FR: { x: 80.3, bottom: 145.8 },
-    BR: { x: 87.6, bottom: 135.4 },
-    joint: [77.6, 16.5], // 맨 위 앞 모서리(삼각 보강판·볼트)
+    L: { x: 14.8, top: 7.9, bottom: 133.8 },
+    FR: { x: 68.7, bottom: 145.5 },
+    BR: { x: 85.3, bottom: 136.5 },
+    joint: [68.8, 6.7], // 맨 위 앞 모서리(삼각 보강판·볼트)
   },
   false: {
     L: { x: 3.9, top: 28.3, bottom: 138.5 },
