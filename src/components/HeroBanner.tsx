@@ -48,10 +48,10 @@ const img = {
 // L: 왼쪽(먼 쪽) 기둥, FR: 앞 오른쪽(가까운) 기둥, BR: 뒤 오른쪽 기둥, joint: 확대 카드가 보여 주는 결합 위치
 const rackGeo = {
   true: {
-    L: { x: 14.8, top: 7.9, bottom: 133.8 },
-    FR: { x: 68.7, bottom: 145.5 },
-    BR: { x: 85.3, bottom: 136.5 },
-    joint: [68.8, 6.7], // 맨 위 앞 모서리(삼각 보강판·볼트)
+    L: { x: 8.6, top: 5.9, bottom: 134.1 },
+    FR: { x: 70.4, bottom: 146.1 },
+    BR: { x: 91.7, bottom: 132.5 },
+    joint: [70.4, 8.5], // 맨 위 앞 모서리(삼각 보강판·볼트)
   },
   false: {
     L: { x: 3.9, top: 28.3, bottom: 138.5 },
