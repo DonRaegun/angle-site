@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 type Filter = { product?: string; purpose?: string };
 
-const PER_PAGE = 6; // 넓은 화면 3열 × 2줄
+const PER_PAGE = 8; // 1280px 이상 4열 × 2줄, 그보다 좁은 화면은 3열·2열(마지막 줄이 비는 건 감수)
 
 /** 필터를 유지한 목록 주소. page가 1이면 생략 */
 function listHref(f: Filter, page = 1) {
@@ -100,7 +100,7 @@ function Results({ current, page: wanted }: { current: Filter; page: number }) {
         {list.length}건{pages > 1 && ` · ${page}/${pages}쪽`}
       </p>
       <div className="pt-4 pb-16 lg:pb-24">
-        <CaseList items={items} />
+        <CaseList items={items} dense />
         {pages > 1 && <Pager current={current} page={page} pages={pages} />}
       </div>
     </>

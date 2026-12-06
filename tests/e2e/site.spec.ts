@@ -171,11 +171,11 @@ test("없는 제품 주소는 찾을 수 없음 + noindex", async ({ page }) => 
 test("시공사례 쪽 나누기: 6건씩, 필터는 유지", async ({ page }) => {
   await page.goto("/cases");
   const pager = page.getByRole("navigation", { name: "시공사례 쪽 번호" });
-  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(6);
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(8);
   await pager.getByRole("link", { name: "2쪽" }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(pager.getByRole("link", { name: "2쪽" })).toHaveAttribute("aria-current", "page");
-  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(2); // 전체 8건 = 6 + 2
+  await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(7); // 전체 15건 = 8 + 7
 
   // 필터를 바꾸면 1쪽부터, 결과가 한 쪽이면 쪽 번호 없음
   await page.goto("/cases?purpose=가정&page=5");
