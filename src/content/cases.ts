@@ -111,6 +111,61 @@ export const cases: InstallationCase[] = [
     purpose: "기타",
     images: [{ src: "/cases/boltless-angle-lineup.webp", alt: "합판 선반을 끼운 백색 무볼트앵글 선반 여러 대" }],
   }),
+  // 추가 사진(바퀴 달린 랙·경량랙·중량랙·곤돌라). 지역·규격·작업 내용은 확인 전
+  real({
+    slug: "wheeled-rack",
+    title: "바퀴 달린 이동식 랙 설치",
+    product: null,
+    kind: "이동식 랙",
+    purpose: "창고",
+    images: [
+      { src: "/cases/wheeled-rack.webp", alt: "하단에 바퀴를 단 백색 5단 이동식 랙을 이어 붙여 놓은 모습" },
+      { src: "/cases/wheeled-rack-hall.webp", alt: "넓은 보관 공간에 줄지어 놓은 백색 랙과 바퀴 달린 랙" },
+    ],
+  }),
+  real({
+    slug: "light-rack-warehouse",
+    title: "창고 경량랙 설치",
+    product: "light-rack",
+    kind: "경량랙",
+    purpose: "창고",
+    images: [{ src: "/cases/light-rack-warehouse.webp", alt: "블록 벽 창고에 이어 설치한 백색 경량랙 4단 선반" }],
+  }),
+  real({
+    slug: "light-rack-office",
+    title: "사무 공간 경량랙 설치",
+    product: "light-rack",
+    kind: "경량랙",
+    purpose: "사무실",
+    images: [{ src: "/cases/light-rack-office.webp", alt: "실내 보관 공간에 줄지어 설치한 백색 경량랙 선반" }],
+  }),
+  real({
+    slug: "light-rack-room",
+    title: "실내 보관실 경량랙 설치",
+    product: "light-rack",
+    kind: "경량랙",
+    purpose: "사무실",
+    images: [{ src: "/cases/light-rack-room.webp", alt: "실내 벽면을 따라 5대를 이어 설치한 백색 경량랙 6단 선반" }],
+  }),
+  real({
+    slug: "heavy-rack-office",
+    title: "사무실 중량랙 설치",
+    product: "heavy-rack",
+    kind: "중량랙",
+    purpose: "사무실",
+    images: [{ src: "/cases/heavy-rack-office.webp", alt: "사무실 바닥에 3대를 이어 설치한 백색 중량랙 4단 선반" }],
+  }),
+  real({
+    slug: "gondola-shelves",
+    title: "매장 곤돌라 선반 설치",
+    product: null,
+    kind: "곤돌라 선반",
+    purpose: "매장",
+    images: [
+      { src: "/cases/gondola-shelves.webp", alt: "매장 통로 양쪽에 설치한 망 뒷판 곤돌라 선반" },
+      { src: "/cases/gondola-shelves-window.webp", alt: "창가 벽을 따라 설치한 망 뒷판 곤돌라 선반" },
+    ],
+  }),
 ];
 
 export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug);

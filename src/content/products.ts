@@ -109,6 +109,7 @@ export const products: Product[] = [
     name: "경량랙",
     summary: "기둥 프레임과 빔으로 구성된 랙. 독립형과 연결형으로 구성할 수 있습니다.",
     features: ["기둥 프레임과 빔 구조", "독립형·연결형 구성", "창고·매장 보관"],
+    image: { src: "/cases/light-rack-office.webp", alt: "실내 보관 공간에 줄지어 설치한 백색 경량랙 선반 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "독립형·연결형", body: "한 대만 쓰는 독립형과 옆으로 이어 붙이는 연결형이 있습니다. 연결 방식은 " + TBD },
@@ -126,6 +127,7 @@ export const products: Product[] = [
     name: "중량랙",
     summary: "무거운 물품 보관용 랙. 기둥·빔·보강 구조로 구성되며 독립형과 연결형이 있습니다.",
     features: ["무거운 물품 보관용", "기둥·빔·보강 구조", "독립형·연결형 구성"],
+    image: { src: "/cases/heavy-rack-office.webp", alt: "사무실 바닥에 3대를 이어 설치한 백색 중량랙 4단 선반 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "독립형·연결형", body: TBD },
