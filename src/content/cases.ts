@@ -114,9 +114,9 @@ export const cases: InstallationCase[] = [
   // 추가 사진(바퀴 달린 랙·경량랙·중량랙·곤돌라). 지역·규격·작업 내용은 확인 전
   real({
     slug: "wheeled-rack",
-    title: "바퀴 달린 이동식 랙 설치",
-    product: null,
-    kind: "이동식 랙",
+    title: "바퀴 달린 이동식 경량랙 설치",
+    product: "light-rack",
+    kind: "경량랙",
     purpose: "창고",
     images: [
       { src: "/cases/wheeled-rack.webp", alt: "하단에 바퀴를 단 백색 5단 이동식 랙을 이어 붙여 놓은 모습" },

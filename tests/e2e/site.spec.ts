@@ -168,7 +168,7 @@ test("없는 제품 주소는 찾을 수 없음 + noindex", async ({ page }) => 
   await expect(page.getByText(/could not be found|찾을 수 없/)).toBeVisible();
 });
 
-test("시공사례 쪽 나누기: 6건씩, 필터는 유지", async ({ page }) => {
+test("시공사례 쪽 나누기: 8건씩, 필터는 유지", async ({ page }) => {
   await page.goto("/cases");
   const pager = page.getByRole("navigation", { name: "시공사례 쪽 번호" });
   await expect(page.locator("main li a[href^='/cases/']")).toHaveCount(8);
