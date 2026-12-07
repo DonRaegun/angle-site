@@ -270,7 +270,7 @@ type Surface = {
   endU: Point;
   endV: Point;
   color: RGB;
-  finish?: "slots" | "post" | "brace" | "ply" | "keyhole";
+  finish?: "slots" | "post" | "brace" | "ply" | "keyhole" | "holes" | "boltholes";
   alongU?: boolean;
 };
 
@@ -303,7 +303,7 @@ function addBox(
   low: Point,
   high: Point,
   material: RGB,
-  perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" },
+  perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" | "holes" | "boltholes" },
   plywood = false,
 ) {
   for (const normal of axes) {
@@ -328,31 +328,19 @@ function addBox(
 
 // 무볼트앵글 (가게 제품 사진 기준): 백색 ㄱ자 타공 기둥, 선반마다 네 면을 두르는 백색 받침대, 그 안에 합판.
 // 연결형은 중간 기둥을 함께 쓰고 연결대를 건다 (사업주 확인 2026-12-03). 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
-// 경량·중량랙 (사업주 제공 제품 사진 2026-12-07): 백색 ㄱ자 기둥이 바깥, 그 안에 테두리를 접은 철판 선반. 치수는 그림용 값
-const frames = {
-  "boltless-angle": { flange: 38, rim: 55, ply: 18, plywood: true, postOut: false },
-  "light-rack": { flange: 40, rim: 35, ply: 2, plywood: false, postOut: true },
-  "heavy-rack": { flange: 55, rim: 60, ply: 3, plywood: false, postOut: true },
-} as const;
-type FrameProduct = keyof typeof frames;
-
-function frameScene(size: Dimensions, product: FrameProduct) {
-  const frame = frames[product];
+function boltlessScene(size: Dimensions) {
   const { width, depth, height, tiers, bays } = size;
-  const spans = splitBays(width, bays, product);
+  const spans = splitBays(width, bays, "boltless-angle");
   const xs = spans.reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
   const bayWidth = Math.min(...spans); // 부재 크기는 가장 좁은 칸에 맞춘다
   const spacing = tiers === 1 ? height : shelfLevels(size)[1];
-  const flange = Math.min(frame.flange, bayWidth * 0.2, depth * 0.2);
+  const flange = Math.min(38, bayWidth * 0.2, depth * 0.2);
   const gauge = Math.min(2, flange / 4);
-  const rim = Math.min(frame.rim, spacing * 0.4);
-  const ply = Math.min(frame.ply, spacing * 0.2);
+  const rim = Math.min(55, spacing * 0.4);
+  const ply = Math.min(18, spacing * 0.2);
   const gap = Math.min(80, height * 0.05);
   const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim - ply) * i) / (tiers - 1)));
   const steel: RGB = [232, 236, 240]; // 밝은 배경에서도 윤곽이 보이도록 흰색보다 살짝 어둡게
-  // 무볼트는 받침대가 기둥 바깥, 랙은 기둥이 선반 바깥
-  const shelfIn = frame.postOut ? gauge : 0;
-  const postIn = frame.postOut ? 0 : gauge;
   const faces: Surface[] = [];
   const box = addBox.bind(null, faces);
 
@@ -362,24 +350,26 @@ function frameScene(size: Dimensions, product: FrameProduct) {
     const last = bay === bays - 1; // 오른쪽 기둥과 깊이 받침대는 마지막 칸만 (나머지는 다음 칸 것을 함께 쓴다)
 
     for (const y of levels) {
-      // 선반판은 받침대 위에 얹혀 옆면(두께)이 보인다
-      box([left + shelfIn, y, shelfIn], [right - shelfIn, y + ply, depth - shelfIn], frame.plywood ? plywoodFace : steel, undefined, frame.plywood);
+      // 합판은 받침대 위에 얹혀 옆면(두께)이 보인다
+      box([left, y, 0], [right, y + ply, depth], plywoodFace, undefined, true);
       const under = y + ply;
-      for (const z of [shelfIn, depth - shelfIn - gauge]) box([left + shelfIn, under, z], [right - shelfIn, under + rim, z + gauge], steel);
-      for (const x of last ? [left + shelfIn, right - shelfIn - gauge] : [left + shelfIn]) box([x, under, shelfIn + gauge], [x + gauge, under + rim, depth - shelfIn - gauge], steel);
+      // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
+      for (const z of [0, depth - gauge]) box([left, under, z], [right, under + rim, z + gauge], steel);
+      for (const x of last ? [left, right - gauge] : [left]) box([x, under, gauge], [x + gauge, under + rim, depth - gauge], steel);
     }
 
-    for (const [x, dx] of last ? [[left + postIn, 1], [right - postIn, -1]] : [[left + postIn, 1]]) {
-      for (const [z, dz] of [[postIn, 1], [depth - postIn, -1]]) {
+    // 기둥은 받침대 바로 안쪽
+    for (const [x, dx] of last ? [[left + gauge, 1], [right - gauge, -1]] : [[left + gauge, 1]]) {
+      for (const [z, dz] of [[gauge, 1], [depth - gauge, -1]]) {
         box(
           [Math.min(x, x + dx * flange), 0, Math.min(z, z + dz * gauge)],
           [Math.max(x, x + dx * flange), height, Math.max(z, z + dz * gauge)],
-          steel, { normal: 2, along: 1, finish: frame.plywood ? "keyhole" : "slots" },
+          steel, { normal: 2, along: 1, finish: "keyhole" },
         );
         box(
           [Math.min(x, x + dx * gauge), 0, Math.min(z + dz * gauge, z + dz * flange)],
           [Math.max(x, x + dx * gauge), height, Math.max(z + dz * gauge, z + dz * flange)],
-          steel, { normal: 0, along: 1, finish: frame.plywood ? "keyhole" : "slots" },
+          steel, { normal: 0, along: 1, finish: "keyhole" },
         );
       }
     }
@@ -387,6 +377,197 @@ function frameScene(size: Dimensions, product: FrameProduct) {
 
   // joints: 받침대가 걸린 높이. 부품이 끼워져 있어 이 구간의 구멍은 보이지 않는다
   return { faces, spacing, tiers, ply, rim: ply + rim, joints: levels };
+}
+
+// 경량·중량랙 (사업주 제공 제품 사진 2026-12-07): 네 모서리에 백색 ㄱ자 기둥(면마다 구멍 2개씩), 기둥 밑에 받침판, 철판 선반.
+// 경량랙 (사업주 확인): 앞에서 보면 口자 — 앞뒤 가로대는 맨 위·아래 단만, 기둥 사이에 앞면을 맞춰 들어가고
+// 그 아래 안쪽으로 가로 빔이 있다. 옆에서 보면 目자 — 옆 받침대가 모든 단에 있어 가운데 단은 판만 끼운다. 기둥은 맨 위 판보다 조금 위로 나온다.
+// 중량랙: 모든 단에 빔. 뒤 기둥은 아연(은색). 그림 코드는 사진 7장을 보고 GPT가 작성 (2026-12-07), 부재 치수는 그림용 값
+function rackScene(size: Dimensions, heavy: boolean) {
+  const { width, depth, height, tiers, bays } = size;
+  const spans = splitBays(width, bays, heavy ? "heavy-rack" : "light-rack");
+  const edges = [0];
+  for (const span of spans) edges.push(edges[edges.length - 1] + span);
+
+  const nominalLevels = shelfLevels(size);
+  const nominalSpacing = nominalLevels[1] ?? height;
+
+  const flange = Math.min(heavy ? 60 : 44, Math.min(...spans) * 0.2, depth * 0.2); // 그림용 값: 기둥 날개 폭
+  const gauge = Math.min(heavy ? 3 : 2, flange / 8); // 그림용 값: 기둥과 부재의 두께
+  const ply = Math.min(heavy ? 3 : 2, nominalSpacing * 0.08); // 그림용 값: 철판 두께
+  const rim = Math.min(heavy ? 62 : 40, nominalSpacing * 0.27); // 그림용 값: 중량랙 빔 / 경량랙 상하단 테두리 높이
+  const fold = Math.min(13, nominalSpacing * 0.12); // 그림용 값: 경량랙 중간 철판 접힘 높이
+  const middleRail = Math.min(26, nominalSpacing * 0.2); // 그림용 값: 경량랙 중간 옆 받침 높이
+  const bracketLeg = Math.min(20, flange * 0.6); // 그림용 값: 경량랙 받침대(ㄴ자)의 선반 쪽 날개 폭
+  const seat = Math.min(heavy ? 30 : 16, flange / 2); // 그림용 값: 옆 받침에서 철판이 얹히는 폭
+  const recess = Math.min(heavy ? 7 : 12, flange / 3); // 그림용 값: 앞뒤 빔의 안쪽 물림 깊이
+  const middleInset = Math.min(6, flange / 4); // 그림용 값: 경량랙 중간 철판의 앞뒤 들여쓰기
+  const foot = Math.min(heavy ? 9 : 7, height * 0.02); // 그림용 값: 바닥 받침판 두께
+  const footOverhang = 3; // 그림용 값: 바닥 받침판 돌출
+  const floorGap = Math.min(heavy ? 23 : 27, height * 0.04); // 그림용 값: 하단 빔 밑 여유
+  const topY = Math.min(heavy ? 12 : 19, height * 0.025); // 그림용 값: 상단 철판 위 기둥 돌출
+
+  const bottomY = height - foot - floorGap - ply - rim;
+  const spacing = tiers === 1 ? height : (bottomY - topY) / (tiers - 1);
+  const levels = nominalLevels.map((_, i) => topY + i * spacing);
+
+  const white = steelPaint.white;
+  const insetBeam = shade(white, 0.89);
+  const endPlate = shade(white, 0.93);
+  const footPaint = shade(steelPaint.zinc, 0.96);
+  const faces: Surface[] = [];
+  const box = addBox.bind(null, faces);
+  const ends = [false, true];
+
+  // 랙 기둥은 ㄷ자 (사업주 확인 2026-12-07): 옆면(웹)이 바깥, 앞뒤 날개가 선반 쪽으로 열린다.
+  // 칸 경계는 양쪽 칸이 함께 쓰는 기둥 한 개로 그린다.
+  const supports = edges.map((x, i) => {
+    const first = i === 0;
+    const last = i === bays;
+    return {
+      webLo: first ? x : last ? x - gauge : x - gauge / 2,
+      webHi: first ? x + gauge : last ? x : x + gauge / 2,
+      faceLo: first ? x : last ? x - flange : x - flange / 2,
+      faceHi: first ? x + flange : last ? x : x + flange / 2,
+    };
+  });
+
+  for (const { faceLo, faceHi } of supports) {
+    for (const rear of ends) {
+      const paint = heavy && rear ? steelPaint.zinc : white;
+      const faceZ = rear ? depth - gauge : 0;
+      const [sideZ0, sideZ1] = rear ? [depth - flange, depth - gauge] : [gauge, flange];
+
+      box(
+        [faceLo, 0, faceZ], [faceHi, height - foot, faceZ + gauge],
+        // 랙 정면은 맨 위·아래 단을 고정하는 구멍만 있다 (사업주 확인 2026-12-07, 경량·중량 모두). 옆면은 전부 타공
+        paint, { normal: 2, along: 1, finish: "boltholes" },
+      );
+      // ㄷ자: 정면이 등, 좌우 두 날개가 맞은편 기둥 쪽으로 열려 앞뒤 기둥의 열린 곳이 서로 마주 본다 (사업주 확인 2026-12-07)
+      for (const [s0, s1] of [[faceLo, faceLo + gauge], [faceHi - gauge, faceHi]]) {
+        box([s0, 0, sideZ0], [s1, height - foot, sideZ1], paint, { normal: 0, along: 1, finish: "holes" });
+      }
+      box(
+        [Math.max(0, faceLo - footOverhang), height - foot, rear ? depth - flange - footOverhang : 0],
+        [Math.min(width, faceHi + footOverhang), height, rear ? depth : flange + footOverhang],
+        footPaint,
+      );
+    }
+  }
+
+  for (const [i, y] of levels.entries()) {
+    // 경량랙 (참고 사진 2026-12-07): 맨 위·아래는 테두리를 깊게 접은 선반판이 기둥 사이에 들어가 앞에서 口자를 이루고,
+    // 가운데 단은 앞뒤 기둥을 잇는 ㄴ자 받침대 두 개 위에 얇게 접힌 판을 얹는다 (옆에서 目자)
+    if (!heavy) {
+      const framed = i === 0 || i === levels.length - 1;
+      const underside = y + ply;
+      for (let bay = 0; bay < bays; bay++) {
+        const x0 = supports[bay].faceHi;
+        const x1 = supports[bay + 1].faceLo;
+        // ㄴ자 받침대: 끝이 앞뒤 기둥의 열린 ㄷ자 안에 들어가고, 세운 면은 기둥 안쪽 날개 바로 안, 눕힌 날개 위에 판이 얹힌다
+        const railHeight = framed ? rim : middleRail;
+        for (const [a, dir] of [[x0, 1], [x1, -1]]) {
+          const inside = a - dir * gauge; // 기둥 안쪽 날개의 안쪽 면
+          const [v0, v1] = [Math.min(inside, inside - dir * gauge), Math.max(inside, inside - dir * gauge)];
+          const [h0, h1] = [Math.min(inside - dir * gauge, a + dir * bracketLeg), Math.max(inside - dir * gauge, a + dir * bracketLeg)];
+          box([v0, underside, gauge], [v1, underside + railHeight, depth - gauge], insetBeam);
+          box([h0, underside, flange], [h1, underside + gauge, depth - flange], insetBeam);
+        }
+        if (framed) {
+          // 앞뒤 테두리는 기둥 앞면 겉에 대어 끼운다. 기둥 정면 구멍은 좌우 2개씩인데 칸 안쪽 구멍에만 끼우므로
+          // 테두리는 기둥 폭의 가운데에서 끝난다 (사업주 확인 2026-12-07)
+          box([x0, y, 0], [x1, underside, depth], white);
+          const mid = (s: (typeof supports)[number]) => (s.faceLo + s.faceHi) / 2;
+          for (const [z0, z1] of [[-gauge, 0], [depth, depth + gauge]]) box([mid(supports[bay]), y, z0], [mid(supports[bay + 1]), underside + rim, z1], white);
+        } else {
+          box([x0, y - gauge, middleInset], [x1, underside - gauge, depth - middleInset], white);
+          for (const z of [middleInset, depth - middleInset - gauge]) box([x0, underside - gauge, z], [x1, underside - gauge + fold, z + gauge], white);
+        }
+      }
+      continue;
+    }
+    const framed = heavy || i === 0 || i === levels.length - 1;
+    const underside = y + ply;
+    const sideHeight = framed ? rim : middleRail;
+
+    // 옆 받침의 세로 면은 칸 경계마다 하나씩 그리고 양쪽 칸에서 공유한다.
+    for (const { webLo, webHi } of supports) {
+      box(
+        [webLo, underside, flange],
+        [webHi, underside + sideHeight, depth - flange],
+        white,
+      );
+    }
+
+    for (let bay = 0; bay < bays; bay++) {
+      const left = supports[bay];
+      const right = supports[bay + 1];
+      const x0 = left.webHi;
+      const x1 = right.webLo;
+      const clear0 = left.faceHi;
+      const clear1 = right.faceLo;
+      const deckInset = framed ? gauge : middleInset;
+
+      box([x0, y, deckInset], [x1, underside, depth - deckInset], white);
+
+      for (const [seatLo, seatHi] of [[x0, x0 + seat], [x1 - seat, x1]]) {
+        box(
+          [seatLo, underside, flange],
+          [seatHi, underside + gauge, depth - flange],
+          white,
+        );
+        if (heavy) {
+          box(
+            [seatLo, underside + sideHeight - gauge, flange],
+            [seatHi, underside + sideHeight, depth - flange],
+            insetBeam,
+          );
+        }
+      }
+
+      for (const rear of ends) {
+        const endBox = (
+          lo: number, hi: number, y0: number, y1: number,
+          from: number, to: number, color: RGB,
+        ) => {
+          box(
+            [lo, y0, rear ? depth - to : from],
+            [hi, y1, rear ? depth - from : to],
+            color,
+          );
+        };
+
+        if (!framed) {
+          // 경량랙 중간 단의 앞뒤에는 철판을 접은 얇은 테두리만 있다.
+          endBox(x0, x1, underside, underside + fold, deckInset, deckInset + gauge, white);
+          continue;
+        }
+
+        // 철판은 모서리에서 기둥 뒤로 지나가고, 기둥 사이에서는 앞면에 맞춘다.
+        endBox(clear0, clear1, y, underside, 0, gauge, white);
+        if (!heavy) {
+          endBox(clear0, clear1, underside, underside + rim, 0, gauge, white);
+        }
+
+        const beamTop = heavy ? underside : underside + rim;
+        const beamBottom = underside + rim;
+        const beamColor = heavy ? white : insetBeam;
+
+        // 빔의 세로 면과 접힌 위아래 날개. 옆 받침과는 깊이 방향 끝에서 만난다.
+        endBox(x0, x1, beamTop, beamBottom, recess, recess + gauge, beamColor);
+        endBox(x0, x1, beamTop, beamTop + gauge, recess + gauge, flange, beamColor);
+        endBox(x0, x1, beamBottom - gauge, beamBottom, recess + gauge, flange, beamColor);
+
+        // 양쪽 빔 끝은 기둥 날개 뒤까지 들어간다.
+        endBox(x0, clear0, underside, beamBottom, gauge, recess, endPlate);
+        endBox(clear1, x1, underside, beamBottom, gauge, recess, endPlate);
+      }
+    }
+  }
+
+  // joints: 정면 구멍 높이 (맨 위·아래 단 테두리·빔 가운데)
+  const joints = [levels[0], levels[levels.length - 1]].map((y) => y + ply + rim / 2);
+  return { faces, spacing, tiers, ply, rim: ply + rim, joints };
 }
 
 function assemblyScene(size: Dimensions, spec: string, color: string) {
@@ -573,6 +754,8 @@ function drawAssembly(
     const showSlots = (face.finish === "slots" || face.finish === "post") && slotRadius * scale >= 0.55;
     const showBolts = face.finish === "post" && scale * Math.min(6.5, acrossLength * 0.22) >= 0.65;
     const showKeyholes = face.finish === "keyhole" && 6.5 * scale >= 0.55;
+    const showHoles = face.finish === "holes" && 5 * scale >= 0.55;
+    const showBoltholes = face.finish === "boltholes" && 5 * scale >= 0.55;
     const hole = shade(face.color, 0.55);
     const boltRadius = Math.min(6.5, acrossLength * 0.22, scene.rim * 0.32);
     const edgeU = Math.min(0.09, 0.65 * Math.hypot(vx, vy) / Math.abs(determinant));
@@ -631,6 +814,34 @@ function drawAssembly(
           if (!joined && along > 8 && along < alongLength - 8 && (big || dot)) fill = hole;
         }
 
+        if (showBoltholes) {
+          // 판 고정 구멍: 맨 위·아래 단마다 좌우 2개씩 위아래 2줄, 4개 (사업주 확인. 간격·크기는 그림용 값)
+          const along = (face.alongU ? u : v) * alongLength;
+          const across = Math.abs((face.alongU ? v : u) - 0.5) * acrossLength - acrossLength * 0.25;
+          const r = Math.min(2.5, acrossLength * 0.09);
+          const gapY = Math.min(8, scene.rim * 0.25);
+          if (scene.joints.some((j) => [j - gapY, j + gapY].some((c) => (along - c) ** 2 + across ** 2 < r * r))) fill = hole;
+        }
+
+        if (showHoles) {
+          // 랙 기둥 옆면: 가운데 한 줄로 내려오는 구멍 (사업주 확인 2026-12-07). 간격·크기는 그림용 값 (GPT 작성)
+          const along = (face.alongU ? u : v) * alongLength;
+          const across = (face.alongU ? v : u) * acrossLength;
+
+          const pitch = 30; // 그림용 값: 세로 방향 구멍 간격
+          const firstRow = 12; // 그림용 값: 기둥 위에서 첫 구멍 중심까지의 거리
+          const radius = Math.min(2.5, acrossLength * 0.09); // 그림용 값: 구멍 가로 반폭
+          const straightHalf = 1.5; // 그림용 값: 구멍 세로 직선부의 절반
+
+          const row = firstRow + Math.round((along - firstRow) / pitch) * pitch;
+          const dx = Math.abs(across - acrossLength / 2);
+          const dy = Math.max(0, Math.abs(along - row) - straightHalf);
+
+          if (row >= firstRow && row <= alongLength - 9 && dx * dx + dy * dy <= radius * radius) {
+            fill = hole;
+          }
+        }
+
         if (showSlots || showBolts) {
           const along = (face.alongU ? u : v) * alongLength;
           const across = ((face.alongU ? v : u) - 0.5) * acrossLength;
@@ -683,7 +894,10 @@ function AssemblyCanvas({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useMemo(
-    () => (Object.hasOwn(frames, product) ? frameScene(size, product as FrameProduct) : assemblyScene(size, spec, color)),
+    () =>
+      product === "boltless-angle" ? boltlessScene(size)
+      : product === "light-rack" || product === "heavy-rack" ? rackScene(size, product === "heavy-rack")
+      : assemblyScene(size, spec, color),
     [size, spec, color, product],
   );
 
@@ -778,7 +992,7 @@ function ShelfPreview({
     [design.width, design.depth, design.height, design.tiers, design.layout, design.bays],
   );
   const { width, depth, height, tiers, bays } = size;
-  const solid = design.product === "assembly-angle" || Object.hasOwn(frames, design.product); // 입체 그림이 있는 제품
+  const solid = ["assembly-angle", "boltless-angle", "light-rack", "heavy-rack"].includes(design.product); // 입체 그림이 있는 제품
   const yaw = (angle * Math.PI) / 180;
   const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
   const view = useMemo(() => {
