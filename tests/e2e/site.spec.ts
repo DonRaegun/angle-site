@@ -96,8 +96,12 @@ test("하위 메뉴: 클릭한 메뉴는 닫히고 마우스·키보드로 펼�
 });
 
 test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(전송했다고 하지 않음)", async ({ page }) => {
-  await page.goto("/quote?type=install");
-  await expect(page.getByRole("radio", { name: "출장 설치" }).first()).toBeChecked();
+  await page.goto("/quote?type=custom");
+  await expect(page.getByRole("radio", { name: "제작 견적" })).toBeChecked();
+  // 설치 지역은 받는 방법에서 출장 설치를 골라야 보임
+  await expect(page.getByLabel(/^설치 지역/)).toBeHidden();
+  await page.getByRole("radiogroup", { name: /받는 방법/ }).getByRole("radio", { name: "출장 설치" }).check({ force: true });
+  await expect(page.getByLabel(/^설치 지역/)).toBeVisible();
 
   const submit = page.getByRole("button", { name: "견적 문의 보내기" });
   await submit.click();
@@ -116,9 +120,9 @@ test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(
 
   // '기타' 문의면 제품·크기 단계를 숨기고, 다른 유형으로 바꾸면 다시 보임
   const type = page.getByRole("radiogroup", { name: /문의 유형/ });
-  await type.getByRole("radio", { name: "기타" }).check({ force: true });
+  await type.getByRole("radio", { name: "기타 문의" }).check({ force: true });
   await expect(page.getByLabel(/^가로/)).toBeHidden();
-  await type.getByRole("radio", { name: "맞춤 제작" }).check({ force: true });
+  await type.getByRole("radio", { name: "제작 견적" }).check({ force: true });
   await expect(page.getByLabel(/^가로/)).toBeVisible();
 
   // 사업체를 고르면 사업체 전용 칸이 나타남

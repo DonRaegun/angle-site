@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { adminConfigured, isAdmin, listQuotes } from "@/lib/admin";
 import { age, statuses, views, type Status } from "@/lib/adminStatus";
-import { inquiryTypes } from "@/lib/quote";
+import { inquiryTypeLabels } from "@/lib/quote";
 import { login, logout } from "./actions";
 import { Opening } from "./Opening";
 import { Skeleton } from "./Skeleton";
@@ -82,7 +82,7 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
                 {views[0].has(r.status) && <span className="ml-auto text-[15px] font-bold text-navy">{age(r.created_at)}</span>}
               </span>
               <span className="text-[15px] text-muted">
-                {inquiryTypes.find((t) => t.value === r.inquiry_type)?.label} · {when(r.created_at)}
+                {inquiryTypeLabels.find((t) => t.value === r.inquiry_type)?.label} · {when(r.created_at)}
                 <Opening />
               </span>
             </Link>

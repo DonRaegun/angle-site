@@ -63,12 +63,13 @@ export const cases: InstallationCase[] = [
     images: [{ src: "/cases/balcony-assembly-angle.webp", alt: "아파트 베란다 벽 사이에 맞춰 설치한 백색 조립식앵글 4단 선반" }],
   }),
   real({
+    // 경량·중량 구분: 받침대 양끝 체결 구멍 2개 = 경량랙, 3개 = 중량랙 (사진 확대 판독, 2026-12-07)
     slug: "cold-storage-white-rack",
-    title: "저온창고 백색 랙 설치",
-    product: null,
-    kind: "랙",
+    title: "저온창고 백색 중량랙 설치",
+    product: "heavy-rack",
+    kind: "중량랙",
     purpose: "창고",
-    images: [{ src: "/cases/cold-storage-white-rack.webp", alt: "저온창고 벽면을 따라 이어 설치한 백색 랙" }],
+    images: [{ src: "/cases/cold-storage-white-rack.webp", alt: "저온창고 벽면을 따라 이어 설치한 백색 중량랙" }],
   }),
   real({
     slug: "cold-storage-assembly-angle",
@@ -80,11 +81,11 @@ export const cases: InstallationCase[] = [
   }),
   real({
     slug: "white-rack",
-    title: "백색 랙 설치",
-    product: null,
-    kind: "랙",
+    title: "백색 중량랙 설치",
+    product: "heavy-rack",
+    kind: "중량랙",
     purpose: "창고",
-    images: [{ src: "/cases/white-rack.webp", alt: "실내 보관실 벽면에 이어 설치한 백색 3단 랙" }],
+    images: [{ src: "/cases/white-rack.webp", alt: "실내 보관실 벽면에 이어 설치한 백색 3단 중량랙" }],
   }),
   real({
     slug: "storage-room-assembly-angle",
@@ -96,11 +97,11 @@ export const cases: InstallationCase[] = [
   }),
   real({
     slug: "white-steel-rack",
-    title: "백색 철판 선반 랙 설치",
-    product: null,
-    kind: "랙",
+    title: "백색 철판 선반 경량랙 설치",
+    product: "light-rack",
+    kind: "경량랙",
     purpose: "창고",
-    images: [{ src: "/cases/white-steel-rack.webp", alt: "타일 벽 보관 공간에 설치한 백색 철판 선반 5단 랙" }],
+    images: [{ src: "/cases/white-steel-rack.webp", alt: "타일 벽 보관 공간에 설치한 백색 철판 선반 5단 경량랙" }],
   }),
   // 제품 대표 사진과 같은 실물 사진. 지역·용도는 확인 전
   real({

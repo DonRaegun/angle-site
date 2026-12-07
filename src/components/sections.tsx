@@ -69,16 +69,17 @@ export function UseFinder() {
 /** 제품 비교표 — 확인된 사실만. 하중 등 수치는 사업주 확인 후 추가 */
 export function ProductCompare() {
   const rows = [
-    ["조립식앵글", "볼트·너트 체결", "원하는 길이로 절단", "620은 청회색·백색·아연, 420은 청회색·백색"],
-    ["무볼트앵글", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 300~1200mm(100mm 단위)·450mm, 백색"],
-    ["경량랙", "기둥 프레임 + 빔", "독립형·연결형", "—"],
-    ["중량랙", "기둥·빔·보강 구조", "독립형·연결형", "—"],
+    // 어울리는 곳: 위 용도별 찾기와 같은 추정(사업주 확인 필요)
+    ["조립식앵글", "베란다·창고 맞춤 수납", "볼트·너트 체결", "원하는 길이로 절단", "620은 청회색·백색·아연, 420은 청회색·백색"],
+    ["무볼트앵글", "가정·사무실 수납", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 300~1200mm(100mm 단위)·450mm, 백색"],
+    ["경량랙", "매장·사무실 상품·박스 보관", "기둥 프레임 + 빔", "독립형·연결형", "—"],
+    ["중량랙", "공장·창고 무거운 물품 보관", "기둥·빔·보강 구조", "독립형·연결형", "—"],
   ];
-  const heads = ["제품", "결합 방식", "구성", "규격·색상"];
+  const heads = ["제품", "어울리는 곳", "결합 방식", "구성", "규격·색상"];
   return (
     // 휴대폰에서는 옆으로 밀지 않게 제품별로 세로로 쌓는다
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[15px] max-sm:block sm:min-w-[34rem]">
+      <table className="w-full border-collapse text-left text-[15px] max-sm:block sm:min-w-[40rem]">
         <caption className="sr-only">제품 4종 비교</caption>
         <thead className="max-sm:sr-only">
           <tr className="border-b-2 border-navy">

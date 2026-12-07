@@ -1,11 +1,13 @@
 import { assemblyAngle, type ProductSlug } from "../content/products";
 
 // 견적 문의 입력 검사 — 서버(Server Action)에서 반드시 다시 실행한다. 브라우저 검사는 편의용일 뿐.
+// 출장 설치는 '받는 방법'에서 고른다 (문의 유형과 겹치지 않게, 2026-12-07)
 export const inquiryTypes = [
-  { value: "custom", label: "맞춤 제작" },
-  { value: "install", label: "출장 설치" },
-  { value: "other", label: "기타" },
+  { value: "custom", label: "제작 견적" },
+  { value: "other", label: "기타 문의" },
 ] as const;
+// 표시용: 2026-12-07 전에 '출장 설치' 유형으로 접수된 문의도 제작 견적으로 보여 준다
+export const inquiryTypeLabels: readonly { value: string; label: string }[] = [...inquiryTypes, { value: "install", label: "제작 견적" }];
 export const receiveModes = [
   // (2026-12-03) 가게 수령은 직접 조립 / 조립 상태로 구분
   { value: "parts", label: "재단 부품 수령 (직접 조립)" },
@@ -166,7 +168,7 @@ export function validateQuote(
       inquiryType: inquiryType!,
       items,
       receiveMode,
-      region: text("region", 60),
+      region: install ? text("region", 60) : "",
       floor: install ? text("floor", 20) : "",
       elevator: install ? (pick(get("elevator"), elevators) ?? "") : "",
       message: text("message", 2000),

@@ -319,11 +319,13 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
 
       <Fieldset title="받는 방법" note="출장 설치비는 지역·층수·작업 조건에 맞춰 견적에 함께 안내해 드립니다.">
         <Choices name="receiveMode" legend="받는 방법" hideLegend options={receiveModes} value={v("receiveMode")} />
-        <Field label="설치 지역" hint="출장 설치라면 동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
-          <input id="region" name="region" defaultValue={v("region")} className={input} />
-        </Field>
-        {/* 출장 설치를 고른 경우에만: 운반에 필요한 층수·엘리베이터 */}
+        {/* 출장 설치를 고른 경우에만: 설치 지역과 운반에 필요한 층수·엘리베이터 */}
         <div className="hidden gap-4 border-l-4 border-navy bg-paper p-4 group-has-[input[name=receiveMode][value=install]:checked]/form:grid sm:grid-cols-[10rem_1fr] sm:items-end">
+          <div className="sm:col-span-2">
+            <Field label="설치 지역" hint="동네까지만 적어 주세요 (예: 대덕구 오정동)" id="region">
+              <input id="region" name="region" defaultValue={v("region")} className={input} />
+            </Field>
+          </div>
           <Field label="설치 층수" hint="예: 3층, 지하 1층" id="floor">
             <input id="floor" name="floor" defaultValue={v("floor")} className={input} />
           </Field>

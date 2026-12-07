@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import type { Row } from "./admin";
 import { statuses, statusLabels } from "./adminStatus";
-import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypes, receiveModes } from "./quote";
+import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypeLabels, receiveModes } from "./quote";
 import { itemLine } from "./quoteEmail";
 
 const label = (list: readonly { value: string; label: string }[], v: string) => list.find((o) => o.value === v)?.label ?? "";
@@ -17,7 +17,7 @@ const columns: [name: string, width: number, get: (r: Row) => string | number][]
   ["연락처", 15, (r) => formatPhone(r.phone)],
   ["고객 구분", 10, (r) => label(customerTypes, r.customer_type)],
   ["업체명", 16, (r) => r.company],
-  ["문의 유형", 11, (r) => label(inquiryTypes, r.inquiry_type)],
+  ["문의 유형", 11, (r) => label(inquiryTypeLabels, r.inquiry_type)],
   ["제품·크기", 48, (r) => r.items.map(itemLine).join("\n")],
   ["문의 내용", 40, (r) => r.message],
   ["받는 방법", 22, (r) => label(receiveModes, r.receive_mode)],

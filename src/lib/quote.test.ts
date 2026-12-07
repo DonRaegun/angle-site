@@ -121,15 +121,19 @@ describe("validateQuote", () => {
     expect(validateQuote(form({ ...base, email: "abc" }), slugs)).toMatchObject({ ok: true, value: { email: "" } });
   });
 
-  it("층수·엘리베이터는 출장 설치일 때만 받음", () => {
-    const install = validateQuote(form({ ...base, receiveMode: "install", floor: "3층", elevator: "no" }), slugs);
-    expect(install).toMatchObject({ ok: true, value: { floor: "3층", elevator: "no" } });
-    const pickup = validateQuote(form({ ...base, receiveMode: "pickup", floor: "3층", elevator: "no" }), slugs);
-    expect(pickup).toMatchObject({ ok: true, value: { floor: "", elevator: "" } });
+  it("설치 지역·층수·엘리베이터는 출장 설치일 때만 받음", () => {
+    const install = validateQuote(form({ ...base, receiveMode: "install", region: "대덕구", floor: "3층", elevator: "no" }), slugs);
+    expect(install).toMatchObject({ ok: true, value: { region: "대덕구", floor: "3층", elevator: "no" } });
+    const pickup = validateQuote(form({ ...base, receiveMode: "pickup", region: "대덕구", floor: "3층", elevator: "no" }), slugs);
+    expect(pickup).toMatchObject({ ok: true, value: { region: "", floor: "", elevator: "" } });
     expect(validateQuote(form({ ...base, receiveMode: "install", elevator: "maybe" }), slugs)).toMatchObject({
       ok: true,
       value: { elevator: "" },
     });
+  });
+
+  it("문의 유형 '출장 설치'는 더 받지 않음 (받는 방법에서 고름)", () => {
+    expect(validateQuote(form({ ...base, inquiryType: "install" }), slugs)).toMatchObject({ ok: false });
   });
 
   it("목록에 없는 받는 방법은 빈 값으로", () => {

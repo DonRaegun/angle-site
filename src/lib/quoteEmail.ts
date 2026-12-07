@@ -5,7 +5,7 @@ import {
   customerTypes,
   elevators,
   homePlaces,
-  inquiryTypes,
+  inquiryTypeLabels,
   layouts,
   receiveModes,
   type QuoteInput,
@@ -42,7 +42,7 @@ export function buildQuoteEmail(q: QuoteInput, requestNo: string, photoCount: nu
     ["이름", q.name],
     ["연락처", phoneDisplay(q.phone)],
     ["이메일", q.email],
-    ["문의 유형", label(inquiryTypes, q.inquiryType)],
+    ["문의 유형", label(inquiryTypeLabels, q.inquiryType)],
     ["설치 장소", place],
     ["받는 방법", label(receiveModes, q.receiveMode)],
     ["설치 지역", q.region],
@@ -54,7 +54,7 @@ export function buildQuoteEmail(q: QuoteInput, requestNo: string, photoCount: nu
   const shown = rows.filter(([, v]) => v);
   const items = q.items.map(itemLine);
 
-  const subject = `[대한앵글 견적 문의] ${q.name} ${label(inquiryTypes, q.inquiryType)}${place ? ` · ${place}` : ""} (${requestNo})`;
+  const subject = `[대한앵글 견적 문의] ${q.name} ${label(inquiryTypeLabels, q.inquiryType)}${place ? ` · ${place}` : ""} (${requestNo})`;
   const td = 'style="padding:6px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top"';
   const html = `<div style="font-family:'Malgun Gothic',sans-serif;font-size:15px;color:#17202c">
 <p style="font-size:18px;font-weight:700">새 견적 문의가 들어왔습니다</p>

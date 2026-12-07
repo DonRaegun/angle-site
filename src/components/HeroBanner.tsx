@@ -193,14 +193,14 @@ function Rack({ bolt, eager }: { bolt: boolean; eager: boolean }) {
 }
 
 /** 결합부 확대 카드. 좁은 화면에서는 이미지 왼쪽·글 오른쪽 가로형 */
-function JointCard({ slide }: { slide: (typeof slides)[number] }) {
+function JointCard({ slide, eager }: { slide: (typeof slides)[number]; eager: boolean }) {
   return (
     <Link
       href={slide.href}
       className="block rounded-[2px] border border-[#A9B3BE]/70 bg-navy-deep p-2.5 hover:border-white sm:p-[14px] lg:w-full lg:max-w-[300px]"
     >
       <span className="mb-2 block lg:hidden">
-        <JointImage bolt={slide.bolt} />
+        <JointImage bolt={slide.bolt} eager={eager} />
       </span>
       <span className="block">
         <span className="flex flex-wrap items-baseline gap-x-2">
@@ -210,7 +210,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
           <span className="text-[13px] text-[#d3d9df]">| {slide.feature}</span>
         </span>
         <span className="mt-3 hidden lg:block">
-          <JointImage bolt={slide.bolt} />
+          <JointImage bolt={slide.bolt} eager={eager} />
         </span>
         <span className="mt-2 line-clamp-2 hidden break-keep text-[15px] leading-[1.5] sm:block lg:mt-3">
           {slide.desc}
@@ -223,7 +223,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
   );
 }
 
-function JointImage({ bolt }: { bolt: boolean }) {
+function JointImage({ bolt, eager }: { bolt: boolean; eager: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- 정적 webp, Next 이미지 최적화 미사용(D-08)
     <img
@@ -235,7 +235,7 @@ function JointImage({ bolt }: { bolt: boolean }) {
       }
       width={900}
       height={675}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"} // 첫 슬라이드는 첫 화면에 보이므로 바로 불러옴
       className="block aspect-[4/3] w-full rounded-[2px] border border-[#A9B3BE]/50 object-cover"
     />
   );
@@ -327,7 +327,7 @@ export function HeroBanner() {
             철제 앵글·랙 제작
           </h1>
           <p className="mt-5 break-keep text-[16px] leading-[1.65] text-[#e1e6eb] xl:text-[17px]">
-            필요한 크기와 용도에 맞춰 제작합니다.
+            필요한 크기와 용도에 맞춰 <span className="whitespace-nowrap">선반을 제작합니다.</span>
             <br />
             앵글을 원하는 길이로 잘라 만들고, 원하시면 출장 설치도 맡기실 수&nbsp;있습니다.
           </p>
@@ -393,7 +393,7 @@ export function HeroBanner() {
                       <Rack bolt={slide.bolt} eager={real === 0} />
                     </div>
                     <div className="lg:mt-6">
-                      <JointCard slide={slide} />
+                      <JointCard slide={slide} eager={real === 0} />
                     </div>
                   </div>
                 </div>
