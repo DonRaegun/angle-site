@@ -35,6 +35,14 @@ export const assemblyAngle = {
 // 무볼트앵글 가로·깊이 규격 mm (사업주 확인 2026-12-03): 300~1200 100 단위 + 450
 export const boltlessSizes = [300, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200] as const;
 
+const rackHeights = [900, 1200, 1500, 1800, 2100, 2400];
+/** 규격에서 고르는 치수 mm. 없는 치수(무볼트 높이 등)는 직접 입력. 경량·중량랙은 사업주 제공 사양표(2026-12-07) */
+export const specSizes: Partial<Record<ProductSlug, { width: readonly number[]; depth: readonly number[]; height?: readonly number[] }>> = {
+  "boltless-angle": { width: boltlessSizes, depth: boltlessSizes },
+  "light-rack": { width: [600, 800, 900, 1000, 1200], depth: [300, 400, 450, 600], height: rackHeights },
+  "heavy-rack": { width: [900, 1200, 1500, 1800], depth: [450, 600, 900], height: rackHeights },
+};
+
 export const products: Product[] = [
   {
     slug: "assembly-angle",
@@ -114,7 +122,7 @@ export const products: Product[] = [
       { title: "제품 특징", body: TBD },
       { title: "독립형·연결형", body: "한 대만 쓰는 독립형과 옆으로 이어 붙이는 연결형이 있습니다. 연결 방식은 " + TBD },
       { title: "기둥 및 빔 구조", body: TBD },
-      { title: "선반 규격", body: TBD },
+      { title: "선반 규격", body: "가로 600·800·900·1000·1200mm, 깊이 300·400·450·600mm, 높이 900~2400mm(300mm 단위) 중에서 골라 맞춰 드립니다." },
       { title: "선반 단수", body: TBD },
       { title: "연결 구성", body: TBD },
       // 하중은 출처가 확인된 값만 게시한다 (REQUIREMENTS 4장 #1)
@@ -133,7 +141,7 @@ export const products: Product[] = [
       { title: "독립형·연결형", body: TBD },
       { title: "기둥 및 빔 구조", body: TBD },
       { title: "보강 구조", body: TBD },
-      { title: "선반 규격", body: TBD },
+      { title: "선반 규격", body: "가로 900·1200·1500·1800mm, 깊이 450·600·900mm, 높이 900~2400mm(300mm 단위) 중에서 골라 맞춰 드립니다." },
       { title: "적재하중 정보", body: "적재하중은 제품 규격과 설치 조건에 따라 다르므로 상담 시 안내해 드립니다." },
       { title: "설치 환경", body: TBD },
       { title: "활용 사례", body: TBD },

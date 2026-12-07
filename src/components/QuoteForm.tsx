@@ -272,6 +272,9 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                 무볼트앵글은 가로·깊이를 100mm 단위 규격에서 고르고, 높이는 단별로 조절합니다. 적어 주신 크기에 맞는 규격으로 안내해
                 드립니다.
               </p>
+              <p className="hidden border-l-4 border-navy bg-paper p-3 text-sm group-has-[option[value=light-rack]:checked]/row:block group-has-[option[value=heavy-rack]:checked]/row:block">
+                경량랙·중량랙은 가로·깊이·높이를 규격에서 고릅니다. 적어 주신 크기에 맞는 규격으로 안내해 드립니다.
+              </p>
               {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
               <div className="hidden group-has-[input[value=connected]:checked]/row:grid gap-2 border-l-4 border-navy bg-paper p-3 sm:grid-cols-[10rem_1fr] sm:items-end sm:gap-4">
                 <Field label="연결 개수" unit="개" error={errors[`bays.${i}`]} id={`bays.${i}`}>

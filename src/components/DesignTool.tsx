@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
-import { assemblyAngle, boltlessSizes, products } from "@/content/products";
+import { assemblyAngle, products, specSizes } from "@/content/products";
 import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
@@ -14,7 +14,9 @@ const sizes = [
   ["tiers", "단수 (선반 개수)", "예: 4"],
 ] as const;
 
-const isSpec = (v: string) => (boltlessSizes as readonly number[]).includes(Number(v));
+/** 이 제품에서 규격으로 고르는 치수의 목록. 연결형 가로는 전체 길이를 적으므로 제외 */
+const specFor = (d: Design, k: string) =>
+  k === "width" && d.layout === "connected" ? undefined : specSizes[d.product as keyof typeof specSizes]?.[k as "width" | "depth" | "height"];
 const zincOk = (size: string) => (assemblyAngle.zincSizes as readonly string[]).includes(size);
 
 // 담은 목록은 다른 페이지를 다녀와도 남도록 sessionStorage에 둔다
@@ -64,9 +66,9 @@ export function DesignTool() {
     setD((p) => {
       const next = { ...p, [k]: v };
       if (next.color === "zinc" && next.angleSize && !zincOk(next.angleSize)) next.color = "";
-      if (next.product === "boltless-angle") {
-        if (!isSpec(next.depth)) next.depth = "";
-        if (next.layout === "single" && !isSpec(next.width)) next.width = "";
+      for (const s of ["width", "depth", "height"] as const) {
+        const spec = specFor(next, s);
+        if (spec && !spec.includes(Number(next[s]))) next[s] = "";
       }
       return next;
     });
@@ -146,7 +148,7 @@ export function DesignTool() {
           {sizes.map(([k, label, hint]) => (
             <label key={k} className="grid gap-1 text-[15px] font-bold">
               {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
-              {d.product === "boltless-angle" && (k === "depth" || (k === "width" && d.layout === "single")) ? (
+              {specFor(d, k) ? (
                 <select
                   data-size={k}
                   aria-required="true"
@@ -156,7 +158,7 @@ export function DesignTool() {
                   className={field}
                 >
                   <option value="" disabled hidden>규격 선택</option>
-                  {boltlessSizes.map((s) => (
+                  {specFor(d, k)!.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
@@ -180,7 +182,7 @@ export function DesignTool() {
                 ? `50mm 단위에 맞춰 가로 ${fitted.width || "-"}mm · 깊이 ${fitted.depth || "-"}mm로 조정했습니다.`
                 : fitted.width
                   ? `입력한 ${d.width}mm를 규격에 맞춰 조정했습니다.`
-                  : `전체 가로는 ${boltlessSizes[0] * drawingSize(d).bays}mm부터 입력해 주세요.`}
+                  : `전체 가로는 ${(specSizes[d.product as keyof typeof specSizes]?.width[0] ?? 0) * drawingSize(d).bays}mm부터 입력해 주세요.`}
             </p>
           )}
         </div>
@@ -326,19 +328,31 @@ function addBox(
 
 // 무볼트앵글 (가게 제품 사진 기준): 백색 ㄱ자 타공 기둥, 선반마다 네 면을 두르는 백색 받침대, 그 안에 합판.
 // 연결형은 중간 기둥을 함께 쓰고 연결대를 건다 (사업주 확인 2026-12-03). 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
-function boltlessScene(size: Dimensions) {
+// 경량·중량랙 (사업주 제공 제품 사진 2026-12-07): 백색 ㄱ자 기둥이 바깥, 그 안에 테두리를 접은 철판 선반. 치수는 그림용 값
+const frames = {
+  "boltless-angle": { flange: 38, rim: 55, ply: 18, plywood: true, postOut: false },
+  "light-rack": { flange: 40, rim: 35, ply: 2, plywood: false, postOut: true },
+  "heavy-rack": { flange: 55, rim: 60, ply: 3, plywood: false, postOut: true },
+} as const;
+type FrameProduct = keyof typeof frames;
+
+function frameScene(size: Dimensions, product: FrameProduct) {
+  const frame = frames[product];
   const { width, depth, height, tiers, bays } = size;
-  const spans = splitBays(width, bays, "boltless-angle");
+  const spans = splitBays(width, bays, product);
   const xs = spans.reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
   const bayWidth = Math.min(...spans); // 부재 크기는 가장 좁은 칸에 맞춘다
   const spacing = tiers === 1 ? height : shelfLevels(size)[1];
-  const flange = Math.min(38, bayWidth * 0.2, depth * 0.2);
+  const flange = Math.min(frame.flange, bayWidth * 0.2, depth * 0.2);
   const gauge = Math.min(2, flange / 4);
-  const rim = Math.min(55, spacing * 0.4);
-  const ply = Math.min(18, spacing * 0.2);
+  const rim = Math.min(frame.rim, spacing * 0.4);
+  const ply = Math.min(frame.ply, spacing * 0.2);
   const gap = Math.min(80, height * 0.05);
   const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim - ply) * i) / (tiers - 1)));
   const steel: RGB = [232, 236, 240]; // 밝은 배경에서도 윤곽이 보이도록 흰색보다 살짝 어둡게
+  // 무볼트는 받침대가 기둥 바깥, 랙은 기둥이 선반 바깥
+  const shelfIn = frame.postOut ? gauge : 0;
+  const postIn = frame.postOut ? 0 : gauge;
   const faces: Surface[] = [];
   const box = addBox.bind(null, faces);
 
@@ -348,26 +362,24 @@ function boltlessScene(size: Dimensions) {
     const last = bay === bays - 1; // 오른쪽 기둥과 깊이 받침대는 마지막 칸만 (나머지는 다음 칸 것을 함께 쓴다)
 
     for (const y of levels) {
-      // 합판은 받침대 위에 얹혀 옆면(두께)이 보인다
-      box([left, y, 0], [right, y + ply, depth], plywoodFace, undefined, true);
+      // 선반판은 받침대 위에 얹혀 옆면(두께)이 보인다
+      box([left + shelfIn, y, shelfIn], [right - shelfIn, y + ply, depth - shelfIn], frame.plywood ? plywoodFace : steel, undefined, frame.plywood);
       const under = y + ply;
-      // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
-      for (const z of [0, depth - gauge]) box([left, under, z], [right, under + rim, z + gauge], steel);
-      for (const x of last ? [left, right - gauge] : [left]) box([x, under, gauge], [x + gauge, under + rim, depth - gauge], steel);
+      for (const z of [shelfIn, depth - shelfIn - gauge]) box([left + shelfIn, under, z], [right - shelfIn, under + rim, z + gauge], steel);
+      for (const x of last ? [left + shelfIn, right - shelfIn - gauge] : [left + shelfIn]) box([x, under, shelfIn + gauge], [x + gauge, under + rim, depth - shelfIn - gauge], steel);
     }
 
-    // 기둥은 받침대 바로 안쪽
-    for (const [x, dx] of last ? [[left + gauge, 1], [right - gauge, -1]] : [[left + gauge, 1]]) {
-      for (const [z, dz] of [[gauge, 1], [depth - gauge, -1]]) {
+    for (const [x, dx] of last ? [[left + postIn, 1], [right - postIn, -1]] : [[left + postIn, 1]]) {
+      for (const [z, dz] of [[postIn, 1], [depth - postIn, -1]]) {
         box(
           [Math.min(x, x + dx * flange), 0, Math.min(z, z + dz * gauge)],
           [Math.max(x, x + dx * flange), height, Math.max(z, z + dz * gauge)],
-          steel, { normal: 2, along: 1, finish: "keyhole" },
+          steel, { normal: 2, along: 1, finish: frame.plywood ? "keyhole" : "slots" },
         );
         box(
           [Math.min(x, x + dx * gauge), 0, Math.min(z + dz * gauge, z + dz * flange)],
           [Math.max(x, x + dx * gauge), height, Math.max(z + dz * gauge, z + dz * flange)],
-          steel, { normal: 0, along: 1, finish: "keyhole" },
+          steel, { normal: 0, along: 1, finish: frame.plywood ? "keyhole" : "slots" },
         );
       }
     }
@@ -660,9 +672,9 @@ function drawAssembly(
 }
 
 function AssemblyCanvas({
-  size, view, yaw, spec, color, boltless,
+  size, view, yaw, spec, color, product,
 }: {
-  boltless: boolean;
+  product: string;
   size: Dimensions;
   view: PreviewBox;
   yaw: number;
@@ -671,8 +683,8 @@ function AssemblyCanvas({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useMemo(
-    () => (boltless ? boltlessScene(size) : assemblyScene(size, spec, color)),
-    [size, spec, color, boltless],
+    () => (Object.hasOwn(frames, product) ? frameScene(size, product as FrameProduct) : assemblyScene(size, spec, color)),
+    [size, spec, color, product],
   );
 
   useEffect(() => {
@@ -766,9 +778,7 @@ function ShelfPreview({
     [design.width, design.depth, design.height, design.tiers, design.layout, design.bays],
   );
   const { width, depth, height, tiers, bays } = size;
-  const boltless = design.product === "boltless-angle";
-  const assembly = design.product === "assembly-angle";
-  const solid = boltless || assembly; // 입체 그림이 있는 제품
+  const solid = design.product === "assembly-angle" || Object.hasOwn(frames, design.product); // 입체 그림이 있는 제품
   const yaw = (angle * Math.PI) / 180;
   const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
   const view = useMemo(() => {
@@ -837,7 +847,7 @@ function ShelfPreview({
   return (
     <figure className="bg-steel-100 bg-blueprint p-3">
       <div className="relative">
-        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} boltless={boltless} />}
+        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} />}
         <svg
           viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
           className="relative block h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"

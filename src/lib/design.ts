@@ -1,5 +1,5 @@
 // 설계 도구(/design)의 계산 — 입력 문자열을 그림 크기와 견적 문의 주소로 바꾼다.
-import { boltlessSizes } from "../content/products";
+import { specSizes } from "../content/products";
 
 export type Design = { product: string; layout: "single" | "connected"; bays: string; width: string; depth: string; height: string; tiers: string; angleSize: string; color: string };
 
@@ -82,7 +82,7 @@ export function limitDesign(d: Design): { design: Design; limited: boolean } {
 
 /**
  * 조립식앵글의 가로·깊이는 구멍 간격에 맞춰 50mm 단위로만 자른다 (작은 쪽). 높이는 그대로.
- * 무볼트 연결형의 전체 가로는 규격 칸의 합으로 맞추고, 가장 작은 구성보다 짧으면 비운다.
+ * 규격 제품(무볼트·경량랙·중량랙) 연결형의 전체 가로는 규격 칸의 합으로 맞추고, 가장 작은 구성보다 짧으면 비운다.
  */
 export function snapDesign(d: Design): { design: Design; snapped: boolean } {
   const design = { ...d };
@@ -96,8 +96,9 @@ export function snapDesign(d: Design): { design: Design; snapped: boolean } {
       }
     }
   }
-  if (d.product === "boltless-angle" && d.layout === "connected" && mm(d.width)) {
-    const total = boltlessSpans(mm(d.width), bayCount(d)).reduce((a, b) => a + b, 0);
+  const spec = specSizes[d.product as keyof typeof specSizes]?.width;
+  if (spec && d.layout === "connected" && mm(d.width)) {
+    const total = specSpans(mm(d.width), bayCount(d), spec).reduce((a, b) => a + b, 0);
     if (total !== mm(d.width)) {
       design.width = total ? String(total) : "";
       snapped = true;
@@ -107,13 +108,13 @@ export function snapDesign(d: Design): { design: Design; snapped: boolean } {
 }
 
 /**
- * 무볼트 칸 구성: 두 가지 이하의 규격을 긴 칸부터. 합이 전체 가로를 넘지 않는 구성 중
+ * 규격 칸 구성: 두 가지 이하의 규격을 긴 칸부터. 합이 전체 가로를 넘지 않는 구성 중
  * 가장 긴 것에서 100mm 안쪽이면 가장 고른 것을 고른다. 만들 수 없으면 빈 배열
  */
-function boltlessSpans(total: number, count: number): number[] {
+function specSpans(total: number, count: number, sizes: readonly number[]): number[] {
   if (count === 1) return [total];
-  const all = boltlessSizes.flatMap((long) =>
-    boltlessSizes
+  const all = sizes.flatMap((long) =>
+    sizes
       .filter((short) => short <= long)
       .flatMap((short) =>
         Array.from({ length: count }, (_, i) => {
@@ -127,10 +128,11 @@ function boltlessSpans(total: number, count: number): number[] {
   return all.filter((c) => c.sum > max - 100).sort((a, b) => a.spread - b.spread || b.sum - a.sum)[0]?.spans ?? [];
 }
 
-/** 칸별 가로. 조립식은 50mm 단위로 되도록 고르게 나누고 마지막 칸만 줄인다. 무볼트는 규격 칸으로만 */
+/** 칸별 가로. 조립식은 50mm 단위로 되도록 고르게 나누고 마지막 칸만 줄인다. 규격 제품은 규격 칸으로만 */
 export function splitBays(total: number, count: number, product: string) {
-  if (product === "boltless-angle") {
-    const spans = boltlessSpans(total, count);
+  const spec = specSizes[product as keyof typeof specSizes]?.width;
+  if (spec) {
+    const spans = specSpans(total, count, spec);
     // 규격 합이 아닌 길이(견적 양식에 직접 적은 값)는 칸을 나누지 않는다
     return spans.reduce((a, b) => a + b, 0) === total ? spans : [];
   }

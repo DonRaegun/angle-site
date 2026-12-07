@@ -68,9 +68,17 @@ test("조립식: 가로·깊이만 50mm 단위, 칸은 고르게 나누고 마�
   const assembly: Design = { ...empty, product: "assembly-angle", layout: "connected", bays: "3", width: "2024", depth: "449", height: "1833" };
   expect(snapDesign(assembly).design).toMatchObject({ width: "2000", depth: "400", height: "1833" });
   expect(snapDesign({ ...assembly, width: "2000", depth: "450" }).snapped).toBe(false);
-  expect(snapDesign({ ...assembly, product: "light-rack" }).snapped).toBe(false);
   expect(splitBays(2000, 3, "assembly-angle")).toEqual([700, 700, 600]);
   expect(splitBays(1950, 3, "assembly-angle")).toEqual([650, 650, 650]);
   expect(splitBays(100, 3, "assembly-angle").every((v) => v > 0)).toBe(true);
   expect(bayText({ ...assembly, width: "2000" })).toBe("칸별 700 + 700 + 600mm = 전체 2000mm");
+});
+
+test("경량·중량랙 연결형: 제품별 규격 칸으로 나눔", () => {
+  const rack: Design = { ...empty, product: "light-rack", layout: "connected", bays: "2", width: "2000" };
+  expect(bayText(rack)).toBe("한 칸 1000mm × 2칸 = 전체 2000mm");
+  expect(snapDesign({ ...rack, width: "2150" }).design.width).toBe("2100");
+  expect(splitBays(3000, 2, "heavy-rack")).toEqual([1500, 1500]);
+  expect(splitBays(2700, 2, "heavy-rack")).toEqual([1500, 1200]);
+  expect(snapDesign({ ...rack, product: "heavy-rack", width: "1500" }).design.width).toBe("");
 });
