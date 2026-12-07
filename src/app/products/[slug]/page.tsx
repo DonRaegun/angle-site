@@ -70,7 +70,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/quote" variant="accent" className="px-8">
+              <ButtonLink href={`/quote?type=custom&product=${p.slug}`} variant="accent" className="px-8">
                 견적 문의
               </ButtonLink>
               {business.phone && (

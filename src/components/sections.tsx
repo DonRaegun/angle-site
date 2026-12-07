@@ -143,13 +143,6 @@ export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | 
               </ul>
             </div>
           </Link>
-          {/* 카드 링크 밖에 둔다 (링크 안에 링크 불가). 눌러 들어가면 제품이 골라진 견적 양식 */}
-          <Link
-            href={`/quote?type=custom&product=${p.slug}`}
-            className="mt-3 ml-[8.5rem] flex min-h-11 items-center justify-center rounded border border-navy px-4 text-[15px] font-bold text-navy hover:bg-navy hover:text-white sm:mt-auto sm:ml-0"
-          >
-            <span className="sr-only">{p.name} </span>견적 문의
-          </Link>
         </li>
       ))}
     </ul>
