@@ -100,6 +100,7 @@ function Dim({
         textAnchor={anchor}
         fill="#e1e6eb"
         fontSize="4.2"
+        className="text-[6px] lg:text-[4.2px]" // 휴대폰에서는 그림이 작아 글자를 키움
         fontWeight="600"
       >
         {label}

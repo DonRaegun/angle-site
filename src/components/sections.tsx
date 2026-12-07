@@ -45,11 +45,11 @@ const uses = [
 /** 용도별 찾기 — 쓰는 곳을 고르면 어울리는 제품으로 연결 */
 export function UseFinder() {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {uses.map((u) => (
-        <li key={u.title} className="border border-line p-5">
-          <h3 className="text-lg font-bold">{u.title}</h3>
-          <p className="mt-1 text-[15px] text-muted">{u.note}</p>
+        <li key={u.title} className="border border-line p-4 sm:p-5">
+          <h3 className="font-bold sm:text-lg">{u.title}</h3>
+          <p className="mt-1 text-sm text-muted sm:text-[15px]">{u.note}</p>
           <ul className="mt-3 grid gap-1">
             {u.slugs.map((s) => (
               <li key={s}>

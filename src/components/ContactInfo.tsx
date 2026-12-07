@@ -4,9 +4,10 @@ import { business, isTBD, mapUrl, orElse } from "@/content/business";
 export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
   const map = mapUrl();
   const hoursKnown = business.hours.some((h) => !isTBD(h.value));
-  const row = "grid gap-1 border-b border-line py-5 sm:grid-cols-[9rem_1fr] sm:gap-6";
+  // 두 칸 배치는 화면 폭이 아니라 이 목록의 폭 기준(글자를 키워도 넘치지 않게)
+  const row = "grid gap-1 border-b border-line py-5 @md:grid-cols-[9rem_minmax(0,1fr)] @md:gap-6";
   return (
-    <dl className="border-t-2 border-navy">
+    <dl className="@container border-t-2 border-navy">
       {showPhone && (
         <div className={row}>
           <dt className="font-bold">전화</dt>

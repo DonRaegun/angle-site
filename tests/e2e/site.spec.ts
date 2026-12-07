@@ -206,3 +206,73 @@ test("일반 페이지는 3D 라이브러리를 불러오지 않음", async ({ p
   await page.waitForLoadState("networkidle");
   expect(scripts.some((s) => s.includes("WebGLRenderer"))).toBe(false);
 });
+
+// 모바일 점검표(GPT) 중 자동으로 확인할 수 있는 항목
+const keyPages = ["/", "/products", "/products/assembly-angle", "/cases", "/quote", "/design", "/about"];
+
+test("글자 2배 확대에도 가로 넘침·제목 잘림 없음", async ({ page }) => {
+  for (const path of keyPages) {
+    await page.goto(path);
+    await page.addStyleTag({ content: "html{font-size:200% !important}" });
+    const r = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      clipped: [...document.querySelectorAll("h1,h2")].filter((h) => h.scrollWidth > h.clientWidth + 1).map((h) => h.textContent),
+    }));
+    expect(r.overflow, path).toBeLessThanOrEqual(0);
+    expect(r.clipped, path).toEqual([]);
+  }
+});
+
+test("사진이 깨지지 않고 비율대로 표시", async ({ page }) => {
+  for (const path of ["/", "/products", "/cases"]) {
+    await page.goto(path);
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    });
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src),
+    );
+    expect(broken, path).toEqual([]);
+  }
+});
+
+test("전화 버튼은 tel: 링크", async ({ page }) => {
+  await page.goto("/");
+  const tels = await page.locator('a[href^="tel:"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(tels.length).toBeGreaterThan(0);
+  for (const t of tels) expect(t).toMatch(/^tel:0\d{1,2}-?\d{3,4}-?\d{4}$/);
+});
+
+test("제품 상세로 이동하고 뒤로가기로 돌아옴", async ({ page }) => {
+  await page.goto("/products");
+  await page.locator('main a[href="/products/light-rack"]').first().click();
+  await expect(page).toHaveURL(/\/products\/light-rack$/);
+  // 이동한 이전 화면은 숨김 상태로 남아 있을 수 있어 보이는 제목만 본다
+  await expect(page.locator("h1:visible")).toContainText("경량랙");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.locator("h1:visible")).toHaveText("취급 제품");
+});
+
+test("견적 양식에 사진 첨부·삭제", async ({ page }) => {
+  await page.goto("/quote");
+  await page.waitForLoadState("networkidle"); // 화면이 준비(hydration)되기 전 넣은 파일은 무시됨
+  // 1×1 PNG
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.locator('input[type="file"]').setInputFiles({ name: "space.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByAltText("첨부 사진 1")).toBeVisible();
+  await page.getByRole("button", { name: "첨부 사진 1 삭제" }).click();
+  await expect(page.getByAltText("첨부 사진 1")).toHaveCount(0);
+});
+
+test("가로로 돌린 휴대폰 화면에서도 넘침 없음", async ({ page, viewport }) => {
+  test.skip(viewport!.width >= 768, "휴대폰 폭만");
+  await page.setViewportSize({ width: viewport!.height, height: viewport!.width });
+  for (const path of keyPages) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});
