@@ -197,14 +197,14 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
   return (
     <Link
       href={slide.href}
-      className="grid grid-cols-[40%_minmax(0,1fr)] items-center gap-3 rounded-[2px] border border-[#A9B3BE]/70 bg-navy-deep p-[14px] hover:border-white lg:block lg:w-full lg:max-w-[300px]"
+      className="block rounded-[2px] border border-[#A9B3BE]/70 bg-navy-deep p-2.5 hover:border-white sm:p-[14px] lg:w-full lg:max-w-[300px]"
     >
-      <span className="block lg:hidden">
+      <span className="mb-2 block lg:hidden">
         <JointImage bolt={slide.bolt} />
       </span>
       <span className="block">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[18px] font-bold lg:text-[20px]">
+          <span className="text-[16px] font-bold sm:text-[18px] lg:text-[20px]">
             {slide.name}
           </span>
           <span className="text-[13px] text-[#d3d9df]">| {slide.feature}</span>
@@ -212,7 +212,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
         <span className="mt-3 hidden lg:block">
           <JointImage bolt={slide.bolt} />
         </span>
-        <span className="mt-2 line-clamp-2 block break-keep text-[15px] leading-[1.5] lg:mt-3">
+        <span className="mt-2 line-clamp-2 hidden break-keep text-[15px] leading-[1.5] sm:block lg:mt-3">
           {slide.desc}
         </span>
         <span className="mt-2 block text-[11px] text-[#d3d9df]">
@@ -387,8 +387,9 @@ export function HeroBanner() {
                   inert={real !== index}
                   className="relative w-full shrink-0 overflow-hidden px-1"
                 >
-                  <div className="grid gap-4 lg:grid-cols-[minmax(0,35fr)_minmax(0,25fr)] lg:items-start lg:gap-6">
-                    <div className="h-[280px] min-w-0 sm:h-[380px] lg:h-[440px]">
+                  {/* 휴대폰도 선반·결합부를 좌우로 놓아 배너가 한 화면에 들어오게 */}
+                  <div className="grid grid-cols-[auto_minmax(0,13rem)] items-center justify-center gap-5 lg:justify-stretch lg:grid-cols-[minmax(0,35fr)_minmax(0,25fr)] lg:items-start lg:gap-6">
+                    <div className="h-[min(230px,57vw)] min-w-0 sm:h-[380px] lg:h-[440px]">
                       <Rack bolt={slide.bolt} eager={real === 0} />
                     </div>
                     <div className="lg:mt-6">
