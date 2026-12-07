@@ -270,7 +270,7 @@ type Surface = {
   endU: Point;
   endV: Point;
   color: RGB;
-  finish?: "slots" | "post" | "brace" | "ply" | "keyhole" | "holes" | "boltholes";
+  finish?: "slots" | "post" | "brace" | "ply" | "keyhole" | "holes" | "boltholes" | "earholes";
   alongU?: boolean;
 };
 
@@ -303,7 +303,7 @@ function addBox(
   low: Point,
   high: Point,
   material: RGB,
-  perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" | "holes" | "boltholes" },
+  perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" | "holes" | "boltholes" | "earholes" },
   plywood = false,
 ) {
   for (const normal of axes) {
@@ -395,26 +395,39 @@ function rackScene(size: Dimensions, heavy: boolean) {
   const flange = Math.min(heavy ? 60 : 44, Math.min(...spans) * 0.2, depth * 0.2); // 그림용 값: 기둥 날개 폭
   const gauge = Math.min(heavy ? 3 : 2, flange / 8); // 그림용 값: 기둥과 부재의 두께
   const ply = Math.min(heavy ? 3 : 2, nominalSpacing * 0.08); // 그림용 값: 철판 두께
-  const rim = Math.min(heavy ? 62 : 40, nominalSpacing * 0.27); // 그림용 값: 중량랙 빔 / 경량랙 상하단 테두리 높이
-  const fold = Math.min(13, nominalSpacing * 0.12); // 그림용 값: 경량랙 중간 철판 접힘 높이
-  const middleRail = Math.min(26, nominalSpacing * 0.2); // 그림용 값: 경량랙 중간 옆 받침 높이
+  const rim = Math.min(heavy ? 100 : 60, nominalSpacing * 0.27); // 그림용 값: 맨 위·아래 단 앞뒤 가로(빔) 높이. 참고 사진상 중량랙이 더 높다
+  const fold = Math.min(30, nominalSpacing * 0.1); // 그림용 값: 경량랙 중간 철판 접힘 높이 (참고 사진 기준 약 30mm)
+  // 중간 단은 가로(빔) 없이 판 앞뒤 가장자리만 접는다 (사업주 확인 2026-12-07).
+  // 중량랙 판 앞뒤 접힘은 측면·연결 참고 사진에서 기둥 폭(약 60mm)정도로 보인다
+  const middleFold = heavy ? Math.min(60, nominalSpacing * 0.17) : fold;
+  // 그림용 값: 중간 단 옆 받침 높이. 중량랙은 판 접힘보다 높아야 옆에서 받침대가 보인다
+  const middleRail = heavy ? middleFold + Math.min(12, nominalSpacing * 0.03) : Math.min(26, nominalSpacing * 0.2);
   const bracketLeg = Math.min(20, flange * 0.6); // 그림용 값: 경량랙 받침대(ㄴ자)의 선반 쪽 날개 폭
-  const seat = Math.min(heavy ? 30 : 16, flange / 2); // 그림용 값: 옆 받침에서 철판이 얹히는 폭
-  const recess = Math.min(heavy ? 7 : 12, flange / 3); // 그림용 값: 앞뒤 빔의 안쪽 물림 깊이
   const middleInset = Math.min(6, flange / 4); // 그림용 값: 경량랙 중간 철판의 앞뒤 들여쓰기
-  const foot = Math.min(heavy ? 9 : 7, height * 0.02); // 그림용 값: 바닥 받침판 두께
-  const footOverhang = 3; // 그림용 값: 바닥 받침판 돌출
-  const floorGap = Math.min(heavy ? 23 : 27, height * 0.04); // 그림용 값: 하단 빔 밑 여유
+  const foot = Math.min(heavy ? 22 : 18, height * 0.02); // 그림용 값: 바닥 고무 캡 높이 (참고 사진: 기둥보다 폭이 넓은 짙은 캡)
+  const footOverhang = 4; // 그림용 값: 바닥 캡 돌출
+  const floorGap = Math.min(heavy ? 12 : 16, height * 0.04); // 그림용 값: 하단 빔 밑 여유
   const topY = Math.min(heavy ? 12 : 19, height * 0.025); // 그림용 값: 상단 철판 위 기둥 돌출
+  // 가로 연결대(빔) 끝의 걸이 귀: 몸통보다 아래로 더 길게 내려오고 구멍이 뚫린다 (참고 사진 2026-12-07). 크기는 그림용 값
+  const earDrop = Math.min(rim * 0.35, floorGap * 0.8);
+  const earWidth = Math.min(34, flange * 0.8);
+  const addEars = (xa: number, xb: number, top: number, bottom: number, zOut: [number, number]) => {
+    for (const [x, dir] of [[xa, 1], [xb - earWidth, -1]]) {
+      box([x, top, zOut[0]], [x + earWidth, bottom, zOut[1]], white, { normal: 2, along: 1, finish: "earholes" });
+      // 사진의 귀는 몸통과 이어지는 아래 모서리가 오목하게 파인다. 계단 모양 한 단으로 흐린다
+      const stepX = dir === 1 ? x + earWidth : x - earWidth * 0.7;
+      box([stepX, bottom - earDrop, zOut[0]], [stepX + earWidth * 0.7, bottom - earDrop * 0.45, zOut[1]], white);
+    }
+  };
 
   const bottomY = height - foot - floorGap - ply - rim;
   const spacing = tiers === 1 ? height : (bottomY - topY) / (tiers - 1);
   const levels = nominalLevels.map((_, i) => topY + i * spacing);
 
-  const white = steelPaint.white;
+  // 실제 랙은 연한 회백색 도장이라 밝은 배경에서 흰색 그대로면 면이 구분되지 않는다 (참고 사진 2026-12-07)
+  const white = shade(steelPaint.white, 0.92);
   const insetBeam = shade(white, 0.89);
-  const endPlate = shade(white, 0.93);
-  const footPaint = shade(steelPaint.zinc, 0.96);
+  const footPaint = shade(rubber, 1.6);
   const faces: Surface[] = [];
   const box = addBox.bind(null, faces);
   const ends = [false, true];
@@ -425,8 +438,6 @@ function rackScene(size: Dimensions, heavy: boolean) {
     const first = i === 0;
     const last = i === bays;
     return {
-      webLo: first ? x : last ? x - gauge : x - gauge / 2,
-      webHi: first ? x + gauge : last ? x : x + gauge / 2,
       faceLo: first ? x : last ? x - flange : x - flange / 2,
       faceHi: first ? x + flange : last ? x : x + flange / 2,
     };
@@ -455,118 +466,54 @@ function rackScene(size: Dimensions, heavy: boolean) {
     }
   }
 
+  // 맨 위·아래 앞뒤 가로의 x 범위: 기둥 폭 가운데부터 (칸 안쪽 구멍에만 끼움).
+  // 연결형: 가운데 기둥은 단독형에서 남은 바깥쪽 구멍에 옆 칸 가로를 끼운다 — 두 가로가 따로 보이게 틈을 둔다
+  const mid = (s: (typeof supports)[number]) => (s.faceLo + s.faceHi) / 2;
+  const lipSpan = (bay: number) => [
+    mid(supports[bay]) + (bay > 0 ? gauge : 0),
+    mid(supports[bay + 1]) - (bay < bays - 1 ? gauge : 0),
+  ];
+
   for (const [i, y] of levels.entries()) {
-    // 경량랙 (참고 사진 2026-12-07): 맨 위·아래는 테두리를 깊게 접은 선반판이 기둥 사이에 들어가 앞에서 口자를 이루고,
-    // 가운데 단은 앞뒤 기둥을 잇는 ㄴ자 받침대 두 개 위에 얇게 접힌 판을 얹는다 (옆에서 目자)
-    if (!heavy) {
-      const framed = i === 0 || i === levels.length - 1;
-      const underside = y + ply;
-      for (let bay = 0; bay < bays; bay++) {
-        const x0 = supports[bay].faceHi;
-        const x1 = supports[bay + 1].faceLo;
-        // ㄴ자 받침대: 끝이 앞뒤 기둥의 열린 ㄷ자 안에 들어가고, 세운 면은 기둥 안쪽 날개 바로 안, 눕힌 날개 위에 판이 얹힌다
-        const railHeight = framed ? rim : middleRail;
-        for (const [a, dir] of [[x0, 1], [x1, -1]]) {
-          const inside = a - dir * gauge; // 기둥 안쪽 날개의 안쪽 면
-          const [v0, v1] = [Math.min(inside, inside - dir * gauge), Math.max(inside, inside - dir * gauge)];
-          const [h0, h1] = [Math.min(inside - dir * gauge, a + dir * bracketLeg), Math.max(inside - dir * gauge, a + dir * bracketLeg)];
-          box([v0, underside, gauge], [v1, underside + railHeight, depth - gauge], insetBeam);
-          box([h0, underside, flange], [h1, underside + gauge, depth - flange], insetBeam);
-        }
-        if (framed) {
-          // 앞뒤 테두리는 기둥 앞면 겉에 대어 끼운다. 기둥 정면 구멍은 좌우 2개씩인데 칸 안쪽 구멍에만 끼우므로
-          // 테두리는 기둥 폭의 가운데에서 끝난다 (사업주 확인 2026-12-07)
-          box([x0, y, 0], [x1, underside, depth], white);
-          const mid = (s: (typeof supports)[number]) => (s.faceLo + s.faceHi) / 2;
-          for (const [z0, z1] of [[-gauge, 0], [depth, depth + gauge]]) box([mid(supports[bay]), y, z0], [mid(supports[bay + 1]), underside + rim, z1], white);
-        } else {
-          box([x0, y - gauge, middleInset], [x1, underside - gauge, depth - middleInset], white);
-          for (const z of [middleInset, depth - middleInset - gauge]) box([x0, underside - gauge, z], [x1, underside - gauge + fold, z + gauge], white);
-        }
-      }
-      continue;
-    }
-    const framed = heavy || i === 0 || i === levels.length - 1;
+    // 경량·중량랙 같은 구조 (참고 사진 2026-12-07): 맨 위·아래는 앞뒤 가로가 기둥 겉에 끼워져 앞에서 口자를 이루고,
+    // 모든 단은 앞뒤 기둥을 잇는 ㄴ자 받침대 두 개 위에 접힌 판을 얹는다 (옆에서 目자). 중량랙은 받침대·판 테두리가 깊다
+    const framed = i === 0 || i === levels.length - 1;
     const underside = y + ply;
-    const sideHeight = framed ? rim : middleRail;
-
-    // 옆 받침의 세로 면은 칸 경계마다 하나씩 그리고 양쪽 칸에서 공유한다.
-    for (const { webLo, webHi } of supports) {
-      box(
-        [webLo, underside, flange],
-        [webHi, underside + sideHeight, depth - flange],
-        white,
-      );
-    }
-
     for (let bay = 0; bay < bays; bay++) {
-      const left = supports[bay];
-      const right = supports[bay + 1];
-      const x0 = left.webHi;
-      const x1 = right.webLo;
-      const clear0 = left.faceHi;
-      const clear1 = right.faceLo;
-      const deckInset = framed ? gauge : middleInset;
-
-      box([x0, y, deckInset], [x1, underside, depth - deckInset], white);
-
-      for (const [seatLo, seatHi] of [[x0, x0 + seat], [x1 - seat, x1]]) {
-        box(
-          [seatLo, underside, flange],
-          [seatHi, underside + gauge, depth - flange],
-          white,
-        );
-        if (heavy) {
-          box(
-            [seatLo, underside + sideHeight - gauge, flange],
-            [seatHi, underside + sideHeight, depth - flange],
-            insetBeam,
-          );
-        }
+      const x0 = supports[bay].faceHi;
+      const x1 = supports[bay + 1].faceLo;
+      // ㄴ자 받침대: 끝이 앞뒤 기둥의 열린 ㄷ자 안에 들어가고, 세운 면은 기둥 안쪽 날개 바로 안, 눕힌 날개 위에 판이 얹힌다
+      const railHeight = framed ? rim : middleRail;
+      // 중간 단 받침대는 세운 면이 판 위로 조금 더 올라온다 (참고 사진 2026-12-07). 높이는 그림용 값
+      const railLift = framed ? 0 : Math.min(22, nominalSpacing * 0.07);
+      for (const [a, dir] of [[x0, 1], [x1, -1]]) {
+        const inside = a - dir * gauge; // 기둥 안쪽 날개의 안쪽 면
+        const [v0, v1] = [Math.min(inside, inside - dir * gauge), Math.max(inside, inside - dir * gauge)];
+        const [h0, h1] = [Math.min(inside - dir * gauge, a + dir * bracketLeg), Math.max(inside - dir * gauge, a + dir * bracketLeg)];
+        box([v0, underside - railLift, gauge], [v1, underside + railHeight, depth - gauge], insetBeam);
+        box([h0, underside, flange], [h1, underside + gauge, depth - flange], insetBeam);
       }
-
-      for (const rear of ends) {
-        const endBox = (
-          lo: number, hi: number, y0: number, y1: number,
-          from: number, to: number, color: RGB,
-        ) => {
-          box(
-            [lo, y0, rear ? depth - to : from],
-            [hi, y1, rear ? depth - from : to],
-            color,
-          );
-        };
-
-        if (!framed) {
-          // 경량랙 중간 단의 앞뒤에는 철판을 접은 얇은 테두리만 있다.
-          endBox(x0, x1, underside, underside + fold, deckInset, deckInset + gauge, white);
-          continue;
-        }
-
-        // 철판은 모서리에서 기둥 뒤로 지나가고, 기둥 사이에서는 앞면에 맞춘다.
-        endBox(clear0, clear1, y, underside, 0, gauge, white);
-        if (!heavy) {
-          endBox(clear0, clear1, underside, underside + rim, 0, gauge, white);
-        }
-
-        const beamTop = heavy ? underside : underside + rim;
-        const beamBottom = underside + rim;
-        const beamColor = heavy ? white : insetBeam;
-
-        // 빔의 세로 면과 접힌 위아래 날개. 옆 받침과는 깊이 방향 끝에서 만난다.
-        endBox(x0, x1, beamTop, beamBottom, recess, recess + gauge, beamColor);
-        endBox(x0, x1, beamTop, beamTop + gauge, recess + gauge, flange, beamColor);
-        endBox(x0, x1, beamBottom - gauge, beamBottom, recess + gauge, flange, beamColor);
-
-        // 양쪽 빔 끝은 기둥 날개 뒤까지 들어간다.
-        endBox(x0, clear0, underside, beamBottom, gauge, recess, endPlate);
-        endBox(clear1, x1, underside, beamBottom, gauge, recess, endPlate);
+      if (framed) {
+        // 앞뒤 테두리는 기둥 앞면 겉에 대어 끼운다. 기둥 정면 구멍은 좌우 2개씩인데 칸 안쪽 구멍에만 끼우므로
+        // 테두리는 기둥 폭의 가운데에서 끝난다 (사업주 확인 2026-12-07)
+        box([x0, y, 0], [x1, underside, depth], white);
+        const [lip0, lip1] = lipSpan(bay);
+        for (const [z0, z1] of [[-gauge, 0], [depth, depth + gauge]]) box([lip0, y, z0], [lip1, underside + rim, z1], white);
+        addEars(lip0, lip1, y, underside + rim + earDrop, [-2 * gauge, -gauge]);
+        addEars(lip0, lip1, y, underside + rim + earDrop, [depth + gauge, depth + 2 * gauge]);
+        // 가로 아래쪽을 안으로 접은 날개 (ㄷ자 단면이라 앞에서 두툼해 보임). 기둥 사이에만
+        for (const [z0, z1] of [[0, flange], [depth - flange, depth]]) box([x0, underside + rim - gauge, z0], [x1, underside + rim, z1], insetBeam);
+      } else {
+        box([x0, y - gauge, middleInset], [x1, underside - gauge, depth - middleInset], white);
+        for (const z of [middleInset, depth - middleInset - gauge]) box([x0, underside - gauge, z], [x1, underside - gauge + middleFold, z + gauge], white);
       }
     }
   }
 
-  // joints: 정면 구멍 높이 (맨 위·아래 단 테두리·빔 가운데)
-  const joints = [levels[0], levels[levels.length - 1]].map((y) => y + ply + rim / 2);
+  // joints: 기둥 정면 구멍 줄의 높이. 맨 위·아래 단마다 경량랙은 위아래 2줄, 중량랙은 3줄 (사업주 확인 2026-12-07). 간격은 그림용 값
+  const gapY = Math.min(heavy ? 14 : 11, (ply + rim) * (heavy ? 0.3 : 0.25)); // 구멍(반지름 4)끼리 붙지 않게
+  const rows = heavy ? [-gapY, 0, gapY] : [-gapY, gapY];
+  const joints = [levels[0], levels[levels.length - 1]].flatMap((y) => rows.map((d) => y + ply + rim / 2 + d));
   return { faces, spacing, tiers, ply, rim: ply + rim, joints };
 }
 
@@ -755,7 +702,7 @@ function drawAssembly(
     const showBolts = face.finish === "post" && scale * Math.min(6.5, acrossLength * 0.22) >= 0.65;
     const showKeyholes = face.finish === "keyhole" && 6.5 * scale >= 0.55;
     const showHoles = face.finish === "holes" && 5 * scale >= 0.55;
-    const showBoltholes = face.finish === "boltholes" && 5 * scale >= 0.55;
+    const showBoltholes = (face.finish === "boltholes" || face.finish === "earholes") && 5 * scale >= 0.55;
     const hole = shade(face.color, 0.55);
     const boltRadius = Math.min(6.5, acrossLength * 0.22, scene.rim * 0.32);
     const edgeU = Math.min(0.09, 0.65 * Math.hypot(vx, vy) / Math.abs(determinant));
@@ -815,12 +762,14 @@ function drawAssembly(
         }
 
         if (showBoltholes) {
-          // 판 고정 구멍: 맨 위·아래 단마다 좌우 2개씩 위아래 2줄, 4개 (사업주 확인. 간격·크기는 그림용 값)
+          // 판 고정 구멍: 좌우 2열, joints 가 각 줄의 높이 (rackScene 참고. 크기는 그림용 값)
           const along = (face.alongU ? u : v) * alongLength;
-          const across = Math.abs((face.alongU ? v : u) - 0.5) * acrossLength - acrossLength * 0.25;
-          const r = Math.min(2.5, acrossLength * 0.09);
-          const gapY = Math.min(8, scene.rim * 0.25);
-          if (scene.joints.some((j) => [j - gapY, j + gapY].some((c) => (along - c) ** 2 + across ** 2 < r * r))) fill = hole;
+          // 귀는 기둥 안쪽 구멍 열 위에 걸치므로 가운데 한 열 (기둥 구멍과 같은 높이)
+          const offset = face.finish === "earholes" ? 0 : acrossLength * 0.25;
+          const across = Math.abs((face.alongU ? v : u) - 0.5) * acrossLength - offset;
+          // 정면 구멍은 옆면보다 크게 (사업주 요청 2026-12-07). 그림이 작아도 최소 1px
+          const r = Math.max(Math.min(4, acrossLength * 0.14), 1 / scale);
+          if (scene.joints.some((c) => (along - c) ** 2 + across ** 2 < r * r)) fill = hole;
         }
 
         if (showHoles) {
@@ -828,16 +777,17 @@ function drawAssembly(
           const along = (face.alongU ? u : v) * alongLength;
           const across = (face.alongU ? v : u) * acrossLength;
 
-          const pitch = 30; // 그림용 값: 세로 방향 구멍 간격
+          const pitch = 36; // 그림용 값: 세로 방향 구멍 간격 (측면 참고 사진 기준)
           const firstRow = 12; // 그림용 값: 기둥 위에서 첫 구멍 중심까지의 거리
-          const radius = Math.min(2.5, acrossLength * 0.09); // 그림용 값: 구멍 가로 반폭
-          const straightHalf = 1.5; // 그림용 값: 구멍 세로 직선부의 절반
+          const radius = Math.min(4, acrossLength * 0.1); // 그림용 값: 구멍 가로 반폭 (실물 구멍은 웹 폭의 약 20%)
+          const straightHalf = 2.5; // 그림용 값: 구멍 세로 직선부의 절반
 
           const row = firstRow + Math.round((along - firstRow) / pitch) * pitch;
           const dx = Math.abs(across - acrossLength / 2);
-          const dy = Math.max(0, Math.abs(along - row) - straightHalf);
+          const dy = Math.abs(along - row);
 
-          if (row >= firstRow && row <= alongLength - 9 && dx * dx + dy * dy <= radius * radius) {
+          // 실물은 네모(모서리만 둥근) 구멍
+          if (row >= firstRow && row <= alongLength - 9 && dx <= radius && dy <= straightHalf + radius * 0.8) {
             fill = hole;
           }
         }
