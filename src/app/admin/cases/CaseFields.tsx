@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { purposes } from "@/content/cases";
 import { products } from "@/content/products";
+import { field } from "../ui";
 
-const field = "min-h-13 rounded-[2px] border border-steel-300 bg-white px-3";
 export type CaseDefaults = { product: string; kind: string; purpose: string; title: string; region: string; work: string };
 
 /** 올리기·수정 화면이 함께 쓰는 입력칸 (사진 제외) */

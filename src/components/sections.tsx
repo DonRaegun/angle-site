@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { products } from "@/content/products";
+import { products as productList } from "@/content/products";
+import { allProducts } from "@/lib/siteProducts";
 import { services } from "@/content/services";
 import { Container, Eyebrow, Photo } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
@@ -54,7 +55,7 @@ export function UseFinder() {
             {u.slugs.map((s) => (
               <li key={s}>
                 <Link href={`/products/${s}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-navy hover:underline">
-                  {products.find((p) => p.slug === s)?.name}
+                  {productList.find((p) => p.slug === s)?.name}
                   <span aria-hidden="true">→</span>
                 </Link>
               </li>
@@ -111,8 +112,9 @@ export function ProductCompare() {
 }
 
 /** 제품 카탈로그 — 사진·이름·특징. 모바일은 가로형 목록으로 짧게 */
-export function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
+export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
   const H = headingLevel;
+  const products = await allProducts();
   return (
     <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
       {products.map((p) => (

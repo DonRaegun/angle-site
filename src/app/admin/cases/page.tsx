@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isAdmin } from "@/lib/admin";
-import { listUploadedCases } from "@/lib/adminCases";
-import { photoUrl } from "@/lib/siteCases";
+import { listCases } from "@/lib/adminCases";
+import { imageSrc } from "@/lib/siteCases";
 import { Skeleton } from "../Skeleton";
+import { btnGhost, card } from "../ui";
 import { deleteCase } from "./actions";
 import { CaseForm } from "./CaseForm";
+import { DeleteButton } from "./DeleteButton";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "시공사례 관리", robots: { index: false, follow: false } };
 
 export default function AdminCasesPage() {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6">
-      <h1 className="text-[22px] font-extrabold">시공사례 관리</h1>
+    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6 lg:max-w-[1200px]">
+      <h1 className="text-[24px] font-extrabold">시공사례</h1>
       <Suspense fallback={<Skeleton />}>
         <Content />
       </Suspense>
@@ -24,32 +26,38 @@ export default function AdminCasesPage() {
 
 async function Content() {
   if (!(await isAdmin())) redirect("/admin");
-  const list = await listUploadedCases();
+  const list = await listCases();
   return (
-    <>
-      <p className="mt-2 text-muted">사진을 올리면 사이트의 시공사례에 바로 나옵니다.</p>
-      <div className="mt-4">
+    <div className="mt-4 grid items-start gap-6 lg:grid-cols-[26rem_minmax(0,1fr)]">
+      <section aria-labelledby="new-case">
+        <h2 id="new-case" className="mb-3 text-[19px] font-extrabold">새 사례 올리기</h2>
         <CaseForm />
-      </div>
-      <h2 className="mt-8 text-[18px] font-extrabold">올린 사례 {list.length}건</h2>
-      {list.length === 0 && <p className="mt-2 text-muted">아직 올린 사례가 없습니다.</p>}
-      <ul className="mt-3 grid gap-2">
-        {list.map((c) => (
-          <li key={c.slug} className="flex items-center gap-3 rounded border border-line bg-white p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {c.images[0] && <img src={photoUrl(c.images[0].path)} alt="" className="size-16 shrink-0 rounded object-cover" />}
-            <div className="min-w-0 flex-1">
-              <Link href={`/cases/${c.slug}`} className="block truncate font-bold underline">{c.title}</Link>
-              <span className="text-[15px] text-muted">{c.date} · 사진 {c.images.length}장</span>
-            </div>
-            <Link href={`/admin/cases/${c.slug}`} className="inline-flex min-h-11 items-center px-2 text-navy underline">수정</Link>
-            <form action={deleteCase}>
-              <input type="hidden" name="slug" value={c.slug} />
-              <button className="min-h-11 px-2 text-accent underline">삭제</button>
-            </form>
-          </li>
-        ))}
-      </ul>
-    </>
+      </section>
+      <section aria-labelledby="case-list">
+        <h2 id="case-list" className="mb-3 text-[19px] font-extrabold">사이트에 나오는 사례 {list.length}건</h2>
+        {list.length === 0 && <p className="text-muted">관리 목록이 비어 있어요. 기존 사례를 옮기는 SQL을 아직 실행하지 않았다면 먼저 실행해 주세요.</p>}
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {list.map((c) => (
+            <li key={c.slug} className={`${card} grid gap-3`}>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {c.images[0] && <img src={imageSrc(c.images[0])} alt="" className="size-20 shrink-0 rounded-lg object-cover" />}
+                <div className="min-w-0 flex-1">
+                  <Link href={`/cases/${c.slug}`} className="line-clamp-2 font-bold underline">{c.title}</Link>
+                  <span className="text-[15px] text-muted">{c.purpose} · 사진 {c.images.length}장</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <Link href={`/admin/cases/${c.slug}`} className={`${btnGhost} min-h-12 flex-1`}>수정</Link>
+                <form action={deleteCase}>
+                  <input type="hidden" name="slug" value={c.slug} />
+                  <DeleteButton />
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { business, CONSULT, TBD } from "@/content/business";
-import { productBySlug, products } from "@/content/products";
+import { products } from "@/content/products";
+import { productBySlug } from "@/lib/siteProducts";
 import { filterCases } from "@/content/cases";
 import { allCases } from "@/lib/siteCases";
 import { ButtonLink, Container, Photo, SectionHead, TextLink } from "@/components/ui";
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">): Promise<Metadata> {
-  const p = productBySlug((await props.params).slug);
+  const p = await productBySlug((await props.params).slug);
   if (!p) return {};
   return {
     title: p.name,
@@ -29,7 +30,7 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">): Pr
 }
 
 export default async function ProductPage(props: PageProps<"/products/[slug]">) {
-  const p = productBySlug((await props.params).slug);
+  const p = await productBySlug((await props.params).slug);
   if (!p) notFound();
   const related = filterCases(await allCases(), p.slug).slice(0, 3);
 

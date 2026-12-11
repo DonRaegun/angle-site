@@ -36,7 +36,7 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
   // 알림 메일의 "이름: 값" 줄만 쓴다 (제품과 남긴 말씀은 따로 보여 준다)
   const info = buildQuoteEmail({ ...q, items: [], message: "" }, row.request_no, row.photo_paths.length).text.split("\n").slice(1);
   const photos = await photoUrls(row.photo_paths);
-  const card = "mt-3 rounded border border-line bg-white p-4 break-words";
+  const card = "mt-3 rounded-xl border border-line bg-white p-4 break-words";
   const heading = "text-[17px] font-extrabold";
   const call = "flex min-h-13 items-center justify-center rounded border border-navy px-6 font-bold";
   const buttons = (
