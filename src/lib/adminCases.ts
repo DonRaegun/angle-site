@@ -58,3 +58,24 @@ export async function removeCase(slug: string) {
   const rows = (await res.json()) as Pick<CaseRow, "images">[];
   await removeFiles(rows.flatMap((r) => r.images.map((i) => i.path)));
 }
+
+export async function getUploadedCase(slug: string): Promise<CaseRow | undefined> {
+  await requireAdmin();
+  if (!SLUG.test(slug)) return undefined;
+  const res = await db(`/rest/v1/site_cases?select=${CASE_COLUMNS}&slug=eq.${slug}`);
+  if (!res.ok) throw new Error(`시공사례 읽기 실패 ${res.status} ${await res.text()}`);
+  return ((await res.json()) as CaseRow[])[0];
+}
+
+/** 글 내용을 고친다. 사진은 그대로 (사진 설명은 제목을 따라간다) */
+export async function editCase(slug: string, input: CaseInput) {
+  const row = await getUploadedCase(slug);
+  if (!row) throw new Error("수정할 사례를 찾지 못함");
+  const images = row.images.map((im, i) => ({ path: im.path, alt: i === 0 ? input.title : `${input.title} ${i + 1}` }));
+  const res = await db(`/rest/v1/site_cases?slug=eq.${slug}`, {
+    method: "PATCH",
+    headers: { ...json, Prefer: "return=minimal" },
+    body: JSON.stringify({ title: input.title, product: input.product, kind: input.kind, purpose: input.purpose, region: input.region, work: input.work, images }),
+  });
+  if (!res.ok) throw new Error(`사례 수정 실패 ${res.status} ${await res.text()}`);
+}

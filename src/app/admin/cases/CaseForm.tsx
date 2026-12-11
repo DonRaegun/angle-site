@@ -1,13 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { purposes } from "@/content/cases";
-import { products } from "@/content/products";
 import { MAX_CASE_PHOTOS } from "@/lib/caseInput";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { submitCase, type CaseState } from "./actions";
+import { CaseFields } from "./CaseFields";
 
-const field = "min-h-13 rounded-[2px] border border-steel-300 bg-white px-3";
 type Picked = { blob: Blob; url: string };
 
 export function CaseForm() {
@@ -19,7 +17,6 @@ export function CaseForm() {
 function Form({ again }: { again: () => void }) {
   const [state, formAction, pending] = useActionState<CaseState, FormData>(submitCase, { status: "idle" });
   const [photos, setPhotos] = useState<Picked[]>([]);
-  const [product, setProduct] = useState("");
   const [photoError, setPhotoError] = useState("");
 
   async function pick(files: FileList | null) {
@@ -75,45 +72,7 @@ function Form({ again }: { again: () => void }) {
         {photoError && <p role="alert" className="font-bold text-accent">{photoError}</p>}
       </div>
 
-      <label className="grid gap-1 font-bold">
-        제품 종류
-        <select name="product" required value={product} onChange={(e) => setProduct(e.target.value)} className={field}>
-          <option value="">고르기</option>
-          {products.map((p) => (
-            <option key={p.slug} value={p.slug}>{p.name}</option>
-          ))}
-          <option value="other">그 밖의 제품 (직접 적기)</option>
-        </select>
-      </label>
-      {product === "other" && (
-        <label className="grid gap-1 font-bold">
-          제품 이름
-          <input name="kind" required maxLength={20} placeholder="예: 파레트랙" className={field} />
-        </label>
-      )}
-
-      <label className="grid gap-1 font-bold">
-        설치 장소
-        <select name="purpose" required defaultValue="" className={field}>
-          <option value="">고르기</option>
-          {purposes.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </select>
-      </label>
-
-      <label className="grid gap-1 font-bold">
-        제목 <span className="font-normal text-muted">(비워 두면 “창고 중량랙 설치”처럼 자동으로 만들어요)</span>
-        <input name="title" maxLength={60} className={field} />
-      </label>
-      <label className="grid gap-1 font-bold">
-        지역 <span className="font-normal text-muted">(선택)</span>
-        <input name="region" maxLength={30} placeholder="예: 인천 서구" className={field} />
-      </label>
-      <label className="grid gap-1 font-bold">
-        작업 내용 <span className="font-normal text-muted">(선택)</span>
-        <textarea name="work" maxLength={500} rows={3} className="rounded-[2px] border border-steel-300 bg-white p-3" />
-      </label>
+      <CaseFields />
 
       {state.status === "error" && <p role="alert" className="font-bold text-accent">{state.message}</p>}
       <button disabled={pending || photos.length === 0} className="min-h-13 rounded bg-navy font-bold text-white disabled:opacity-60">

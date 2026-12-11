@@ -42,6 +42,7 @@ async function Content() {
               <Link href={`/cases/${c.slug}`} className="block truncate font-bold underline">{c.title}</Link>
               <span className="text-[15px] text-muted">{c.date} · 사진 {c.images.length}장</span>
             </div>
+            <Link href={`/admin/cases/${c.slug}`} className="inline-flex min-h-11 items-center px-2 text-navy underline">수정</Link>
             <form action={deleteCase}>
               <input type="hidden" name="slug" value={c.slug} />
               <button className="min-h-11 px-2 text-accent underline">삭제</button>

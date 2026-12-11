@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { unstable_rethrow } from "next/navigation";
-import { addCase, removeCase } from "@/lib/adminCases";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { addCase, editCase, removeCase } from "@/lib/adminCases";
 import { MAX_CASE_PHOTO_BYTES, MAX_CASE_PHOTOS, parseCase } from "@/lib/caseInput";
 
 export type CaseState = { status: "idle" } | { status: "done" } | { status: "error"; message: string };
@@ -14,9 +14,13 @@ function refresh() {
   revalidatePath("/admin/cases");
 }
 
-export async function submitCase(_: CaseState, formData: FormData): Promise<CaseState> {
+const fields = (formData: FormData) => {
   const text = (k: string) => String(formData.get(k) ?? "");
-  const parsed = parseCase({ title: text("title"), product: text("product"), kind: text("kind"), purpose: text("purpose"), region: text("region"), work: text("work") });
+  return parseCase({ title: text("title"), product: text("product"), kind: text("kind"), purpose: text("purpose"), region: text("region"), work: text("work") });
+};
+
+export async function submitCase(_: CaseState, formData: FormData): Promise<CaseState> {
+  const parsed = fields(formData);
   if (!parsed.ok) return { status: "error", message: parsed.error };
 
   const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
@@ -34,6 +38,20 @@ export async function submitCase(_: CaseState, formData: FormData): Promise<Case
   }
   refresh();
   return { status: "done" };
+}
+
+export async function saveCase(slug: string, _: CaseState, formData: FormData): Promise<CaseState> {
+  const parsed = fields(formData);
+  if (!parsed.ok) return { status: "error", message: parsed.error };
+  try {
+    await editCase(slug, parsed.value);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return { status: "error", message: "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  }
+  refresh();
+  redirect("/admin/cases");
 }
 
 export async function deleteCase(formData: FormData) {
