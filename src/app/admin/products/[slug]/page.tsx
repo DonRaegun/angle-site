@@ -42,7 +42,7 @@ async function Content({ params }: Pick<PageProps<"/admin/products/[slug]">, "pa
       <p className="text-[19px] font-bold text-navy">{p.name}</p>
       <ProductTextForm key={slug} slug={slug} product={shown} summary={t.summary} features={t.features} sections={sections} />
       {changed && (
-        <form action={restoreProductText} className="text-center lg:max-w-[720px]">
+        <form action={restoreProductText} className="text-center">
           <input type="hidden" name="slug" value={slug} />
           <button className={linkDanger}>원래 문구로 되돌리기</button>
         </form>

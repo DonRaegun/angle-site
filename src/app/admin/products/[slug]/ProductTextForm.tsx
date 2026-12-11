@@ -24,8 +24,8 @@ export function ProductTextForm({ slug, product, summary: summary0, features: fe
   const area = "w-full rounded-lg border border-steel-300 bg-white p-3 text-[17px]";
 
   return (
-    <div className="grid gap-8">
-    <form action={formAction} className="grid gap-4 lg:max-w-[720px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_600px] xl:items-start xl:gap-6">
+    <form action={formAction} className="grid gap-4">
       <div className={`${card} grid gap-4`}>
         <label className="grid gap-1 font-bold">
           한 줄 소개 <span className="font-normal text-muted">(제품 목록과 제품 페이지 위쪽에 나와요)</span>
@@ -61,10 +61,11 @@ export function ProductTextForm({ slug, product, summary: summary0, features: fe
     </form>
 
 
-    <section aria-label="손님 화면 미리보기" className="min-w-0 overflow-hidden rounded-lg border-2 border-navy bg-white">
+    <section aria-label="손님 화면 미리보기" className="min-w-0 overflow-hidden rounded-lg border-2 border-navy bg-white xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
       <p className="bg-navy px-4 py-2 font-bold text-white">손님에게 이렇게 보여요 <span className="font-normal">(저장 전 미리보기 · 위에서 고치면 바로 바뀌어요)</span></p>
       {/* inert: 미리보기 안의 버튼·링크는 눌리지 않게 */}
-      <div inert>
+      {/* 넓은 화면: 손님 화면 폭(1200px) 그대로 그려서 절반으로 줄여 오른쪽 칸에 맞춘다 */}
+      <div inert className="xl:w-[1200px] xl:[zoom:0.5]">
         <ProductBody p={{ ...product, summary, features: shownFeatures, sections: previewSections }} />
       </div>
     </section>
