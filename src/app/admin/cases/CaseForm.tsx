@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { MAX_CASE_PHOTOS } from "@/lib/caseInput";
 import { PhotoPicker, appendPhotos, type PhotoItem } from "../PhotoPicker";
@@ -23,6 +24,7 @@ function Form({ again }: { again: () => void }) {
       <div role="status" className={`${card} grid gap-3`}>
         <p className="text-[18px] font-extrabold">사이트에 올렸어요.</p>
         <button type="button" onClick={again} className={btnPrimary}>사례 더 올리기</button>
+        <Link href="/admin/cases" className="inline-flex min-h-11 items-center justify-center font-bold text-navy underline">사례 목록 보기</Link>
       </div>
     );
   }
