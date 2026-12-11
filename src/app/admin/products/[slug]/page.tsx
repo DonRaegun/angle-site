@@ -16,7 +16,7 @@ export const instant = false;
 export default function EditProductTextPage(props: PageProps<"/admin/products/[slug]">) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
-      <div className="max-w-[720px]">
+      <div>
         <h1 className="text-[24px] font-extrabold">제품 글 수정</h1>
         <Suspense fallback={<Skeleton />}>
           <Content params={props.params} />
@@ -38,9 +38,9 @@ async function Content({ params }: Pick<PageProps<"/admin/products/[slug]">, "pa
   return (
     <div className="mt-2 grid gap-4">
       <p className="text-[19px] font-bold text-navy">{p.name}</p>
-      <ProductTextForm key={slug} slug={slug} summary={t.summary} features={t.features} sections={sections} />
+      <ProductTextForm key={slug} slug={slug} name={p.name} summary={t.summary} features={t.features} sections={sections} />
       {changed && (
-        <form action={restoreProductText} className="text-center">
+        <form action={restoreProductText} className="text-center lg:max-w-[720px]">
           <input type="hidden" name="slug" value={slug} />
           <button className={linkDanger}>원래 문구로 되돌리기</button>
         </form>
