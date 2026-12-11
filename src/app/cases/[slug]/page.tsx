@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { caseBySlug, cases } from "@/content/cases";
+import { allCases, caseBySlug } from "@/lib/siteCases";
 import { productBySlug } from "@/content/products";
 import { ButtonLink, Container, Eyebrow, Photo, SampleBadge, TextLink } from "@/components/ui";
 
 // 모든 실제 slug는 generateStaticParams로 미리 생성됨. 없는 주소만 블로킹 렌더(404 화면).
 export const instant = false;
 
-export function generateStaticParams() {
-  return cases.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await allCases()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/cases/[slug]">): Promise<Metadata> {
-  const c = caseBySlug((await props.params).slug);
+  const c = await caseBySlug((await props.params).slug);
   if (!c) return {};
   const description = [c.kind, c.purpose, c.region].filter(Boolean).join(" · ");
   return {
@@ -27,12 +27,12 @@ export async function generateMetadata(props: PageProps<"/cases/[slug]">): Promi
 }
 
 export default async function CasePage(props: PageProps<"/cases/[slug]">) {
-  const c = caseBySlug((await props.params).slug);
+  const c = await caseBySlug((await props.params).slug);
   if (!c) notFound();
   const product = c.product ? productBySlug(c.product) : undefined;
   const [main, ...rest] = c.images;
   // 다른 사례 3건 — 같은 제품 먼저 (사례를 보고 끝나지 않게)
-  const others = cases
+  const others = (await allCases())
     .filter((o) => o.slug !== c.slug && !o.isSample)
     .sort((a, b) => Number(b.product === c.product && !!c.product) - Number(a.product === c.product && !!c.product))
     .slice(0, 3);

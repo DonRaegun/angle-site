@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cases, filterCases, paginate, purposes } from "@/content/cases";
+import { filterCases, paginate, purposes } from "@/content/cases";
+import { allCases } from "@/lib/siteCases";
 import { products } from "@/content/products";
 import { Container, PageTitle } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
@@ -82,8 +83,8 @@ async function FilteredResults({ searchParams }: { searchParams: PageProps<"/cas
   return <Results current={{ product: one(sp.product), purpose: one(sp.purpose) }} page={Number(one(sp.page) ?? 1)} />;
 }
 
-function Results({ current, page: wanted }: { current: Filter; page: number }) {
-  const list = filterCases(cases, current.product, current.purpose);
+async function Results({ current, page: wanted }: { current: Filter; page: number }) {
+  const list = filterCases(await allCases(), current.product, current.purpose);
   const { items, page, pages } = paginate(list, wanted, PER_PAGE);
   return (
     <>

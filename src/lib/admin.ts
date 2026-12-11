@@ -19,7 +19,7 @@ export async function isAdmin() {
 }
 
 /** 손님 정보를 읽거나 바꾸는 모든 곳에서 먼저 부른다 */
-async function requireAdmin() {
+export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin");
 }
 

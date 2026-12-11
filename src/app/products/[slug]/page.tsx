@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { business, CONSULT, TBD } from "@/content/business";
 import { productBySlug, products } from "@/content/products";
-import { cases, filterCases } from "@/content/cases";
+import { filterCases } from "@/content/cases";
+import { allCases } from "@/lib/siteCases";
 import { ButtonLink, Container, Photo, SectionHead, TextLink } from "@/components/ui";
 import { CaseList } from "@/components/CaseList";
 import { ProductDrawing } from "@/components/ProductDrawing";
@@ -30,7 +31,7 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">): Pr
 export default async function ProductPage(props: PageProps<"/products/[slug]">) {
   const p = productBySlug((await props.params).slug);
   if (!p) notFound();
-  const related = filterCases(cases, p.slug).slice(0, 3);
+  const related = filterCases(await allCases(), p.slug).slice(0, 3);
 
   const known = p.sections.filter((s) => s.body !== TBD);
   const unknown = p.sections.filter((s) => s.body === TBD);

@@ -1,5 +1,6 @@
 import { business, mapUrl } from "@/content/business";
-import { cases, filterCases } from "@/content/cases";
+import { filterCases } from "@/content/cases";
+import { allCases } from "@/lib/siteCases";
 import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
 import { ProcessSection, ProductCatalog, UseFinder } from "@/components/sections";
 import { HeroBanner } from "@/components/HeroBanner";
@@ -7,10 +8,10 @@ import { CaseList } from "@/components/CaseList";
 
 const HOME_CASES = 3;
 
-export default function Home() {
+export default async function Home() {
   const map = mapUrl();
   // 실제 시공사례가 생기기 전까지는 예시 사례 대신 활용 공간을 보여 준다 (실제 사례로 오인 방지)
-  const realCases = filterCases(cases).filter((c) => !c.isSample);
+  const realCases = filterCases(await allCases()).filter((c) => !c.isSample);
 
   return (
     <>

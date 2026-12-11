@@ -7,26 +7,10 @@ import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
 import { assemblyAngle, products } from "@/content/products";
 import { CART_KEY } from "@/lib/design";
+import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
-const PHOTO_MAX_SIDE = 1600; // 긴 변 기준. 견적 보기에 충분하고 5장 합쳐도 서버 한도(4MB) 아래
-
-/** 사진을 브라우저에서 줄여 webp로 (위치 등 EXIF 정보도 이때 빠진다). 실패하면 null */
-async function shrinkPhoto(file: File): Promise<Blob | null> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    bmp.close();
-    return await new Promise((r) => canvas.toBlob(r, "image/webp", 0.8));
-  } catch {
-    return null;
-  }
-}
 const initial: QuoteState = { status: "idle" };
 
 /** 주소의 ?type=, ?product=, 치수 값(설계 도구)으로 첫 번째 제품 줄을 미리 채운다 */
