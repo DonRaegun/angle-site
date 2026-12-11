@@ -20,7 +20,7 @@ export const instant = false;
 
 export default function QuoteDetailPage({ params }: PageProps<"/admin/[no]">) {
   return (
-    <div data-wide className="mx-auto max-w-[720px] px-4 py-4 sm:px-6 lg:max-w-[1200px]">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
       <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록<Opening /></Link>
       <Suspense fallback={<Skeleton />}>
         <Detail params={params} />

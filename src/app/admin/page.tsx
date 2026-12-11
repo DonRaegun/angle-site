@@ -16,7 +16,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("ko-KR", { timeZone: 
 
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6 lg:max-w-[1200px]">
+    <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
       <h1 className="sr-only">문의 관리</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={searchParams} />
@@ -69,7 +69,7 @@ async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           {all.length === 0 ? "접수된 문의가 아직 있지 않습니다." : current.key === "open" ? "처리할 문의를 모두 마쳤습니다." : `${current.label} 문의는 0건입니다.`}
         </p>
       )}
-      <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+      <ul className="mt-4 grid max-w-[900px] gap-3">
         {list.map((r) => (
           <li key={r.request_no}>
             <Link href={`/admin/${r.request_no}`} className={`grid gap-1.5 rounded-xl border bg-white p-4 hover:border-navy ${r.status === "new" ? "border-l-4 border-accent" : "border-line"}`}>

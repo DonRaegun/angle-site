@@ -45,18 +45,18 @@ export function PhotoPicker({ items, onChange, max, error, onError }: { items: P
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {i > 0 ? (
-                  <button type="button" onClick={() => toFront(i)} className="min-h-11 rounded-lg border border-navy font-bold text-navy">대표로</button>
+                  <button type="button" onClick={() => toFront(i)} className="min-h-12 rounded-lg border border-navy font-bold text-navy">대표로</button>
                 ) : (
                   <span />
                 )}
-                <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="min-h-11 rounded-lg border border-accent font-bold text-accent">삭제</button>
+                <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="min-h-12 rounded-lg border border-accent font-bold text-accent">삭제</button>
               </div>
             </li>
           ))}
         </ul>
       )}
       {items.length < max && (
-        <label className={`${btnGhost} cursor-pointer border-dashed`}>
+        <label className={`${btnGhost} cursor-pointer border-2 border-dashed bg-steel-50`}>
           ＋ 사진 추가 ({items.length}/{max})
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
         </label>

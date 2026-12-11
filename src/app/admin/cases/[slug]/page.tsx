@@ -12,12 +12,12 @@ export const instant = false;
 
 export default function EditCasePage(props: PageProps<"/admin/cases/[slug]">) {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6"><div className="max-w-[720px]">
       <h1 className="text-[24px] font-extrabold">시공사례 수정</h1>
       <Suspense fallback={<Skeleton />}>
         <Content params={props.params} />
       </Suspense>
-    </div>
+    </div></div>
   );
 }
 

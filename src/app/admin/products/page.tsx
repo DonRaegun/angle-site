@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "제품 사진 관리", robots: { ind
 
 export default function AdminProductsPage() {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6 lg:max-w-[1200px]">
+    <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
       <h1 className="text-[24px] font-extrabold">제품 대표 사진</h1>
       <p className="mt-1 text-muted">제품 소개 화면과 메인에 나오는 대표 사진입니다.</p>
       <Suspense fallback={<Skeleton />}>

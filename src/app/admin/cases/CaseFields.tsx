@@ -15,7 +15,7 @@ export function CaseFields({ defaults }: { defaults?: CaseDefaults }) {
       <label className="grid gap-1 font-bold">
         제품 종류
         <select name="product" required value={product} onChange={(e) => setProduct(e.target.value)} className={field}>
-          <option value="">고르기</option>
+          <option value="">제품 선택</option>
           {products.map((p) => (
             <option key={p.slug} value={p.slug}>{p.name}</option>
           ))}
@@ -32,7 +32,7 @@ export function CaseFields({ defaults }: { defaults?: CaseDefaults }) {
       <label className="grid gap-1 font-bold">
         설치 장소
         <select name="purpose" required defaultValue={defaults?.purpose ?? ""} className={field}>
-          <option value="">고르기</option>
+          <option value="">장소 선택</option>
           {purposes.map((p) => (
             <option key={p} value={p}>{p}</option>
           ))}

@@ -24,10 +24,10 @@ const href = (q: string, page: number) => {
 
 export default function AdminCasesPage(props: PageProps<"/admin/cases">) {
   return (
-    <div className="mx-auto max-w-[720px] px-4 py-5 sm:px-6 lg:max-w-[1200px]">
-      <div className="flex items-center justify-between gap-3">
+    <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-[24px] font-extrabold">시공사례</h1>
-        <Link href="/admin/cases/new" className={`${btnPrimary} min-h-12`}>＋ 새 사례 올리기</Link>
+        <Link href="/admin/cases/new" className={`${btnPrimary} min-h-12 w-full sm:w-auto`}>＋ 새 사례 올리기</Link>
       </div>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
@@ -78,9 +78,9 @@ async function Content({ searchParams }: Pick<PageProps<"/admin/cases">, "search
         ))}
       </ul>
       {pages > 1 && (
-        <nav aria-label="쪽 이동" className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <nav aria-label="쪽 이동" className="mt-5 grid grid-cols-[minmax(0,9rem)_1fr_minmax(0,9rem)] items-center gap-3 text-center">
           {page > 1 ? <Link href={href(q, page - 1)} className={`${btnGhost} min-h-12`}>← 이전</Link> : <span />}
-          <span className="font-bold">{page} / {pages}</span>
+          <span className="font-bold">{page} / {pages} 페이지</span>
           {page < pages ? <Link href={href(q, page + 1)} className={`${btnGhost} min-h-12`}>다음 →</Link> : <span />}
         </nav>
       )}
