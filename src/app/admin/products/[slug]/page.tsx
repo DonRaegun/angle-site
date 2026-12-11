@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { TBD } from "@/content/business";
-import { productBySlug } from "@/content/products";
+import { productBySlug as codeProduct } from "@/content/products";
+import { productBySlug } from "@/lib/siteProducts";
 import { isAdmin } from "@/lib/admin";
 import { getProductText } from "@/lib/adminProducts";
 import { Skeleton } from "../../Skeleton";
@@ -29,8 +30,9 @@ export default function EditProductTextPage(props: PageProps<"/admin/products/[s
 async function Content({ params }: Pick<PageProps<"/admin/products/[slug]">, "params">) {
   if (!(await isAdmin())) redirect("/admin");
   const slug = (await params).slug;
-  const p = productBySlug(slug);
-  if (!p) notFound();
+  const p = codeProduct(slug);
+  const shown = await productBySlug(slug);
+  if (!p || !shown) notFound();
   const changed = await getProductText(slug);
   const t = changed ?? { summary: p.summary, features: p.features, sections: p.sections };
   // 비어 있는 항목은 입력칸도 비워 둔다
@@ -38,7 +40,7 @@ async function Content({ params }: Pick<PageProps<"/admin/products/[slug]">, "pa
   return (
     <div className="mt-2 grid gap-4">
       <p className="text-[19px] font-bold text-navy">{p.name}</p>
-      <ProductTextForm key={slug} slug={slug} name={p.name} summary={t.summary} features={t.features} sections={sections} />
+      <ProductTextForm key={slug} slug={slug} product={shown} summary={t.summary} features={t.features} sections={sections} />
       {changed && (
         <form action={restoreProductText} className="text-center lg:max-w-[720px]">
           <input type="hidden" name="slug" value={slug} />
