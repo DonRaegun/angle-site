@@ -17,7 +17,7 @@ export type Product = {
   /** 규격별 색상 사진 묶음 (있는 제품만). note: 실물 사진이 아닐 때 표시 */
   variantGroups?: { title: string; items: { label: string; img: Img; note?: string }[] }[];
   variantsNote?: string;
-  /** 사진 묶음 제목 (없으면 "앵글 종류") */
+  /** 사진 묶음 제목. 구역 이름은 모든 제품이 "규격 및 색상" 또는 "부품 구성" 둘 중 하나 (없으면 "규격 및 색상") */
   variantsTitle?: string;
 };
 
@@ -93,7 +93,7 @@ export const products: Product[] = [
     variantsNote: "기둥 앵글에 가로·깊이 받침대를 끼워 조립합니다.",
     variantGroups: [
       {
-        title: "부품 · 백색",
+        title: "백색 부품",
         items: [
           { label: "기둥 앵글", img: { src: "/products/boltless-angle/post-white.webp", alt: "백색 무볼트앵글 기둥 (실물 사진 보정)" } },
           { label: "가로·깊이 받침대", img: { src: "/products/boltless-angle/beam-white.webp", alt: "백색 무볼트앵글 받침대 끝 끼움 부분 (실물 사진 보정)" } },

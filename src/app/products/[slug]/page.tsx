@@ -97,7 +97,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       {p.variantGroups && (
         <section className="border-b border-line">
           <Container className="py-12 lg:py-16">
-            <SectionHead eyebrow="규격·색상" title={p.variantsTitle ?? "앵글 종류"} lead={p.variantsNote} />
+            <SectionHead eyebrow="제품 구성" title={p.variantsTitle ?? "규격 및 색상"} lead={p.variantsNote} />
             <div className="grid gap-10">
               {p.variantGroups.map((g) => (
                 <div key={g.title}>
