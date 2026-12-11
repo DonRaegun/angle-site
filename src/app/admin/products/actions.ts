@@ -2,7 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { resetProductPhoto, resetProductText, setProductPhoto, setProductText } from "@/lib/adminProducts";
+import { resetProductCards, resetProductPhoto, resetProductText, saveProductCards, setProductPhoto, setProductText } from "@/lib/adminProducts";
+import { LIMITS, parseCards } from "@/lib/productCards";
 import { parseProductText } from "@/lib/productText";
 import { readPhotos } from "@/lib/adminPhotos";
 
@@ -51,6 +52,35 @@ export async function saveProductText(slug: string, _: ProductPhotoState, formDa
 
 export async function restoreProductText(formData: FormData) {
   await resetProductText(String(formData.get("slug") ?? ""));
+  refresh();
+  redirect("/admin/products");
+}
+
+/** 규격 및 색상·부품 구성 카드 저장. data는 JSON, 새 사진 파일은 photos에 번호순으로 */
+export async function saveCards(slug: string, _: ProductPhotoState, formData: FormData): Promise<ProductPhotoState> {
+  const read = await readPhotos(formData, LIMITS.newPhotos);
+  if (!read.ok) return { status: "error", message: read.error };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(formData.get("data") ?? ""));
+  } catch {
+    return { status: "error", message: "저장할 내용을 읽지 못했어요." };
+  }
+  const parsed = parseCards(raw, read.photos.length);
+  if (!parsed.ok) return { status: "error", message: parsed.error };
+  try {
+    await saveProductCards(slug, parsed.value, read.photos);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return { status: "error", message: "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
+  }
+  refresh();
+  redirect("/admin/products");
+}
+
+export async function restoreCards(formData: FormData) {
+  await resetProductCards(String(formData.get("slug") ?? ""));
   refresh();
   redirect("/admin/products");
 }

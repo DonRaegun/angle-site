@@ -94,17 +94,17 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         </Container>
       </section>
 
-      {p.variantGroups && (
-        <section className="border-b border-line">
+      {p.zones.map((z) => (
+        <section key={z.key} className="border-b border-line">
           <Container className="py-12 lg:py-16">
-            <SectionHead eyebrow="제품 구성" title={p.variantsTitle ?? "규격 및 색상"} lead={p.variantsNote} />
+            <SectionHead eyebrow="제품 구성" title={z.title} lead={z.lead || undefined} />
             <div className="grid gap-10">
-              {p.variantGroups.map((g) => (
-                <div key={g.title}>
+              {z.groups.map((g, gi) => (
+                <div key={gi}>
                   <h3 className="mb-4 border-b-2 border-navy pb-2 text-xl font-extrabold">{g.title}</h3>
                   <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
-                    {g.items.map((x) => (
-                      <li key={x.label}>
+                    {g.items.map((x, xi) => (
+                      <li key={xi}>
                         <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
                         <p className="mt-3 text-center font-bold">{x.label}</p>
                         {x.note && <p className="mt-1 text-center text-xs text-muted">{x.note}</p>}
@@ -116,7 +116,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             </div>
           </Container>
         </section>
-      )}
+      ))}
 
       <Container className="py-14 lg:py-20">
         <section>

@@ -45,6 +45,7 @@ async function Content() {
             )}
             <ProductPhotoForm slug={p.slug} />
             <Link href={`/admin/products/${p.slug}`} className={`${btnGhost} min-h-12 text-base`}>소개 글 수정{edited.has(p.slug) ? " (고쳐 둠)" : ""}</Link>
+            <Link href={`/admin/products/${p.slug}/cards`} className={`${btnGhost} min-h-12 text-base`}>규격·색상·부품 카드 수정</Link>
             {path && (
               <form action={restoreProductPhoto} className="text-center">
                 <input type="hidden" name="slug" value={p.slug} />
