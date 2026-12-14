@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { business } from "@/content/business";
-import { ButtonLink, Container } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { DesignTool } from "@/components/DesignTool";
 import { DimensionGuide } from "@/components/sections";
 
@@ -22,19 +21,6 @@ export default function DesignPage() {
       </Container>
       <Container className="pt-4 pb-12 lg:pb-16">
         <DimensionGuide />
-        <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/quote?type=custom" variant="accent">
-            견적 문의
-          </ButtonLink>
-          {business.phone && (
-            <a
-              href={`tel:${business.phone}`}
-              className="inline-flex min-h-12 items-center justify-center rounded border border-navy px-6 font-bold tabular-nums text-navy hover:bg-paper"
-            >
-              전화 {business.phoneDisplay}
-            </a>
-          )}
-        </div>
       </Container>
     </>
   );
