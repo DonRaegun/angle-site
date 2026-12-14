@@ -46,17 +46,18 @@ const uses = [
 /** 용도별 찾기 — 쓰는 곳을 고르면 어울리는 제품으로 연결 */
 export function UseFinder() {
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul className="grid max-sm:border-t max-sm:border-line sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
       {uses.map((u) => (
-        <li key={u.title} className="border border-line p-4 sm:p-5">
+        // 휴대폰은 한 줄(쓰는 곳 + 제품 버튼)로 짧게
+        <li key={u.title} className="border-line max-sm:grid max-sm:grid-cols-[6rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-3 max-sm:border-b max-sm:py-2 sm:border sm:p-5">
           <h3 className="font-bold sm:text-lg">{u.title}</h3>
-          <p className="mt-1 text-sm text-muted sm:text-[15px]">{u.note}</p>
-          <ul className="mt-3 grid gap-1">
+          <p className="mt-1 text-[15px] text-muted max-sm:hidden">{u.note}</p>
+          <ul className="grid gap-2 max-sm:grid-cols-2 sm:mt-3 sm:gap-1">
             {u.slugs.map((s) => (
               <li key={s}>
-                <Link href={`/products/${s}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-navy hover:underline">
+                <Link href={`/products/${s}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-navy hover:underline max-sm:w-full max-sm:justify-center max-sm:border max-sm:border-line max-sm:text-[15px]">
                   {productList.find((p) => p.slug === s)?.name}
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true" className="max-sm:hidden">→</span>
                 </Link>
               </li>
             ))}
@@ -111,15 +112,15 @@ export function ProductCompare() {
   );
 }
 
-/** 제품 카탈로그 — 사진·이름·특징. 모바일은 가로형 목록으로 짧게 */
+/** 제품 카탈로그 — 사진·이름·특징. 휴대폰은 사진·이름만 두 칸씩 (설명은 제품 페이지에서) */
 export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
   const H = headingLevel;
   const products = await allProducts();
   return (
-    <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4">
       {products.map((p) => (
-        <li key={p.slug} className="flex flex-col border-b border-line pb-5 last:border-0 sm:border-0 sm:pb-0">
-          <Link href={`/products/${p.slug}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-4 sm:block">
+        <li key={p.slug}>
+          <Link href={`/products/${p.slug}`} className="group block">
             <div className="overflow-hidden">
               {p.image ? (
                 <Photo img={p.image} className="transition-transform duration-300 group-hover:scale-[1.02]" />
@@ -128,13 +129,13 @@ export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "
               )}
             </div>
             <div>
-              <div className="flex items-baseline justify-between gap-4 sm:mt-[18px] sm:border-b sm:border-line sm:pb-3">
+              <div className="mt-2 flex items-baseline justify-between gap-2 sm:mt-[18px] sm:gap-4 sm:border-b sm:border-line sm:pb-3">
                 <H className="text-lg font-bold group-hover:text-navy sm:text-[22px]">{p.name}</H>
                 <span aria-hidden="true" className="font-bold text-navy">
                   →
                 </span>
               </div>
-              <p className="mt-1 text-[15px] text-muted sm:mt-3 sm:text-base">{p.summary}</p>
+              <p className="mt-3 text-muted max-sm:hidden">{p.summary}</p>
               <ul className="mt-4 mb-4 hidden gap-1 text-[15px] font-bold text-ink sm:grid">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-center gap-2">
