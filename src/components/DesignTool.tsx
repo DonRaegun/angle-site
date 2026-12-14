@@ -369,7 +369,7 @@ function boltlessScene(size: Dimensions, board?: RGB) {
   const ply = Math.min(18, spacing * 0.2);
   const gap = Math.min(80, height * 0.05);
   const levels = Array.from({ length: tiers }, (_, i) => (tiers === 1 ? 0 : ((height - gap - rim - ply) * i) / (tiers - 1)));
-  const steel: RGB = [232, 236, 240]; // 밝은 배경에서도 윤곽이 보이도록 흰색보다 살짝 어둡게
+  const steel: RGB = [247, 249, 251]; // 백색. 밝은 배경에서도 윤곽이 보이도록 순백은 피한다
   const faces: Surface[] = [];
   const box = addBox.bind(null, faces);
 
