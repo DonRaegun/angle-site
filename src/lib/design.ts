@@ -22,10 +22,23 @@ export function drawingSize(d: Design) {
 /** 담은 선반 목록을 보관하는 곳 (이 탭의 sessionStorage) */
 export const CART_KEY = "design-cart";
 
+/** 똑같은 선반은 한 줄에 개수로 묶는다 (담은 순서 유지) */
+export function groupDesigns(designs: Design[]) {
+  const groups = new Map<string, { design: Design; count: number }>();
+  for (const d of designs) {
+    const key = JSON.stringify(d);
+    const g = groups.get(key);
+    if (g) g.count++;
+    else groups.set(key, { design: d, count: 1 });
+  }
+  return [...groups.values()];
+}
+
 /** 담은 선반들을 견적 양식 주소로. 칸 이름은 양식과 같은 width.0, width.1 … (검사는 서버가 한다) */
 export function quoteHref(designs: Design[]) {
   const q = new URLSearchParams({ type: "custom" });
-  designs.forEach((d, i) => {
+  groupDesigns(designs).forEach(({ design: d, count }, i) => {
+    if (count > 1) q.set(`quantity.${i}`, String(count));
     q.set(`layout.${i}`, d.layout);
     for (const k of ["product", "bays", "width", "depth", "height", "tiers", "angleSize", "color"] as const) {
       // 연결 개수는 연결형만, 규격·색상은 조립식앵글만

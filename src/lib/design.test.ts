@@ -82,3 +82,9 @@ test("경량·중량랙 연결형: 제품별 규격 칸으로 나눔", () => {
   expect(splitBays(2700, 2, "heavy-rack")).toEqual([1500, 1200]);
   expect(snapDesign({ ...rack, product: "heavy-rack", width: "1500" }).design.width).toBe("");
 });
+
+test("견적 주소: 똑같은 선반은 한 줄에 수량으로", () => {
+  const d = { product: "boltless-angle", layout: "single" as const, bays: "", width: "900", depth: "450", height: "1800", tiers: "4", angleSize: "", color: "" };
+  const q = new URL(quoteHref([d, { ...d, width: "600" }, d]), "http://x").searchParams;
+  expect([q.get("width.0"), q.get("quantity.0"), q.get("width.1"), q.get("quantity.1"), q.get("width.2")]).toEqual(["900", "2", "600", null, null]);
+});

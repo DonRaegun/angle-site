@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { business } from "@/content/business";
-import { ButtonLink, Container, PageTitle, SectionHead } from "@/components/ui";
+import { ButtonLink, Container, SectionHead } from "@/components/ui";
 import { DesignTool } from "@/components/DesignTool";
 import { DimensionGuide, ProductCatalog } from "@/components/sections";
 
 export const metadata: Metadata = {
-  title: "맞춤 제작",
+  title: "3D 치수 보기",
   description: "설치할 공간과 용도에 맞춘 앵글·랙 맞춤 제작 상담.",
   alternates: { canonical: "/design" },
 };
@@ -14,11 +14,10 @@ export const metadata: Metadata = {
 export default function DesignPage() {
   return (
     <>
-      <PageTitle eyebrow="맞춤 제작" lead="설치할 공간의 크기와 보관할 물품을 알려 주시면 알맞은 제품과 구성을 상담해 드립니다.">
-        공간에 맞춘 맞춤 제작
-      </PageTitle>
-      <Container className="py-12 lg:py-16">
-        <SectionHead title="치수를 넣어 미리 보기" />
+      {/* 도구가 첫 화면에 바로 보이게 제목 띠 없이 */}
+      <Container className="py-6 lg:py-10">
+        <h1 className="text-[26px] font-extrabold lg:text-[32px]">치수를 넣어 3D로 미리 보기</h1>
+        <p className="mt-1 mb-6 text-muted">설치할 공간의 치수를 넣으면 선반 모양을 그려 드립니다. 그대로 견적을 문의할 수 있습니다.</p>
         <DesignTool />
       </Container>
       <Container className="py-12 lg:py-16">

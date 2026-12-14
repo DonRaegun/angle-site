@@ -123,7 +123,7 @@ export function ProductDrawing({ slug, className = "" }: { slug: ProductSlug; cl
         )}
       </svg>
       {/* 모바일 목록의 작은 썸네일에서는 그림을 가리므로 숨김 */}
-      <figcaption className="absolute right-2 bottom-1.5 hidden text-[11px] text-steel-600 @[12rem]:block">설명용 그림</figcaption>
+      <figcaption className="absolute right-2 bottom-1.5 hidden text-[13px] text-steel-600 @[12rem]:block">설명용 그림</figcaption>
     </figure>
   );
 }

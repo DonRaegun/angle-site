@@ -100,7 +100,7 @@ function Dim({
         textAnchor={anchor}
         fill="#e1e6eb"
         fontSize="4.2"
-        className="text-[6px] lg:text-[4.2px]" // 휴대폰에서는 그림이 작아 글자를 키움
+        className="text-[7.5px] lg:text-[4.2px]" // 휴대폰에서는 그림이 작아 글자를 키움
         fontWeight="600"
       >
         {label}
@@ -215,7 +215,7 @@ function JointCard({ slide, eager }: { slide: (typeof slides)[number]; eager: bo
         <span className="mt-2 line-clamp-2 hidden break-keep text-[15px] leading-[1.5] sm:block lg:mt-3">
           {slide.desc}
         </span>
-        <span className="mt-2 block text-[11px] text-[#d3d9df]">
+        <span className="mt-2 block text-[13px] text-[#d3d9df]">
           확대는 실제 사진 · 선반은 예시 이미지
         </span>
       </span>

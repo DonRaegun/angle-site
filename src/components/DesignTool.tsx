@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, products, specSizes } from "@/content/products";
-import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, groupDesigns, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
@@ -231,15 +231,16 @@ export function DesignTool() {
                 담은 선반 {cart.length}개{cart.length >= MAX_ITEMS && ` (한 번에 ${MAX_ITEMS}개까지)`}
               </p>
               <ol className="mt-2 border-t border-line">
-                {cart.map((item, i) => (
+                {groupDesigns(cart).map(({ design: item, count }, i) => (
                   <li key={i} className="flex items-center justify-between gap-3 border-b border-line py-2">
                     <span className="text-[15px]">
                       {i + 1}. {describe(item)}
+                      {count > 1 && <b className="text-navy"> × {count}개</b>}
                     </span>
                     <button
                       type="button"
                       aria-label={`${i + 1}번 선반 삭제`}
-                      onClick={() => saveCart(cart.filter((_, j) => j !== i))}
+                      onClick={() => saveCart(cart.filter((c) => JSON.stringify(c) !== JSON.stringify(item)))}
                       className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
                     >
                       삭제

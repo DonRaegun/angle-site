@@ -18,7 +18,7 @@ export const navItems: NavItem[] = [
     children: products.map((p) => ({ href: `/products/${p.slug}`, label: p.name })),
   },
   // 문의는 "견적 문의" 하나로 — 하위 메뉴 없이 설계 도구로 바로 간다
-  { href: "/design", label: "맞춤 제작" },
+  { href: "/design", label: "3D 치수 보기" },
   {
     href: "/cases",
     label: "시공사례",

@@ -58,7 +58,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
                       <li key={xi}>
                         <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
                         <p className="mt-3 text-center font-bold">{x.label}</p>
-                        {x.note && <p className="mt-1 text-center text-xs text-muted">{x.note}</p>}
+                        {x.note && <p className="mt-1 text-center text-sm text-muted">{x.note}</p>}
                       </li>
                     ))}
                   </ul>
