@@ -5,7 +5,7 @@ import { navItems } from "./nav";
 export function Footer() {
   return (
     <footer className="on-dark bg-navy-deep text-steel-200">
-      <div className="mx-auto grid max-w-[1200px] gap-7 px-4 py-10 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
+      <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-7 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
         <div>
           <p className="text-2xl font-extrabold text-white">{business.name}</p>
           <p className="mt-1">{business.tagline}</p>
@@ -56,7 +56,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm sm:px-6">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-1 text-sm lg:py-4 sm:px-6">
           <Link href="/privacy" className="inline-flex min-h-11 items-center font-bold text-white hover:underline">
             개인정보처리방침
           </Link>

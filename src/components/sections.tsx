@@ -163,7 +163,7 @@ export function ProcessSection() {
   return (
     <section className="on-dark relative overflow-hidden bg-navy text-white">
       <div aria-hidden="true" className="bg-holes-dark absolute inset-0" />
-      <Container className="relative py-12 lg:py-[72px]">
+      <Container className="relative py-9 lg:py-[72px]">
         <Eyebrow dark>진행 순서</Eyebrow>
         <h2 className="text-[26px] font-extrabold lg:text-[34px]">치수만 알려 주시면 바로 견적</h2>
         {/* 휴대폰에서도 2×2 — 한 줄씩 쌓으면 한 화면을 넘는다 */}

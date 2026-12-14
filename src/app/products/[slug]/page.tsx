@@ -70,7 +70,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
       {related.length > 0 && (
         <section className="border-t border-line">
-          <Container className="py-14 lg:py-20">
+          <Container className="py-9 lg:py-20">
             <SectionHead
               eyebrow="시공사례"
               title={`${p.name} 시공사례`}

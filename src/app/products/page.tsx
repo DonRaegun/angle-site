@@ -14,7 +14,7 @@ export default function ProductsPage() {
       <PageTitle eyebrow="제품 안내" lead="제품을 선택하면 구조와 규격 안내를 볼 수 있습니다. 원하는 크기로 맞춤 제작도 가능합니다.">
         취급 제품
       </PageTitle>
-      <Container className="py-12 lg:py-16">
+      <Container className="py-9 lg:py-16">
         <ProductCatalog headingLevel="h2" />
         <h2 className="mt-14 text-[24px] font-extrabold lg:text-[28px]">제품 비교</h2>
         <div className="mt-5">

@@ -47,7 +47,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
 
       {p.zones.map((z) => (
         <section key={z.key} className="border-b border-line">
-          <Container className="py-12 lg:py-16">
+          <Container className="py-9 lg:py-16">
             <SectionHead eyebrow="제품 구성" title={z.title} lead={z.lead || undefined} />
             <div className="grid gap-10">
               {z.groups.map((g, gi) => (
@@ -69,7 +69,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
         </section>
       ))}
 
-      <Container className="py-14 lg:py-20">
+      <Container className="py-9 lg:py-20">
         <section>
           <SectionHead eyebrow="제품 정보" title="구조와 규격" />
           {/* 전부 미확정인 항목은 줄째로 숨긴다 ("상담 시 안내" 줄이 여러 개 이어지지 않게). 일부만 미확정이면 그 부분만 상담 안내로 */}

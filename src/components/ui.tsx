@@ -45,7 +45,7 @@ export function SectionHead({
   dark?: boolean;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mb-5 flex flex-col gap-3 lg:mb-12 lg:gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-[680px]">
         {eyebrow && <Eyebrow dark={dark}>{eyebrow}</Eyebrow>}
         <h2 className={`text-[26px] font-extrabold lg:text-[34px] ${dark ? "text-white" : ""}`}>{title}</h2>

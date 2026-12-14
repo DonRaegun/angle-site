@@ -19,7 +19,7 @@ export default function AboutPage() {
         {business.name}
       </PageTitle>
 
-      <Container className="grid gap-10 py-14 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
+      <Container className="grid gap-6 py-9 lg:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
         <h2 className="text-[24px] font-extrabold lg:text-[28px]">소개</h2>
         <div>
           <p className="text-lg">
@@ -46,12 +46,12 @@ export default function AboutPage() {
       </Container>
 
       <section className="bg-paper">
-        <Container className="py-14 lg:py-20">
+        <Container className="py-9 lg:py-20">
           <ServiceSection />
         </Container>
       </section>
 
-      <Container className="grid gap-10 py-14 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
+      <Container className="grid gap-6 py-9 lg:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
         <h2 className="text-[24px] font-extrabold lg:text-[28px]">방문·출장 상담</h2>
         <p>
           방문 상담과 현장 출장 상담 모두 가능합니다. 방문 전에 전화로 일정을 확인해 주세요.{" "}
