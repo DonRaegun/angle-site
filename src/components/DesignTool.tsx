@@ -249,32 +249,36 @@ export function DesignTool() {
         )}
         <div aria-live="polite" className="empty:hidden">
           {cart.length > 0 && (
-            <div className="border border-line bg-white p-4">
-              <p className="font-extrabold">
-                담은 선반 {cart.length}개{cart.length >= MAX_ITEMS && ` (한 번에 ${MAX_ITEMS}개까지)`}
-              </p>
-              <ol className="mt-2 border-t border-line">
-                {groupDesigns(cart).map(({ design: item, count }, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3 border-b border-line py-2">
-                    <span className="text-[15px]">
-                      {i + 1}. {describe(item)}
-                      {count > 1 && <b className="text-navy"> × {count}개</b>}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`${i + 1}번 선반 삭제`}
-                      onClick={() => saveCart(cart.filter((c) => JSON.stringify(c) !== JSON.stringify(item)))}
-                      className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
-                    >
-                      삭제
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-4 grid">
-                <ButtonLink href={quoteHref(cart)} variant="accent">
-                  {cart.length}개 견적 문의하기
-                </ButtonLink>
+            <div className="unfold">
+              <div className="border border-line bg-white p-4">
+                <p className="font-extrabold">
+                  담은 선반 {cart.length}개{cart.length >= MAX_ITEMS && ` (한 번에 ${MAX_ITEMS}개까지)`}
+                </p>
+                <ol className="mt-2 border-t border-line">
+                  {groupDesigns(cart).map(({ design: item, count }, i) => (
+                    <li key={i} className="unfold">
+                      <div className="flex items-center justify-between gap-3 border-b border-line py-2">
+                        <span className="text-[15px]">
+                          {i + 1}. {describe(item)}
+                          {count > 1 && <b className="text-navy"> × {count}개</b>}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`${i + 1}번 선반 삭제`}
+                          onClick={() => saveCart(cart.filter((c) => JSON.stringify(c) !== JSON.stringify(item)))}
+                          className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
+                        >
+                          삭제
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-4 grid">
+                  <ButtonLink href={quoteHref(cart)} variant="accent">
+                    {cart.length}개 견적 문의하기
+                  </ButtonLink>
+                </div>
               </div>
             </div>
           )}

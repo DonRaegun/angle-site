@@ -109,3 +109,31 @@ h3 {
 body:has([data-admin]) > :is(header, footer) {
   display: none;
 }
+
+/* 담은 선반 목록이 스르륵 펼쳐진다 (새로 생긴 상자·줄만). 잘라내기는 움직이는 동안에만 */
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+@keyframes unfold-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unfold {
+    display: grid;
+    animation: unfold 0.3s ease-out;
+  }
+  .unfold > * {
+    min-height: 0;
+    animation: unfold-clip 0.3s;
+  }
+}
