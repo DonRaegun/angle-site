@@ -60,8 +60,6 @@ export const products: Product[] = [
     image: { src: "/cases/office-assembly-angle-620.webp", alt: "실내에 두 줄로 설치한 청회색 조립식앵글 합판 선반 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
-      { title: "앵글 규격", body: "620, 420 두 가지 규격이 있습니다. 숫자는 길이가 아니라 앵글 크기 규격이며, 길이는 필요한 만큼 잘라 드립니다." },
-      { title: "색상", body: "청회색(기본), 백색, 아연이 있습니다. 아연은 620 규격만 있습니다." },
       { title: "자재 두께", body: TBD },
       { title: "볼트·너트 체결 방식", body: "앵글과 앵글을 볼트·너트로 고정해 조립합니다. 세부 체결 방식은 " + TBD },
       { title: "절단 및 맞춤 가공", body: "필요한 길이에 맞춰 절단·가공합니다. 가공 범위는 " + TBD },

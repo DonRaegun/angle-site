@@ -85,8 +85,12 @@ async function FilteredResults({ searchParams }: { searchParams: PageProps<"/cas
 }
 
 async function Results({ current, page: wanted }: { current: Filter; page: number }) {
-  const list = filterCases(await allCases(), current.product, current.purpose);
+  const all = await allCases();
+  const list = filterCases(all, current.product, current.purpose);
   const { items, page, pages } = paginate(list, wanted, PER_PAGE);
+  // 사례가 하나도 없는 선택지는 숨긴다 (눌러서 0건이 나오지 않게). 지금 고른 것은 남긴다
+  const has = (name: keyof Filter, value: string) =>
+    current[name] === value || filterCases(all, name === "product" ? value : undefined, name === "purpose" ? value : undefined).length > 0;
   return (
     <>
       <nav aria-label="시공사례 필터" className="grid gap-2 border-b border-line py-4 sm:gap-4 sm:py-8">
@@ -94,9 +98,9 @@ async function Results({ current, page: wanted }: { current: Filter; page: numbe
           label="제품"
           name="product"
           current={current}
-          options={products.map((p) => ({ value: p.slug, label: p.name }))}
+          options={products.filter((p) => has("product", p.slug)).map((p) => ({ value: p.slug, label: p.name }))}
         />
-        <FilterLinks label="용도" name="purpose" current={current} options={purposes.map((p) => ({ value: p, label: p }))} />
+        <FilterLinks label="용도" name="purpose" current={current} options={purposes.filter((p) => has("purpose", p)).map((p) => ({ value: p, label: p }))} />
       </nav>
       <p className="pt-4 text-[15px] text-muted sm:pt-8">
         {list.length}건{pages > 1 && ` · ${page}/${pages}쪽`}

@@ -47,7 +47,7 @@ function describe(d: Design) {
   const size = [d.width && `가로 ${d.width}`, d.depth && `깊이 ${d.depth}`, d.height && `높이 ${d.height}`, d.tiers && `${d.tiers}단`];
   const color = d.product === "assembly-angle" ? [d.angleSize, assemblyAngle.colors.find((c) => c.value === d.color)?.label] : [];
   const board = hasBoard(d.product) ? boards.find((b) => b.value === d.board)?.label : "";
-  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color, board].filter(Boolean).join(" · ");
+  return [name, d.layout === "connected" && `연결형${d.bays && !bayText(d) ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color, board].filter(Boolean).join(" · ");
 }
 
 export function DesignTool() {

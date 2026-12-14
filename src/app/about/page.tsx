@@ -51,26 +51,23 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <Container className="grid gap-6 py-9 lg:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:py-20">
-        <h2 className="text-[24px] font-extrabold lg:text-[28px]">방문·출장 상담</h2>
-        <p>
-          방문 상담과 현장 출장 상담 모두 가능합니다. 방문 전에 전화로 일정을 확인해 주세요.{" "}
-          {orElse(business.serviceArea, "출장 가능 지역과 비용은 설치 지역과 작업 조건에 따라 상담해 드립니다.")}
-        </p>
-        <h2 id="location" className="scroll-mt-24 text-[24px] font-extrabold lg:text-[28px]">연락처·오시는 길</h2>
-        <div>
+      <Container className="py-9 lg:py-20">
+        <h2 id="location" className="scroll-mt-24 text-[24px] font-extrabold lg:text-[28px]">방문·상담·오시는 길</h2>
+        <p className="mt-2 mb-6 text-muted">방문 상담과 현장 출장 상담 모두 가능합니다.</p>
+        {/* PC는 연락처와 지도를 좌우로 (세로 길이를 줄인다) */}
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
           <ContactInfo />
           {/* 구글 지도 임베드는 API 키 없이 주소만으로 된다. 네이버 지도 임베드는 API 키가 필요해 네이버는 링크로만 둔다. */}
           {/* 지도가 느리게 뜨는 동안 빈 박스로 보이지 않게 안내 문구를 깔아 두고, 불러오면 iframe이 그 위를 덮는다 */}
           {!isTBD(business.address) && (
-            <div className="relative mt-6 aspect-[4/3] w-full border border-line bg-paper sm:aspect-[16/9]">
+            <div className="relative aspect-[4/3] w-full border border-line bg-paper sm:aspect-[16/9] lg:aspect-auto lg:h-full">
               <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-muted">지도를 불러오는 중입니다. 잠시만 기다려 주세요.</p>
               <iframe
                 title={`${business.name} 위치 지도`}
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(business.address)}&z=17&hl=ko&output=embed`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="relative h-full w-full"
+                className="absolute inset-0 h-full w-full"
               />
             </div>
           )}

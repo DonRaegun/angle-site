@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { business, CONSULT, TBD } from "@/content/business";
 import type { SiteProduct } from "@/lib/siteProducts";
 import { ButtonLink, Container, Photo, SectionHead } from "./ui";
@@ -7,6 +8,8 @@ import { ProductDrawing } from "./ProductDrawing";
 export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "summary" | "features" | "image" | "zones" | "sections"> }) {
   const known = p.sections.filter((s) => s.body !== TBD);
   const unknown = p.sections.filter((s) => s.body === TBD);
+  // 사진이 3장 이하인 묶음 둘(620·420)은 PC에서 좌우로 놓는다. 칸 폭은 사진 수에 비례
+  const sideBySide = (groups: (typeof p.zones)[number]["groups"]) => groups.length === 2 && groups.every((g) => g.items.length <= 3);
   return (
     <>
       <section className="border-b border-line bg-paper">
@@ -49,11 +52,14 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
         <section key={z.key} className="border-b border-line">
           <Container className="py-9 lg:py-16">
             <SectionHead eyebrow="제품 구성" title={z.title} lead={z.lead || undefined} />
-            <div className="grid gap-10">
+            <div
+              className={`grid gap-10 ${sideBySide(z.groups) ? "lg:grid-cols-(--cols)" : ""}`}
+              style={{ "--cols": z.groups.map((g) => `minmax(0,${g.items.length}fr)`).join(" ") } as CSSProperties}
+            >
               {z.groups.map((g, gi) => (
                 <div key={gi}>
                   <h3 className="mb-4 border-b-2 border-navy pb-2 text-xl font-extrabold">{g.title}</h3>
-                  <ul className={`grid gap-4 sm:grid-cols-4 lg:gap-6 ${g.items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+                  <ul className={`grid gap-4 sm:grid-cols-4 lg:gap-6 ${g.items.length === 3 ? "grid-cols-3" : "grid-cols-2"} ${sideBySide(z.groups) ? (g.items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2") : ""}`}>
                     {g.items.map((x, xi) => (
                       <li key={xi}>
                         <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
