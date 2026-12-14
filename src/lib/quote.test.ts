@@ -140,3 +140,9 @@ describe("validateQuote", () => {
     expect(validateQuote(form({ ...base, receiveMode: "y" }), slugs)).toMatchObject({ ok: true, value: { receiveMode: "" } });
   });
 });
+
+it("선반판은 무볼트·조립식만, cm로 적은 치수는 되돌려 보낸다", () => {
+  expect(validateQuote(form({ ...base, "product.0": "assembly-angle", "board.0": "black" }), slugs)).toMatchObject({ ok: true, value: { items: [{ board: "black" }] } });
+  expect(validateQuote(form({ ...base, "product.0": "heavy-rack", "board.0": "black" }), slugs)).toMatchObject({ ok: true, value: { items: [{ board: "" }] } });
+  expect(validateQuote(form({ ...base, "width.0": "120", "height.0": "1800" }), slugs)).toMatchObject({ ok: false, errors: { "width.0": expect.stringContaining("mm") } });
+});

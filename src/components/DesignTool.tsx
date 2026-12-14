@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ButtonLink } from "@/components/ui";
-import { assemblyAngle, products, specSizes } from "@/content/products";
-import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, groupDesigns, limitDesign, missingSizes, project, quoteHref, suggestedBays, ASSEMBLY_MAX, type Design } from "@/lib/design";
+import { assemblyAngle, boards, hasBoard, products, specSizes } from "@/content/products";
+import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, groupDesigns, limitDesign, missingSizes, project, quoteHref, suggestedBays, tooSmall, ASSEMBLY_MAX, MIN_MM, type Design } from "@/lib/design";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
@@ -46,7 +46,8 @@ function describe(d: Design) {
   const name = products.find((p) => p.slug === d.product)?.name ?? "제품 상담";
   const size = [d.width && `가로 ${d.width}`, d.depth && `깊이 ${d.depth}`, d.height && `높이 ${d.height}`, d.tiers && `${d.tiers}단`];
   const color = d.product === "assembly-angle" ? [d.angleSize, assemblyAngle.colors.find((c) => c.value === d.color)?.label] : [];
-  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color].filter(Boolean).join(" · ");
+  const board = hasBoard(d.product) ? boards.find((b) => b.value === d.board)?.label : "";
+  return [name, d.layout === "connected" && `연결형${d.bays ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color, board].filter(Boolean).join(" · ");
 }
 
 export function DesignTool() {
@@ -59,7 +60,7 @@ export function DesignTool() {
   const sizeRef = useRef<HTMLDivElement>(null);
   const [d, setD] = useState<Design>({
     product: "", layout: "single", bays: "", width: "", depth: "",
-    height: "", tiers: "", angleSize: "", color: "",
+    height: "", tiers: "", angleSize: "", color: "", board: "",
   });
 
   const set = (k: keyof Design, v: string) =>
@@ -80,6 +81,12 @@ export function DesignTool() {
 
   const spans = bayText(fitted);
   const missing = tried ? missingSizes(fitted) : [];
+  // cm로 적었거나 0을 빠뜨린 치수
+  const smallKey = (["width", "depth", "height"] as const).find((k) => {
+    const n = Number(fitted[k].replace(/[,\s]/g, ""));
+    return n > 0 && tooSmall(k, n);
+  });
+  const smallText = smallKey && `mm 단위입니다. ${{ width: "가로", depth: "깊이", height: "높이" }[smallKey]}는 ${MIN_MM[smallKey]} 이상 적어 주세요. (120cm는 1200)`;
   const add = () => {
     const empty = missingSizes(fitted);
     setTried(empty.length > 0);
@@ -126,6 +133,17 @@ export function DesignTool() {
               </select>
             </label>
           </div>
+        )}
+        {hasBoard(d.product) && (
+          <label className="grid gap-1 font-bold">
+            선반판
+            <select value={d.board} onChange={(e) => set("board", e.target.value)} className={field}>
+              <option value="" disabled hidden>선택 전</option>
+              {boards.map((b) => (
+                <option key={b.value} value={b.value}>{b.label}</option>
+              ))}
+            </select>
+          </label>
         )}
         <fieldset>
           <legend className="mb-1 font-bold">구성</legend>
@@ -206,7 +224,7 @@ export function DesignTool() {
         </div>
         {missingSizes(fitted).length > 0 ? (
           <p className="flex min-h-32 items-center lg:min-h-[22rem] justify-center bg-steel-100 bg-blueprint px-6 text-center font-bold text-steel-600">
-            가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다.
+            {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
           </p>
         ) : (
           <ShelfPreview design={fitted} angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
@@ -221,7 +239,7 @@ export function DesignTool() {
         </button>
         {missing.length > 0 && (
           <p role="alert" className="font-bold text-accent">
-            가로·깊이·높이·단수를 입력해 주세요.
+            {smallText ?? "가로·깊이·높이·단수를 입력해 주세요."}
           </p>
         )}
         <div aria-live="polite" className="empty:hidden">
@@ -282,6 +300,8 @@ const steelPaint: Record<string, RGB> = {
 };
 const wood: RGB = [218, 190, 148];
 const plywoodFace: RGB = [214, 182, 156];
+// 선반판 그림색 (그림용 값). 고르지 않으면 합판색
+const boardPaint: Record<string, RGB> = { film: [233, 229, 220], black: [58, 60, 64] };
 const rubber: RGB = [39, 46, 55];
 const axes: Axis[] = [0, 1, 2];
 
@@ -329,7 +349,7 @@ function addBox(
 
 // 무볼트앵글 (가게 제품 사진 기준): 백색 ㄱ자 타공 기둥, 선반마다 네 면을 두르는 백색 받침대, 그 안에 합판.
 // 연결형은 중간 기둥을 함께 쓰고 연결대를 건다 (사업주 확인 2026-12-03). 부재 치수(38·55mm)는 사진을 보고 잡은 그림용 값
-function boltlessScene(size: Dimensions) {
+function boltlessScene(size: Dimensions, board?: RGB) {
   const { width, depth, height, tiers, bays } = size;
   const spans = splitBays(width, bays, "boltless-angle");
   const xs = spans.reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
@@ -352,7 +372,7 @@ function boltlessScene(size: Dimensions) {
 
     for (const y of levels) {
       // 합판은 받침대 위에 얹혀 옆면(두께)이 보인다
-      box([left, y, 0], [right, y + ply, depth], plywoodFace, undefined, true);
+      box([left, y, 0], [right, y + ply, depth], board ?? plywoodFace, undefined, true);
       const under = y + ply;
       // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
       for (const z of [0, depth - gauge]) box([left, under, z], [right, under + rim, z + gauge], steel);
@@ -518,7 +538,7 @@ function rackScene(size: Dimensions, heavy: boolean) {
   return { faces, spacing, tiers, ply, rim: ply + rim, joints };
 }
 
-function assemblyScene(size: Dimensions, spec: string, color: string) {
+function assemblyScene(size: Dimensions, spec: string, color: string, board?: RGB) {
   const { width, depth, height, tiers, bays } = size;
   const xs = splitBays(width, bays, "assembly-angle").reduce((all, span) => [...all, all[all.length - 1] + span], [0]);
   const bayWidth = Math.min(...splitBays(width, bays, "assembly-angle")); // 부재 크기는 가장 좁은 칸에 맞춘다
@@ -542,7 +562,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string) {
     const right = xs[bay + 1];
 
     for (const y of levels) {
-      box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], wood, undefined, true);
+      box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], board ?? wood, undefined, true);
       const top = y + ply;
       const bottom = top + rim;
 
@@ -834,9 +854,10 @@ function drawAssembly(
 }
 
 function AssemblyCanvas({
-  size, view, yaw, spec, color, product,
+  size, view, yaw, spec, color, product, board,
 }: {
   product: string;
+  board?: string;
   size: Dimensions;
   view: PreviewBox;
   yaw: number;
@@ -846,10 +867,10 @@ function AssemblyCanvas({
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useMemo(
     () =>
-      product === "boltless-angle" ? boltlessScene(size)
+      product === "boltless-angle" ? boltlessScene(size, boardPaint[board ?? ""])
       : product === "light-rack" || product === "heavy-rack" ? rackScene(size, product === "heavy-rack")
-      : assemblyScene(size, spec, color),
-    [size, spec, color, product],
+      : assemblyScene(size, spec, color, boardPaint[board ?? ""]),
+    [size, spec, color, product, board],
   );
 
   useEffect(() => {
@@ -1012,7 +1033,7 @@ function ShelfPreview({
   return (
     <figure className="bg-steel-100 bg-blueprint p-3">
       <div className="relative">
-        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} />}
+        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} board={design.board} />}
         <svg
           viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
           className="relative block h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"

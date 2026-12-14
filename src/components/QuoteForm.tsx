@@ -2,29 +2,45 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { submitQuote, type QuoteState } from "@/app/quote/actions";
 import { business } from "@/content/business";
-import { assemblyAngle, products } from "@/content/products";
-import { CART_KEY } from "@/lib/design";
+import { assemblyAngle, products, boards } from "@/content/products";
+import { CART_KEY, quoteHref, type Design } from "@/lib/design";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
 const initial: QuoteState = { status: "idle" };
 
+const noSubscribe = () => () => {};
+function cartPrefill(raw: string) {
+  try {
+    const list: unknown = JSON.parse(raw);
+    if (!Array.isArray(list) || list.length === 0) return null;
+    const q = new URLSearchParams(quoteHref((list as Design[]).slice(0, MAX_ITEMS)).split("?")[1]);
+    return Object.fromEntries(q);
+  } catch {
+    return null;
+  }
+}
+
 /** 주소의 ?type=, ?product=, 치수 값(설계 도구)으로 첫 번째 제품 줄을 미리 채운다 */
 export function QuoteFormFromParams() {
   const params = useSearchParams();
   const prefill: Record<string, string> = { inquiryType: params.get("type") ?? "" };
   for (let i = 0; i < MAX_ITEMS; i++) {
-    for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "angleSize", "color"]) {
+    for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "quantity", "angleSize", "color", "board"]) {
       // 번호 없는 ?product= 는 첫 번째 줄
       const v = params.get(`${k}.${i}`) ?? (i === 0 ? params.get(k) : null);
       if (v) prefill[`${k}.${i}`] = v;
     }
   }
-  return <QuoteForm key={params.toString()} prefill={prefill} />;
+  // 상단·하단의 '견적 문의'로 들어와도 3D에서 담은 선반이 따라오게 한다 (주소에 제품 값이 없을 때만)
+  const cart = useSyncExternalStore(noSubscribe, () => sessionStorage.getItem(CART_KEY) ?? "", () => "");
+  const fromCart = !Object.keys(prefill).some((k) => k.includes(".")) && prefill.inquiryType !== "other" ? cartPrefill(cart) : null;
+  if (fromCart) Object.assign(prefill, fromCart);
+  return <QuoteForm key={`${params.toString()}|${fromCart ? cart : ""}`} prefill={prefill} />;
 }
 
 export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }) {
@@ -41,7 +57,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   const values: Record<string, string> = "values" in state ? state.values : prefill;
   const errors = state.status === "error" ? state.errors : {};
   const v = (k: string) => values[k] ?? "";
-  const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color)\.\d+$/;
+  const rowKey = /^(product|layout|bays|width|depth|height|tiers|quantity|angleSize|color|board)\.\d+$/;
   const itemsOpen =
     Object.keys(values).some((k) => rowKey.test(k) && values[k]) || Object.keys(errors).some((k) => rowKey.test(k));
 
@@ -61,7 +77,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   const addPhotos = async (files: File[]) => {
     const room = MAX_PHOTOS - photos.length;
     const picked = [...files].filter((f) => f.type.startsWith("image/")).slice(0, room);
-    const shrunk = (await Promise.all(picked.map(shrinkPhoto))).filter((b): b is Blob => b !== null);
+    const shrunk = (await Promise.all(picked.map((f) => shrinkPhoto(f)))).filter((b): b is Blob => b !== null);
     setPhotoNote(shrunk.length < picked.length ? "일부 사진은 열 수 없는 형식이라 빠졌습니다. 다른 사진으로 올려 주세요." : "");
     setPhotos((p) => [...p, ...shrunk.map((blob) => ({ blob, url: URL.createObjectURL(blob) }))].slice(0, MAX_PHOTOS));
   };
@@ -249,6 +265,15 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                   options={[...assemblyAngle.colors.map((c) => ({ value: c.value, label: c.label })), { value: "", label: "미정" }]}
                   value={v(`color.${i}`)}
                   error={errors[`color.${i}`]}
+                />
+              </div>
+              {/* 무볼트·조립식을 고른 줄에만: 선반에 까는 판 */}
+              <div className="hidden border-l-4 border-navy bg-paper p-3 group-has-[option[value=assembly-angle]:checked]/row:block group-has-[option[value=boltless-angle]:checked]/row:block">
+                <Choices
+                  name={`board.${i}`}
+                  legend="선반판"
+                  options={[...boards, { value: "", label: "미정" }]}
+                  value={v(`board.${i}`)}
                 />
               </div>
               {/* 무볼트앵글을 고른 줄에만: 가로·깊이는 정해진 규격이라는 안내 */}

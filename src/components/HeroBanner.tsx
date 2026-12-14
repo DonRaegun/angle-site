@@ -334,14 +334,14 @@ export function HeroBanner() {
           <div className="mt-7 flex flex-wrap gap-2.5">
             <Link
               href="/quote"
-              className="inline-flex min-h-12 items-center justify-center rounded-[2px] bg-accent px-6 font-bold hover:bg-accent-dark xl:min-h-[52px]"
+              className="inline-flex min-h-12 items-center justify-center rounded-[2px] bg-accent px-6 font-bold hover:bg-accent-dark max-lg:hidden xl:min-h-[52px]"
             >
               견적 문의
             </Link>
             {business.phone && (
               <a
                 href={`tel:${business.phone}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[#d3d9df] px-4 text-[14px] font-semibold tabular-nums hover:bg-white/10 xl:min-h-[52px] xl:text-[16px]"
+                className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[#d3d9df] px-4 text-[14px] font-semibold tabular-nums hover:bg-white/10 max-lg:hidden xl:min-h-[52px] xl:text-[16px]"
               >
                 전화 상담 {business.phoneDisplay}
               </a>

@@ -1,7 +1,7 @@
 // 설계 도구(/design)의 계산 — 입력 문자열을 그림 크기와 견적 문의 주소로 바꾼다.
-import { specSizes } from "../content/products";
+import { hasBoard, specSizes } from "../content/products";
 
-export type Design = { product: string; layout: "single" | "connected"; bays: string; width: string; depth: string; height: string; tiers: string; angleSize: string; color: string };
+export type Design = { product: string; layout: "single" | "connected"; bays: string; width: string; depth: string; height: string; tiers: string; angleSize: string; color: string; board?: string };
 
 const clamp = (raw: string, fallback: number, min: number, max: number) => {
   const n = Number(raw.replace(/[,\s]/g, ""));
@@ -40,19 +40,28 @@ export function quoteHref(designs: Design[]) {
   groupDesigns(designs).forEach(({ design: d, count }, i) => {
     if (count > 1) q.set(`quantity.${i}`, String(count));
     q.set(`layout.${i}`, d.layout);
-    for (const k of ["product", "bays", "width", "depth", "height", "tiers", "angleSize", "color"] as const) {
+    for (const k of ["product", "bays", "width", "depth", "height", "tiers", "angleSize", "color", "board"] as const) {
       // 연결 개수는 연결형만, 규격·색상은 조립식앵글만
       if (k === "bays" && d.layout !== "connected") continue;
       if ((k === "angleSize" || k === "color") && d.product !== "assembly-angle") continue;
-      if (d[k].trim()) q.set(`${k}.${i}`, d[k].trim());
+      if (k === "board" && !hasBoard(d.product)) continue;
+      const value = d[k]?.trim();
+      if (value) q.set(`${k}.${i}`, value);
     }
   });
   return `/quote?${q}`;
 }
 
+/** 이보다 작으면 cm로 적었거나 잘못 적은 것으로 본다 (mm) */
+export const MIN_MM = { width: 200, depth: 100, height: 200 } as const;
+export const tooSmall = (key: string, value: number) => value < (MIN_MM[key as keyof typeof MIN_MM] ?? 0);
+
 /** 담기 전에 꼭 적어야 하는 치수 중 비었거나 숫자가 아닌 것 */
 export function missingSizes(d: Design) {
-  return (["width", "depth", "height", "tiers"] as const).filter((k) => !/^[1-9]\d*$/.test(d[k].replace(/[,\s]/g, "")));
+  return (["width", "depth", "height", "tiers"] as const).filter((k) => {
+    const s = d[k].replace(/[,\s]/g, "");
+    return !/^[1-9]\d*$/.test(s) || tooSmall(k, Number(s));
+  });
 }
 
 export const PITCH = 0.35; // 위에서 내려다보는 각도(라디안)

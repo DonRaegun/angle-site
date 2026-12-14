@@ -13,7 +13,7 @@ const base: QuoteInput = {
   dueDate: "12월 20일",
   inquiryType: "custom",
   items: [
-    { product: "assembly-angle", layout: "connected", bays: 3, angleSize: "620", color: "zinc", width: 4500, depth: 450, height: 1800, tiers: 4, quantity: 1 },
+    { product: "assembly-angle", layout: "connected", bays: 3, angleSize: "620", color: "zinc", board: "black", width: 4500, depth: 450, height: 1800, tiers: 4, quantity: 1 },
   ],
   receiveMode: "install",
   region: "대덕구 오정동",
@@ -33,7 +33,7 @@ describe("buildQuoteEmail", () => {
     expect(m.subject).toBe("[대한앵글 견적 문의] 홍길동 제작 견적 · 저온창고 (20261201-001)");
     expect(m.html).toContain('href="tel:01012345678"');
     expect(m.html).toContain("010-1234-5678");
-    expect(m.text).toContain("조립식앵글 · 620 규격 · 아연 · 연결형 3개 연결 (한 칸 1500mm × 3칸) · 가로 4500 × 깊이 450 × 높이 1800mm · 4단 · 1개");
+    expect(m.text).toContain("조립식앵글 · 620 규격 · 아연 · 선반판 검은색 코팅 합판 · 연결형 3개 연결 (한 칸 1500mm × 3칸) · 가로 4500 × 깊이 450 × 높이 1800mm · 4단 · 1개");
     expect(m.text).toContain("층수·엘리베이터: 3층 · 엘리베이터 없음");
     expect(m.text).toContain("세금계산서: 발행 필요");
     expect(m.text).toContain("사진: 2장 첨부");

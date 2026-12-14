@@ -1,4 +1,5 @@
-import { assemblyAngle, type ProductSlug } from "../content/products";
+import { assemblyAngle, boards, hasBoard, type ProductSlug } from "../content/products";
+import { MIN_MM, tooSmall } from "./design";
 
 // 견적 문의 입력 검사 — 서버(Server Action)에서 반드시 다시 실행한다. 브라우저 검사는 편의용일 뿐.
 // 출장 설치는 '받는 방법'에서 고른다 (문의 유형과 겹치지 않게, 2026-12-07)
@@ -77,6 +78,7 @@ export type QuoteItem = {
   bays: number | null; // 연결형 연결 개수
   angleSize: string; // 조립식앵글 규격(620·420), 그 외 제품은 ""
   color: string; // 조립식앵글 색상 값, 그 외 제품은 ""
+  board: string; // 선반판 값 (무볼트·조립식), 그 외 제품은 ""
   width: number | null; // mm, 연결형은 전체 길이
   depth: number | null;
   height: number | null;
@@ -136,13 +138,17 @@ export function validateQuote(
     item.color = assembly && assemblyAngle.colors.some((c) => c.value === color) ? color : "";
     if (item.color === "zinc" && item.angleSize && !(assemblyAngle.zincSizes as readonly string[]).includes(item.angleSize))
       errors[`color.${i}`] = `${item.angleSize} 규격은 아연이 없습니다. 청회색이나 백색을 골라 주세요.`;
+    const board = get(`board.${i}`);
+    item.board = hasBoard(item.product) && boards.some((b) => b.value === board) ? board : "";
     for (const k of numKeys) {
       const v = num(get(`${k}.${i}`), max[k]);
       if (v === "bad") errors[`${k}.${i}`] = "숫자만 입력해 주세요.";
       item[k] = v === "bad" ? null : v;
+      if (typeof v === "number" && tooSmall(k, v))
+        errors[`${k}.${i}`] = `mm 단위로 ${MIN_MM[k as keyof typeof MIN_MM]} 이상 적어 주세요. (120cm는 1200)`;
     }
     if (layout !== "connected") item.bays = null; // 단독으로 바꾼 뒤 남은 연결 개수는 무시
-    if (item.product || item.layout || item.angleSize || item.color || numKeys.some((k) => item[k] !== null)) items.push(item);
+    if (item.product || item.layout || item.angleSize || item.color || item.board || numKeys.some((k) => item[k] !== null)) items.push(item);
   }
 
   const customerType = pick(get("customerType"), customerTypes) ?? "personal";

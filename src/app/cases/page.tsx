@@ -46,7 +46,7 @@ function FilterLinks({
     <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[4rem_minmax(0,1fr)]">
       <span className="text-sm font-bold text-muted">{label}</span>
       {/* 휴대폰은 한 줄로 옆으로 밀어 보기 (사진이 첫 화면에 보이게) */}
-      <div className="flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:flex-wrap">
+      <div className="flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] max-sm:pr-10 max-sm:[mask-image:linear-gradient(to_right,black_80%,transparent)] sm:flex-wrap">
       <Link href={href(undefined)} aria-current={!current[name]} className={chip}>
         전체
       </Link>

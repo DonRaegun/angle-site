@@ -37,6 +37,14 @@ export const boltlessSizes = [300, 400, 450, 500, 600, 700, 800, 900, 1000, 1100
 
 const rackHeights = [900, 1200, 1500, 1800, 2100, 2400];
 /** 규격에서 고르는 치수 mm. 없는 치수(무볼트 높이 등)는 직접 입력. 경량·중량랙은 사업주 제공 사양표(2026-12-07) */
+/** 선반에 까는 판 (사업주 쪽 확인 2026-12-14: 주로 쓰는 3가지). 무볼트·조립식만 고른다 — 랙은 규격품 */
+export const boards = [
+  { value: "plywood", label: "합판" },
+  { value: "film", label: "시트지 합판" },
+  { value: "black", label: "검은색 코팅 합판" },
+] as const;
+export const hasBoard = (product: string) => product === "assembly-angle" || product === "boltless-angle";
+
 export const specSizes: Partial<Record<ProductSlug, { width: readonly number[]; depth: readonly number[]; height?: readonly number[] }>> = {
   "boltless-angle": { width: boltlessSizes, depth: boltlessSizes },
   "light-rack": { width: [600, 800, 900, 1000, 1200], depth: [300, 400, 450, 600], height: rackHeights },
