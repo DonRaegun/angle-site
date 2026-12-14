@@ -1057,7 +1057,10 @@ function ShelfPreview({
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
-      <figcaption className="text-right text-[12px] text-steel-600">단위 mm · 예시 그림이며 실물과 다를 수 있습니다</figcaption>
+      <figcaption className="text-right text-[14px] text-steel-600">
+        단위 mm · 예시 그림이며 실물과 다를 수 있습니다
+        <span className="mt-1 block text-left text-[15px] font-bold text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
+      </figcaption>
     </figure>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { business } from "@/content/business";
-import { ButtonLink, Container, SectionHead } from "@/components/ui";
+import { ButtonLink, Container } from "@/components/ui";
 import { DesignTool } from "@/components/DesignTool";
-import { DimensionGuide, ProductCatalog } from "@/components/sections";
+import { DimensionGuide } from "@/components/sections";
 
 export const metadata: Metadata = {
   title: "3D 치수 보기",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/design" },
 };
 
-// 맞춤 제작 페이지: 설계 도구(2D 선 그림) + 필요한 치수 안내 + 제작 가능한 제품.
+// 맞춤 제작 페이지: 설계 도구(2D 선 그림) + 필요한 치수 안내.
 export default function DesignPage() {
   return (
     <>
@@ -35,10 +35,6 @@ export default function DesignPage() {
             </a>
           )}
         </div>
-      </Container>
-      <Container className="py-12 lg:py-16">
-        <SectionHead title="제작 가능한 제품" />
-        <ProductCatalog />
       </Container>
     </>
   );
