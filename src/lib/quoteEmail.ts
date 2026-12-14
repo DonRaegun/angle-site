@@ -55,7 +55,7 @@ export function buildQuoteEmail(q: QuoteInput, requestNo: string, photoCount: nu
   const shown = rows.filter(([, v]) => v);
   const items = q.items.map(itemLine);
 
-  const subject = `[대한앵글 견적 문의] ${q.name} ${label(inquiryTypeLabels, q.inquiryType)}${place ? ` · ${place}` : ""} (${requestNo})`;
+  const subject = `[대한앵글산업 견적 문의] ${q.name} ${label(inquiryTypeLabels, q.inquiryType)}${place ? ` · ${place}` : ""} (${requestNo})`;
   const td = 'style="padding:6px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top"';
   const html = `<div style="font-family:'Malgun Gothic',sans-serif;font-size:15px;color:#17202c">
 <p style="font-size:18px;font-weight:700">새 견적 문의가 들어왔습니다</p>

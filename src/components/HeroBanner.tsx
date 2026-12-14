@@ -353,6 +353,9 @@ export function HeroBanner() {
               치수 넣고 3D로 미리 보기 →
             </Link>
           </div>
+          <Link href="/about#location" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-semibold text-[#e1e6eb] underline-offset-4 hover:underline">
+            대전 대덕구 · 오시는 길 →
+          </Link>
         </div>
         <div
           role="region"

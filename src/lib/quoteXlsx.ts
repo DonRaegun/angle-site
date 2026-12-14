@@ -76,7 +76,7 @@ export function quotesWorkbook(rows: Row[], now = new Date()) {
   };
   const values = (name: string) => rows.map((r) => String(columns.find(([n]) => n === name)![2](r)));
   summary.columns = [{ width: 18 }, { width: 12 }];
-  summary.addRow(["대한앵글 문의 현황"]).font = { bold: true, size: 16 };
+  summary.addRow(["대한앵글산업 문의 현황"]).font = { bold: true, size: 16 };
   summary.addRow([`저장한 때: ${kst(now.toISOString())}`]);
   const table = (title: string, entries: [string, string, number][]) => {
     summary.addRow([]);

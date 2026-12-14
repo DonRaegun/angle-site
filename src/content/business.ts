@@ -8,8 +8,8 @@ export const orElse = (v: string, fallback: string) => (isTBD(v) ? fallback : v)
 export const CONSULT = "상담 시 안내해 드립니다.";
 
 export const business = {
-  name: "대한앵글",
-  shortName: "대한앵글",
+  name: "대한앵글산업",
+  shortName: "대한앵글산업",
   tagline: "앵글·랙 맞춤 제작, 출장 설치",
   phone: "01054069806", // 대표번호(휴대폰) — 비어 있으면 전화 버튼 대신 안내 문구 표시
   phoneDisplay: "010-5406-9806",

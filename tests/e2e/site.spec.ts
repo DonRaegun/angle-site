@@ -88,7 +88,7 @@ test("하위 메뉴: 클릭한 메뉴는 닫히고 마우스·키보드로 펼�
   await expect(about).toBeHidden(); // 클릭으로 포커스가 남아도 열린 채로 있지 않음
 
   await page.mouse.move(0, 400);
-  await page.getByRole("link", { name: /대한앵글/ }).first().focus();
+  await page.getByRole("link", { name: /대한앵글산업/ }).first().focus();
   await page.keyboard.press("Tab"); // 키보드로 '업체 소개'에 들어가면 펼쳐짐
   await expect(about).toBeVisible();
   await page.keyboard.press("Tab");

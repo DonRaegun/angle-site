@@ -12,7 +12,7 @@ const env = () => ({
   resendKey: process.env.RESEND_API_KEY,
   notifyTo: process.env.QUOTE_NOTIFY_EMAIL,
   // 도메인 인증 전에는 Resend 기본 주소로만 보낼 수 있다 (받는 사람은 Resend 가입 이메일로 제한됨)
-  notifyFrom: process.env.QUOTE_FROM_EMAIL ?? "대한앵글 견적 알림 <onboarding@resend.dev>",
+  notifyFrom: process.env.QUOTE_FROM_EMAIL ?? "대한앵글산업 견적 알림 <onboarding@resend.dev>",
 });
 // 새 비밀키(sb_secret_)는 apikey 헤더로만 보낸다. 예전 JWT 키만 Authorization: Bearer 도 함께
 const authHeaders = (key: string): Record<string, string> =>

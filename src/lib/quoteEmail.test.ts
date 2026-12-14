@@ -30,7 +30,7 @@ describe("buildQuoteEmail", () => {
 
   it("제목에 이름·유형·장소·접수번호, 본문에 전화 버튼과 제품 줄", () => {
     const m = buildQuoteEmail(base, "20261201-001", 2);
-    expect(m.subject).toBe("[대한앵글 견적 문의] 홍길동 제작 견적 · 저온창고 (20261201-001)");
+    expect(m.subject).toBe("[대한앵글산업 견적 문의] 홍길동 제작 견적 · 저온창고 (20261201-001)");
     expect(m.html).toContain('href="tel:01012345678"');
     expect(m.html).toContain("010-1234-5678");
     expect(m.text).toContain("조립식앵글 · 620 규격 · 아연 · 선반판 검은색 코팅 합판 · 연결형 3개 연결 (한 칸 1500mm × 3칸) · 가로 4500 × 깊이 450 × 높이 1800mm · 4단 · 1개");
