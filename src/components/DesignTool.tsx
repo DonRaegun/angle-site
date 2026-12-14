@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Pointe
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boards, hasBoard, products, specSizes } from "@/content/products";
 import { bayText, snapDesign, splitBays, drawingSize, PITCH, CART_KEY, groupDesigns, limitDesign, missingSizes, project, quoteHref, suggestedBays, tooSmall, ASSEMBLY_MAX, MIN_MM, type Design } from "@/lib/design";
+import { ProductDrawing } from "./ProductDrawing";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 
 const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
@@ -223,9 +224,13 @@ export function DesignTool() {
           )}
         </div>
         {missingSizes(fitted).length > 0 ? (
-          <p className="flex min-h-32 items-center lg:min-h-[22rem] justify-center bg-steel-100 bg-blueprint px-6 text-center font-bold text-steel-600">
-            {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
-          </p>
+          <div className="grid content-center justify-items-center bg-steel-100 bg-blueprint px-6 py-4 text-center lg:min-h-[22rem]">
+            <ProductDrawing slug={products.find((p) => p.slug === fitted.product)?.slug ?? "boltless-angle"} className="max-w-[18rem] bg-transparent! opacity-60" />
+            <p className="font-bold text-steel-600">
+              {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
+            </p>
+            <p className="text-sm text-muted">위 그림은 예시입니다.</p>
+          </div>
         ) : (
           <ShelfPreview design={fitted} angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
         )}
@@ -233,7 +238,7 @@ export function DesignTool() {
           type="button"
           disabled={cart.length >= MAX_ITEMS}
           onClick={add}
-          className="min-h-12 rounded bg-accent px-6 font-bold text-white hover:opacity-90 disabled:opacity-50"
+          className={`min-h-12 rounded bg-accent px-6 font-bold text-white hover:opacity-90 disabled:opacity-50 ${missingSizes(fitted).length > 0 ? "opacity-50" : ""}`}
         >
           견적에 담기
         </button>

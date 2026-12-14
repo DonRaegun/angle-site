@@ -150,11 +150,11 @@ test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ pag
   await expect(carousel.getByRole("group", { name: /무볼트앵글/ }).getByRole("link")).toBeVisible();
 });
 
-test("홈 용도별 찾기와 제품 비교표", async ({ page }) => {
+test("홈 용도별 찾기와 제품 목록", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "어떤 곳에 쓰실 건가요?" })).toBeVisible();
   await page.goto("/products");
-  await expect(page.getByRole("table", { name: "제품 4종 비교" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "취급 제품" })).toBeVisible();
 });
 
 test("시공사례 필터", async ({ page }) => {

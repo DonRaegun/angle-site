@@ -37,10 +37,10 @@ export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: str
 
 // 용도별 추천 제품 — 제품 이름을 몰라도 쓰는 곳으로 찾도록. 사업주 확인 필요(아래 매핑).
 const uses = [
-  { title: "가정·베란다", note: "생활용품 수납", slugs: ["assembly-angle", "boltless-angle"] },
-  { title: "사무실·매장", note: "서류·상품 정리", slugs: ["boltless-angle", "light-rack"] },
-  { title: "공장·작업장", note: "공구·부품 보관", slugs: ["light-rack", "heavy-rack"] },
-  { title: "창고·물류", note: "재고·무거운 물품 보관", slugs: ["heavy-rack", "light-rack"] },
+  { title: "가정·베란다", slugs: ["assembly-angle", "boltless-angle"] },
+  { title: "사무실·매장", slugs: ["boltless-angle", "light-rack"] },
+  { title: "공장·작업장", slugs: ["light-rack", "heavy-rack"] },
+  { title: "창고·물류", slugs: ["heavy-rack", "light-rack"] },
 ] as const;
 
 /** 용도별 찾기 — 쓰는 곳을 고르면 어울리는 제품으로 연결 */
@@ -49,10 +49,9 @@ export function UseFinder() {
     <ul className="grid max-sm:border-t max-sm:border-line sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
       {uses.map((u) => (
         // 휴대폰은 한 줄(쓰는 곳 + 제품 버튼)로 짧게
-        <li key={u.title} className="border-line max-sm:grid max-sm:grid-cols-[6rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-3 max-sm:border-b max-sm:py-2 sm:border sm:p-5">
+        <li key={u.title} className="border-line max-sm:grid max-sm:grid-cols-[6rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-3 max-sm:border-b max-sm:py-2 sm:border sm:px-4 sm:py-3">
           <h3 className="font-bold sm:text-lg">{u.title}</h3>
-          <p className="mt-1 text-[15px] text-muted max-sm:hidden">{u.note}</p>
-          <ul className="grid gap-2 max-sm:grid-cols-2 sm:mt-3 sm:gap-1">
+          <ul className="grid gap-2 max-sm:grid-cols-2 sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-0">
             {u.slugs.map((s) => (
               <li key={s}>
                 <Link href={`/products/${s}`} className="inline-flex min-h-11 items-center gap-2 font-bold text-navy hover:underline max-sm:w-full max-sm:justify-center max-sm:border max-sm:border-line max-sm:text-[15px]">
@@ -68,49 +67,6 @@ export function UseFinder() {
   );
 }
 
-/** 제품 비교표 — 확인된 사실만. 하중 등 수치는 사업주 확인 후 추가 */
-export function ProductCompare() {
-  const rows = [
-    // 어울리는 곳: 위 용도별 찾기와 같은 추정(사업주 확인 필요)
-    ["조립식앵글", "베란다·창고 맞춤 수납", "볼트·너트 체결", "원하는 길이로 절단", "620은 청회색·백색·아연, 420은 청회색·백색"],
-    ["무볼트앵글", "가정·사무실 수납", "볼트 없이 끼움", "선반 높이를 단별로 조절", "가로·깊이 300~1200mm(100mm 단위)·450mm, 백색"],
-    ["경량랙", "매장·사무실 상품·박스 보관", "기둥 프레임 + 빔", "독립형·연결형", "상담 시 안내"],
-    ["중량랙", "공장·창고 무거운 물품 보관", "기둥·빔·보강 구조", "독립형·연결형", "상담 시 안내"],
-  ];
-  const heads = ["제품", "어울리는 곳", "결합 방식", "구성", "규격·색상"];
-  return (
-    // 휴대폰에서는 옆으로 밀지 않게 제품별로 세로로 쌓는다
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[15px] max-sm:block sm:min-w-[40rem]">
-        <caption className="sr-only">제품 4종 비교</caption>
-        <thead className="max-sm:sr-only">
-          <tr className="border-b-2 border-navy">
-            {heads.map((h) => (
-              <th key={h} scope="col" className="py-3 pr-4 font-bold">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="max-sm:block max-sm:border-t-2 max-sm:border-navy">
-          {rows.map((r) => (
-            <tr key={r[0]} className="border-b border-line max-sm:block max-sm:py-3">
-              <th scope="row" className="py-3 pr-4 font-bold max-sm:block max-sm:py-0 max-sm:text-base">
-                {r[0]}
-              </th>
-              {r.slice(1).map((c, i) => (
-                <td key={i} className="py-3 pr-4 text-muted max-sm:grid max-sm:grid-cols-[5.5rem_1fr] max-sm:gap-2 max-sm:py-0 max-sm:pt-1">
-                  <span aria-hidden="true" className="font-bold text-ink sm:hidden">{heads[i + 1]}</span>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** 제품 카탈로그 — 사진·이름·특징. 휴대폰은 사진·이름만 두 칸씩 (설명은 제품 페이지에서) */
 export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {

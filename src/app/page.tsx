@@ -23,7 +23,6 @@ export default async function Home() {
             eyebrow="용도별 찾기"
             title="어떤 곳에 쓰실 건가요?"
             lead="쓰실 곳을 고르면 어울리는 제품을 안내해 드립니다."
-            action={<TextLink href="/products">제품 비교 보기</TextLink>}
           />
           <UseFinder />
         </Container>

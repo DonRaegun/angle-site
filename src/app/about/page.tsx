@@ -43,6 +43,7 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-muted">그 밖의 맞춤 제작: 공장 작업대, 매장 진열대</p>
         </div>
       </Container>
 
