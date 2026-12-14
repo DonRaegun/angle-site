@@ -17,6 +17,8 @@ export const business = {
   addressDetail: "(지번: 오정동 439-16)",
   mapUrlNaver: "https://map.naver.com/p/entry/place/16006303", // 네이버 지도 장소 링크
   mapUrlKakao: "", // 카카오맵 장소 링크
+  // 카카오맵 JavaScript 키. 브라우저에 공개되는 키이며, 카카오에 등록한 도메인에서만 동작한다
+  kakaoJsKey: "601b13d3b4d326ecf54de7ad9f255414",
   hours: [
     { label: "평일", value: TBD },
     { label: "토요일", value: TBD },

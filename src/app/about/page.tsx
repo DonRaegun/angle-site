@@ -5,6 +5,7 @@ import { products } from "@/content/products";
 import { Container, PageTitle } from "@/components/ui";
 import { ServiceSection } from "@/components/sections";
 import { ContactInfo } from "@/components/ContactInfo";
+import { KakaoMap } from "@/components/KakaoMap";
 
 export const metadata: Metadata = {
   title: "업체 소개·오시는 길",
@@ -57,18 +58,10 @@ export default function AboutPage() {
         {/* PC는 연락처와 지도를 좌우로 (세로 길이를 줄인다) */}
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
           <ContactInfo />
-          {/* 구글 지도 임베드는 API 키 없이 주소만으로 된다. 네이버 지도 임베드는 API 키가 필요해 네이버는 링크로만 둔다. */}
-          {/* 지도가 느리게 뜨는 동안 빈 박스로 보이지 않게 안내 문구를 깔아 두고, 불러오면 iframe이 그 위를 덮는다 */}
+          {/* 지도가 느리게 뜨는 동안 빈 박스로 보이지 않게 KakaoMap이 안내 문구를 깔아 둔다 */}
           {!isTBD(business.address) && (
             <div className="relative aspect-[4/3] w-full border border-line bg-paper sm:aspect-[16/9] lg:aspect-auto lg:h-full">
-              <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-muted">지도를 불러오는 중입니다. 잠시만 기다려 주세요.</p>
-              <iframe
-                title={`${business.name} 위치 지도`}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(business.address)}&z=17&hl=ko&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 h-full w-full"
-              />
+              <KakaoMap />
             </div>
           )}
         </div>
