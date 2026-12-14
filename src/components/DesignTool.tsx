@@ -289,7 +289,7 @@ type Surface = {
   endU: Point;
   endV: Point;
   color: RGB;
-  finish?: "slots" | "post" | "brace" | "ply" | "keyhole" | "holes" | "boltholes" | "earholes";
+  finish?: "slots" | "post" | "brace" | "ply" | "keyhole" | "holes" | "boltholes" | "earholes" | "grain" | "print";
   alongU?: boolean;
 };
 
@@ -300,8 +300,8 @@ const steelPaint: Record<string, RGB> = {
 };
 const wood: RGB = [218, 190, 148];
 const plywoodFace: RGB = [214, 182, 156];
-// 선반판 그림색 (그림용 값). 고르지 않으면 합판색
-const boardPaint: Record<string, RGB> = { film: [233, 229, 220], black: [58, 60, 64] };
+// 선반판 그림색. 시트지는 사업주 쪽 실물 사진의 회갈색 오크(윗면은 1.12배로 밝게 그려진다). 고르지 않으면 합판색
+const boardPaint: Record<string, RGB> = { film: [166, 148, 135], black: [58, 60, 64] };
 const rubber: RGB = [39, 46, 55];
 const axes: Axis[] = [0, 1, 2];
 
@@ -319,6 +319,8 @@ function shelfLevels({ height, tiers }: Dimensions) {
   );
 }
 
+const boardTop = (board?: RGB) => (board === boardPaint.film ? "grain" : board === boardPaint.black ? "print" : undefined);
+
 function addBox(
   faces: Surface[],
   low: Point,
@@ -326,6 +328,7 @@ function addBox(
   material: RGB,
   perforation?: { normal: Axis; along: Axis; finish: "slots" | "post" | "keyhole" | "holes" | "boltholes" | "earholes" },
   plywood = false,
+  top?: "grain" | "print", // 선반판 윗면: 시트지 나뭇결 / 코팅 합판 인쇄. 잘라낸 옆면은 일반 합판색
 ) {
   for (const normal of axes) {
     const [u, v] = axes.filter((axis) => axis !== normal);
@@ -339,8 +342,8 @@ function addBox(
       const factor = normal === 1 ? (positive ? 0.65 : 1.12) : normal === 0 ? 0.82 : 0.95;
       faces.push({
         origin, endU, endV,
-        color: shade(material, factor),
-        finish: perforation?.normal === normal ? perforation.finish : plywood && normal !== 1 ? "ply" : undefined,
+        color: shade(top && normal !== 1 ? plywoodFace : material, factor),
+        finish: perforation?.normal === normal ? perforation.finish : plywood && normal !== 1 ? "ply" : normal === 1 ? top : undefined,
         alongU: perforation?.along === u,
       });
     }
@@ -372,7 +375,7 @@ function boltlessScene(size: Dimensions, board?: RGB) {
 
     for (const y of levels) {
       // 합판은 받침대 위에 얹혀 옆면(두께)이 보인다
-      box([left, y, 0], [right, y + ply, depth], board ?? plywoodFace, undefined, true);
+      box([left, y, 0], [right, y + ply, depth], board ?? plywoodFace, undefined, true, boardTop(board));
       const under = y + ply;
       // 받침대가 기둥 바깥에서 걸리므로 결합 부위는 받침대가 기둥을 덮는다
       for (const z of [0, depth - gauge]) box([left, under, z], [right, under + rim, z + gauge], steel);
@@ -562,7 +565,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string, board?: RG
     const right = xs[bay + 1];
 
     for (const y of levels) {
-      box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], board ?? wood, undefined, true);
+      box([left + gauge, y, gauge], [right - gauge, y + ply, depth - gauge], board ?? wood, undefined, true, boardTop(board));
       const top = y + ply;
       const bottom = top + rim;
 
@@ -764,6 +767,11 @@ function drawAssembly(
           if (u < edgeU || v < edgeV || v > curve - edgeV) fill = outline;
         } else {
           if (u < edgeU || u > 1 - edgeU || v < edgeV || v > 1 - edgeV) fill = outline;
+          // 결은 가로(u) 방향으로 흐르고 깊이(v) 방향으로 옅은 줄이 진다 (그림용 값)
+          if (face.finish === "grain" && Math.sin(v * 41 + Math.sin(u * 7) * 0.9) + Math.sin(v * 97 + u * 3) > 1.25) fill = shade(face.color, 0.9);
+          // 코팅 합판의 인쇄 글자를 흉내 낸 옅은 짧은 줄 (상표 글자는 그리지 않는다)
+          if (face.finish === "print" && Math.floor(v * 14) % 3 === 1 && Math.sin(u * 190 + Math.floor(v * 14) * 2) > 0.3 && fill !== outline)
+            fill = shade(face.color, 1.55);
           if (face.finish === "ply") {
             const through = plyAlongU ? u : v;
             if (Math.floor(through * 7) % 2 === 1) fill = layer;
