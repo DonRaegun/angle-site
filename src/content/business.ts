@@ -28,7 +28,8 @@ export const business = {
   bizRegNo: TBD,
   email: "kyw86700@hanmail.net", // 사업주 요청으로 사이트에 표시 (2026-12-01). 견적 알림도 이 주소(.env.local QUOTE_NOTIFY_EMAIL)
   serviceArea: TBD,
-  intro: TBD, // 업체 소개 문구 — 사실인 내용만
+  // 업체 소개 문구 — 사실인 내용만. 1995년 3월 설립과 취급 품목은 사업주 확인(2026-12-14)
+  intro: "1995년 3월부터 대전에서 앵글과 랙을 만들어 왔습니다. 조립식앵글, 무볼트앵글, 경량랙, 중량랙부터 공장 작업대와 매장 진열대까지, 쓰실 공간에 맞춰 제작하고 설치해 드립니다.",
   privacyOfficer: "대표 공영우", // 2026-12-04 결정
   retentionMonths: "12", // 2026-12-04 결정. 자동 삭제 없음 — 지난 문의는 직접 지워야 한다
 };

@@ -319,7 +319,7 @@ export function HeroBanner() {
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-6 px-5 py-10 lg:min-h-[520px] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:px-8 lg:py-6 xl:px-10">
         <div className="relative z-10">
           <p className="mb-4 text-[14px] font-semibold text-[#d3d9df] sm:text-[16px]">
-            ― 대전 대덕구 · 철제앵글·랙 전문
+            ― 대전 대덕구 · 1995년부터 앵글·랙 전문
           </p>
           <h1 className="break-keep text-[34px] leading-[1.2] font-extrabold tracking-[-0.045em] sm:text-[44px] xl:text-[52px]">
             공간에 맞춘
