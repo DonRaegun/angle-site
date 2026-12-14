@@ -563,7 +563,7 @@ function assemblyScene(size: Dimensions, spec: string, color: string, board?: RG
   // 맨 아래 선반 밑은 약간 띄운다 (사업주 확인). 100mm는 그림용 값
   const gap = Math.min(100, height * 0.08);
   const levels = shelfLevels(size).map((_, i) => (tiers === 1 ? 0 : ((height - gap - ply - rim) * i) / (tiers - 1)));
-  const brace = Math.min(220, bayWidth * 0.38, depth * 0.45, spacing * 0.6); // 가로대·기둥 밖으로 보이는 그림용 크기
+  const brace = Math.min(220, bayWidth * 0.38, depth * 0.45, spacing * 0.6) * (spec === "420" ? 0.78 : 1); // 가로대·기둥 밖으로 보이는 그림용 크기. 420은 앵글이 가늘어 삼각대도 작게
   const steel = Object.hasOwn(steelPaint, color) ? steelPaint[color] : steelPaint.bluegray;
   const faces: Surface[] = [];
 
