@@ -224,12 +224,18 @@ export function DesignTool() {
           )}
         </div>
         {missingSizes(fitted).length > 0 ? (
-          <div className="grid content-center justify-items-center bg-steel-100 bg-blueprint px-6 py-4 text-center lg:min-h-[22rem]">
-            <ProductDrawing slug={products.find((p) => p.slug === fitted.product)?.slug ?? "boltless-angle"} className="max-w-[18rem] bg-transparent! opacity-60" />
-            <p className="font-bold text-steel-600">
-              {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
-            </p>
-            <p className="text-sm text-muted">위 그림은 예시입니다.</p>
+          // 그림이 나온 뒤와 높이가 같도록, 안내·버튼 자리를 보이지 않게 잡아 둔다
+          <div className="bg-steel-100 bg-blueprint p-3">
+            <div className="flex h-[22rem] flex-col items-center justify-center px-3 text-center">
+              <ProductDrawing slug={products.find((p) => p.slug === fitted.product)?.slug ?? "boltless-angle"} className="max-w-[18rem] bg-transparent! opacity-60" />
+              <p className="font-bold text-steel-600">
+                {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
+              </p>
+              <p className="text-sm text-muted">위 그림은 예시입니다.</p>
+            </div>
+            <div className="invisible" aria-hidden="true" inert>
+              <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
+            </div>
           </div>
         ) : (
           <ShelfPreview design={fitted} angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
@@ -965,6 +971,33 @@ function Person() {
   );
 }
 
+/** 그림 아래의 돌려 보기 안내·사람 비교 버튼·주의 문구 */
+function PreviewNotes({ angle, setAngle, person, setPerson }: { angle: number; setAngle: (v: number) => void; person: boolean; setPerson: (next: (on: boolean) => boolean) => void }) {
+  return (
+    <>
+      <p className="text-center text-[14px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
+      <button
+        type="button"
+        aria-pressed={person}
+        onClick={() => setPerson((on) => !on)}
+        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[14px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
+      >
+        {person && <span aria-hidden="true" className="mr-1">✓</span>}
+        사람 크기 비교
+      </button>
+      {/* 막대는 키보드로 선택했을 때만 보인다 */}
+      <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[14px] focus-within:font-bold focus-within:text-navy">
+        돌려 보기
+        <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
+      </label>
+      <figcaption className="text-center text-[14px] text-steel-600">
+        단위 mm · 예시 그림이며 실물과 다를 수 있습니다
+        <span className="mt-2 block px-2 text-[15px] font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
+      </figcaption>
+    </>
+  );
+}
+
 function ShelfPreview({
   design, angle, setAngle, person, setPerson,
 }: {
@@ -1080,25 +1113,7 @@ function ShelfPreview({
           </g>
         </svg>
       </div>
-      <p className="text-center text-[14px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
-      <button
-        type="button"
-        aria-pressed={person}
-        onClick={() => setPerson((on) => !on)}
-        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[14px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
-      >
-        {person && <span aria-hidden="true" className="mr-1">✓</span>}
-        사람 크기 비교
-      </button>
-      {/* 막대는 키보드로 선택했을 때만 보인다 */}
-      <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[14px] focus-within:font-bold focus-within:text-navy">
-        돌려 보기
-        <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
-      </label>
-      <figcaption className="text-center text-[14px] text-steel-600">
-        단위 mm · 예시 그림이며 실물과 다를 수 있습니다
-        <span className="mt-2 block px-2 text-[15px] font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
-      </figcaption>
+      <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
     </figure>
   );
 }
