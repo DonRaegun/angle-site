@@ -346,6 +346,12 @@ export function HeroBanner() {
                 전화 상담 {business.phoneDisplay}
               </a>
             )}
+            <Link
+              href="/design"
+              className="inline-flex min-h-12 items-center justify-center rounded-[2px] bg-white px-5 font-bold text-navy hover:bg-steel-100 xl:min-h-[52px]"
+            >
+              치수 넣고 3D로 미리 보기 →
+            </Link>
           </div>
         </div>
         <div
