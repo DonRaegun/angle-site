@@ -225,9 +225,11 @@ export function DesignTool() {
         </div>
         {missingSizes(fitted).length > 0 ? (
           // 그림이 나온 뒤와 높이가 같도록, 안내·버튼 자리를 보이지 않게 잡아 둔다
-          <div className="bg-steel-100 bg-blueprint p-3">
-            <div className="flex h-[22rem] flex-col items-center justify-center px-3 text-center">
-              <ProductDrawing slug={products.find((p) => p.slug === fitted.product)?.slug ?? "boltless-angle"} className="max-w-[18rem] bg-transparent! opacity-60" />
+          <div className="relative bg-steel-100 bg-blueprint p-3">
+            {/* 예시 그림은 상자 전체의 한가운데. 아래 자리잡기는 높이만 맡는다 */}
+            <div className="h-[22rem]" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+              <ProductDrawing slug={products.find((p) => p.slug === fitted.product)?.slug ?? "boltless-angle"} className="max-w-[18rem] -translate-x-[4.6%] bg-transparent! bg-none! opacity-60" />
               <p className="font-bold text-steel-600">
                 {smallText ?? "가로·깊이·높이·단수를 입력하면 선반 그림이 나타납니다."}
               </p>
