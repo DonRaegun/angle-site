@@ -20,7 +20,7 @@ export default function DesignPage() {
         <p className="mt-1 mb-6 text-muted">설치할 공간의 치수를 넣으면 선반 모양을 그려 드립니다. 그대로 견적을 문의할 수 있습니다.</p>
         <DesignTool />
       </Container>
-      <Container className="py-12 lg:py-16">
+      <Container className="pt-4 pb-12 lg:pb-16">
         <DimensionGuide />
         <div className="mt-10 flex flex-wrap gap-3">
           <ButtonLink href="/quote?type=custom" variant="accent">

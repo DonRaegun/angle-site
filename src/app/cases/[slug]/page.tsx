@@ -61,7 +61,7 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
             <Photo label="시공 사진 준비 중" />
           )}
           {rest.length > 0 && (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <ul className={`grid grid-cols-2 gap-4 ${rest.length > 2 ? "sm:grid-cols-3" : ""}`}>
               {rest.map((img) => (
                 <li key={img.src}>
                   <a href={img.src} target="_blank" rel="noopener">

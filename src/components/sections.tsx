@@ -209,7 +209,7 @@ export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | 
       </div>
       <div>
         <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
-        <p className="mt-4 max-w-[360px] text-[15px] text-muted">
+        <p className="mx-auto mt-4 max-w-[360px] text-center text-[15px] break-keep text-muted">
           예시) 그림처럼 선반이 4개면 <strong className="text-ink">4단</strong>이고, 선반 사이 공간이 3곳이라 <strong className="text-ink">3칸</strong>입니다.
         </p>
       </div>

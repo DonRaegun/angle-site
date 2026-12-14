@@ -53,7 +53,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
               {z.groups.map((g, gi) => (
                 <div key={gi}>
                   <h3 className="mb-4 border-b-2 border-navy pb-2 text-xl font-extrabold">{g.title}</h3>
-                  <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-6">
+                  <ul className={`grid gap-4 sm:grid-cols-4 lg:gap-6 ${g.items.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                     {g.items.map((x, xi) => (
                       <li key={xi}>
                         <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
