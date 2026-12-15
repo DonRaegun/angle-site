@@ -406,20 +406,22 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
       <div className="grid gap-5 border-t-2 border-navy pt-8">
         <div className="bg-paper p-5 text-base">
           <p className="font-bold">개인정보 수집·이용 안내</p>
-          <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
-            <dt className="font-bold text-ink">수집 항목</dt>
-            <dd>이름, 연락처, 업체명·이메일, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
-            <dt className="font-bold text-ink">이용 목적</dt>
-            <dd>견적 상담과 연락</dd>
-            <dt className="font-bold text-ink">보유 기간</dt>
-            <dd>
-              <Link href="/privacy" className="text-navy underline">
-                개인정보처리방침
-              </Link>
-              에 따름
-            </dd>
-          </dl>
-          <p className="mt-3 text-muted">동의하지 않으셔도 되지만, 이 경우 온라인 문의는 접수할 수 없습니다. 전화로 문의해 주세요.</p>
+          <p className="mt-1 text-muted">
+            견적 상담과 연락에만 쓰며, 보유 기간은{" "}
+            <Link href="/privacy" className="text-navy underline">
+              개인정보처리방침
+            </Link>
+            에 따릅니다.
+          </p>
+          <details className="mt-1">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-navy">수집 항목·동의 안내 보기</summary>
+            <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
+              <dt className="font-bold text-ink">수집 항목</dt>
+              <dd>이름, 연락처, 업체명·이메일, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
+              <dt className="font-bold text-ink">동의 안내</dt>
+              <dd>동의하지 않으셔도 되지만, 이 경우 온라인 문의는 접수할 수 없습니다. 전화로 문의해 주세요.</dd>
+            </dl>
+          </details>
         </div>
         <div>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">

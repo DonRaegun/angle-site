@@ -26,7 +26,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-[72px]">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 min-[400px]:gap-6 sm:px-6 lg:h-[72px]">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-ink">
           {/* eslint-disable-next-line @next/next/no-img-element -- 정적 webp, Next 이미지 최적화 미사용(D-08) */}
           <img src="/logo-mark.webp" alt="" className="h-10 w-auto lg:h-12" />
@@ -87,13 +87,13 @@ export function Header() {
           </ul>
         </nav>
 
-        <Link href="/about#location" className="ml-auto inline-flex min-h-11 items-center text-base font-semibold text-ink lg:hidden">
+        <Link href="/about#location" className="ml-auto inline-flex min-h-11 items-center whitespace-nowrap text-base font-semibold text-ink lg:hidden">
           오시는 길
         </Link>
 
         <button
           type="button"
-          className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
+          className="-mr-2 flex h-11 items-center justify-center gap-1 whitespace-nowrap px-2 text-base font-semibold text-ink lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
@@ -102,11 +102,12 @@ export function Header() {
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2">
             {open ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
           </svg>
+          <span className="max-[340px]:sr-only">{open ? "닫기" : "메뉴"}</span>
         </button>
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="모바일 메뉴" className="border-t border-line bg-white lg:hidden">
+        <nav id="mobile-menu" aria-label="모바일 메뉴" className="unfold border-t border-line bg-white lg:hidden">
           <ul className="mx-auto max-w-[1200px] px-4 py-2 sm:px-6">
             {navItems.map((item) => (
               <li key={item.href} className="border-b border-line last:border-0">

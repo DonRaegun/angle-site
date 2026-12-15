@@ -153,10 +153,11 @@ test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", a
   await expect(page.locator('a:visible[href="/quote?type=custom&product=assembly-angle"]').first()).toBeVisible();
 });
 
-test("홈 제품 칸에 쓰는 곳 표시, 제품 목록", async ({ page }) => {
+test("홈에서 올릴 물건으로 제품 고르기, 제품 목록", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "용도에 맞는 네 가지 제품" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /조립식앵글/ }).filter({ hasText: "가정·베란다" }).first()).toBeVisible();
+  await page.getByRole("link", { name: /옷·수납박스·생활용품/ }).click();
+  await expect(page).toHaveURL(/\/products\/boltless-angle/);
   await page.goto("/products");
   await expect(page.getByRole("heading", { name: "취급 제품" })).toBeVisible();
 });

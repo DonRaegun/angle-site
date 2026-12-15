@@ -3,13 +3,35 @@ import { allProducts } from "@/lib/siteProducts";
 import { Container, Eyebrow, Photo } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
 
-// 제품별 쓰는 곳 — 제품 이름을 몰라도 고르도록 제품 칸에 한 줄로 보여 준다. 사업주 확인 필요(아래 매핑).
-const uses = [
-  { title: "가정·베란다", slugs: ["assembly-angle", "boltless-angle"] },
-  { title: "사무실·매장", slugs: ["boltless-angle", "light-rack"] },
-  { title: "공장·작업장", slugs: ["light-rack", "heavy-rack"] },
-  { title: "창고·물류", slugs: ["heavy-rack", "light-rack"] },
+// 올릴 물건별 추천 — 제품 이름을 몰라도 고르도록 홈에 보여 준다. 사업주 확인 필요(아래 짝짓기).
+const picks = [
+  { what: "옷·수납박스·생활용품", slug: "boltless-angle", why: "볼트 없이 끼워 조립" },
+  { what: "공구·부품·긴 물건", slug: "assembly-angle", why: "길이·높이를 원하는 대로" },
+  { what: "매장 상품·서류·가벼운 박스", slug: "light-rack", why: "기둥과 빔으로 튼튼하게" },
+  { what: "무거운 짐·창고 보관", slug: "heavy-rack", why: "무거운 물건에 맞는 구조" },
 ] as const;
+
+/** 무엇을 올릴지로 제품 고르기 */
+export async function ProductPicker() {
+  const names = new Map((await allProducts()).map((p) => [p.slug, p.name]));
+  return (
+    <div className="mb-6 sm:mb-10">
+      <p className="mb-2 text-lg font-bold">무엇을 올리실 건가요?</p>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {picks.map((k) => (
+          <li key={k.slug}>
+            <Link href={`/products/${k.slug}`} className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded border border-line bg-white px-4 py-2 hover:border-navy">
+              <span className="font-bold">{k.what}</span>
+              <span className="text-[15px] text-muted">
+                <b className="text-navy">{names.get(k.slug)}</b> · {k.why} →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** 제품 카탈로그 — 사진·이름·특징. 휴대폰은 사진·이름만 두 칸씩 (설명은 제품 페이지에서) */
 export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
@@ -34,9 +56,6 @@ export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "
                   →
                 </span>
               </div>
-              <p className="mt-1 text-base font-bold text-navy sm:mt-3">
-                {uses.filter((u) => (u.slugs as readonly string[]).includes(p.slug)).map((u) => u.title).join(" · ")}
-              </p>
               <p className="mt-2 text-muted max-sm:hidden">{p.summary}</p>
               <ul className="mt-4 mb-4 hidden gap-1 text-base font-bold text-ink sm:grid">
                 {p.features.map((f) => (
