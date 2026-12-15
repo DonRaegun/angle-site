@@ -353,7 +353,8 @@ export function HeroBanner() {
               치수 넣고 3D로 미리 보기 →
             </Link>
           </div>
-          <Link href="/about#location" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-semibold text-[#e1e6eb] underline-offset-4 hover:underline">
+          <p className="mt-3 break-keep text-[14px] text-[#e1e6eb]">치수는 상담하면서 정하셔도 됩니다.</p>
+          <Link href="/about#location"className="mt-3 inline-flex min-h-11 items-center text-[14px] font-semibold text-[#e1e6eb] underline-offset-4 hover:underline">
             오시는 길 →
           </Link>
         </div>
