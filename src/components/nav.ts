@@ -3,6 +3,12 @@ import { products } from "@/content/products";
 type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
 
 // 국내 업체 사이트의 일반적인 순서: 회사 → 제품 → 사례 → 문의
+/** 상단·하단 "견적 문의" 링크. 제품 상세에서는 그 제품이 선택된 견적서로 보낸다 */
+export const quoteLink = (pathname: string) => {
+  const slug = products.find((p) => pathname === `/products/${p.slug}`)?.slug;
+  return slug ? `/quote?type=custom&product=${slug}` : "/quote";
+};
+
 export const navItems: NavItem[] = [
   {
     href: "/about",

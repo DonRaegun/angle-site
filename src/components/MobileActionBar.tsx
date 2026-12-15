@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { business } from "@/content/business";
+import { quoteLink } from "./nav";
 
 const isTextInput = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.matches("input, textarea, select") || el.isContentEditable);
@@ -52,7 +53,7 @@ export function MobileActionBar() {
         )}
         {/* 견적 문의 페이지에서는 같은 페이지로 가지 않고 양식 첫 칸으로 */}
         <Link
-          href={onQuote ? "#quote-form" : "/quote"}
+          href={onQuote ? "#quote-form" : quoteLink(pathname)}
           className="flex items-center justify-center rounded-lg bg-accent text-[17px] font-bold text-white"
         >
           {onQuote ? "양식 작성하기" : "견적 문의"}

@@ -148,6 +148,11 @@ test("첫 배너 시공사진: 점 버튼으로 전환, 멈춤", async ({ page }
   await expect(page.getByRole("img", { name: "사무실에 설치한 조립식앵글 선반" })).toBeVisible();
 });
 
+test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", async ({ page }) => {
+  await page.goto("/products/assembly-angle");
+  await expect(page.locator('a:visible[href="/quote?type=custom&product=assembly-angle"]').first()).toBeVisible();
+});
+
 test("홈 용도별 찾기와 제품 목록", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "어떤 곳에 쓰실 건가요?" })).toBeVisible();

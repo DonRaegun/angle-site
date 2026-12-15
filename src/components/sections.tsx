@@ -1,39 +1,8 @@
 import Link from "next/link";
 import { products as productList } from "@/content/products";
 import { allProducts } from "@/lib/siteProducts";
-import { services } from "@/content/services";
 import { Container, Eyebrow, Photo } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
-
-/** 서비스 — 왼쪽 제목·설명, 오른쪽 번호 목록 (제품 4열과 겹치지 않는 비대칭 배치) */
-export function ServiceSection({ eyebrow = "제공 서비스" }: { eyebrow?: string }) {
-  return (
-    <div className="grid gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-      <div>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="text-[26px] font-extrabold lg:text-[34px]">
-          공간에 맞춰 자르고,
-          <br />
-          조립해 드립니다
-        </h2>
-        <p className="mt-4 text-muted">
-          미리 만들어 둔 제품이 아니라, 설치할 공간에 맞춰 앵글을 잘라 제작하고, 원하시면 출장 설치도 맡기실 수 있습니다.
-        </p>
-      </div>
-      <ol className="border-t-2 border-navy">
-        {services.map((s) => (
-          <li key={s.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-line py-5">
-            <span className="text-[15px] font-bold tabular-nums text-steel-300">{s.no}</span>
-            <span>
-              <span className="block text-xl font-bold">{s.title}</span>
-              <span className="mt-1 block text-[15px] text-muted">{s.body}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 // 용도별 추천 제품 — 제품 이름을 몰라도 쓰는 곳으로 찾도록. 사업주 확인 필요(아래 매핑).
 const uses = [

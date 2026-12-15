@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { business, CONSULT, TBD } from "@/content/business";
+import { CONSULT, TBD } from "@/content/business";
 import type { SiteProduct } from "@/lib/siteProducts";
-import { ButtonLink, Container, Photo, SectionHead } from "./ui";
+import { Container, Photo, SectionHead } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
 
 /** 제품 페이지 본문 (소개 · 사진 카드 구역 · 구조와 규격). 손님 화면과 관리자 미리보기가 같이 쓴다 */
@@ -25,20 +25,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={`/quote?type=custom&product=${p.slug}`} variant="accent" className="px-8">
-                견적 문의
-              </ButtonLink>
-              {business.phone && (
-                <a
-                  href={`tel:${business.phone}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded border border-navy px-6 font-bold tabular-nums text-navy hover:bg-white"
-                >
-                  전화 {business.phoneDisplay}
-                </a>
-              )}
-            </div>
-            <p className="mt-5 text-[15px] text-muted">공간과 용도를 알려 주시면 알맞은 크기와 구성으로 안내해 드립니다.</p>
+            <p className="mt-6 text-[15px] text-muted">공간과 용도를 알려 주시면 알맞은 크기와 구성으로 안내해 드립니다.</p>
           </div>
           {p.image ? (
             <Photo img={p.image} eager className="order-first lg:order-1" />

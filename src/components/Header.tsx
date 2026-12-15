@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { business } from "@/content/business";
-import { navItems } from "./nav";
+import { navItems, quoteLink } from "./nav";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ export function Header() {
             )}
             <li className="ml-5">
               <Link
-                href="/quote"
+                href={quoteLink(pathname)}
                 aria-current={current("/quote")}
                 className="inline-flex min-h-[42px] items-center rounded bg-accent px-5 font-bold text-white hover:bg-accent-dark"
               >

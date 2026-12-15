@@ -30,7 +30,6 @@ export default async function Home() {
           <SectionHead
             eyebrow="취급 제품"
             title="용도에 맞는 네 가지 제품"
-            action={<TextLink href="/products">제품 전체 보기</TextLink>}
           />
           <ProductCatalog />
           <div className="mt-3 text-center sm:mt-8">
@@ -45,13 +44,12 @@ export default async function Home() {
             <SectionHead
               eyebrow="시공사례"
               title="최근 시공 현장"
-              action={<TextLink href="/cases">시공사례 전체 보기</TextLink>}
             />
             {/* 첫 화면은 2건만 — 나머지는 시공사례 페이지로 유도 */}
             <CaseList items={realCases.slice(0, HOME_CASES)} feature />
             <div className="mt-6 flex justify-center sm:mt-10">
               <ButtonLink href="/cases" variant="secondary" className="w-full sm:w-auto sm:min-w-72">
-                시공사례 더보기{realCases.length > HOME_CASES && ` (전체 ${realCases.length}건)`}
+                시공사례 더보기
                 <span aria-hidden="true" className="ml-2">
                   →
                 </span>
