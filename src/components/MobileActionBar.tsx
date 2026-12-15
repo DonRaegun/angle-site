@@ -47,7 +47,7 @@ export function MobileActionBar() {
             전화 문의
           </a>
         ) : (
-          <span className="flex items-center justify-center rounded-lg border border-line text-sm text-muted">
+          <span className="flex items-center justify-center rounded-lg border border-line text-[15px] text-muted">
             전화번호 준비 중
           </span>
         )}

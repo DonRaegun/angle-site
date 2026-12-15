@@ -11,7 +11,7 @@
   --color-steel-100: #e7eaee; /* 사진 자리 */
   --color-steel-200: #d3d9df; /* 구분선 */
   --color-steel-300: #a9b3be; /* 어두운 배경 위 보조 글자 */
-  --color-steel-600: #535e6b; /* 본문 보조 글자 (흰 배경 대비 6:1) */
+  --color-steel-600: #434d59; /* 본문 보조 글자 (흰 배경 대비 8:1) */
   --color-accent: #c2410c; /* 견적 문의 전용 (흰 글자 대비 5.2:1) */
   --color-accent-dark: #9a3412;
   --color-warn: #b45309;
@@ -96,6 +96,10 @@ h3 {
 
 /* 하단 고정바가 본문 끝을 가리지 않도록 같은 높이만큼 여백 (lg 이상은 고정바 없음) */
 @media (max-width: 1023px) {
+  /* 초점·이동으로 화면을 옮길 때도 고정바 뒤에 숨지 않게 */
+  html {
+    scroll-padding-bottom: calc(var(--action-bar-h) + 1px + env(safe-area-inset-bottom));
+  }
   body {
     /* +1px = 고정바 상단 테두리 */
     padding-bottom: calc(var(--action-bar-h) + 1px + env(safe-area-inset-bottom));

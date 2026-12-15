@@ -6,17 +6,17 @@ export function Footer() {
   const map = mapUrl();
   return (
     <footer className="on-dark bg-navy-deep text-steel-200">
-      <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-7 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
+      <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-7 text-base leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
         <div>
           <p className="text-2xl font-extrabold text-white">{business.name}</p>
           <p className="mt-1">{business.tagline}</p>
           {business.phone && (
-            <a href={`tel:${business.phone}`} className="mt-3 block text-2xl font-extrabold tabular-nums text-white lg:mt-5">
+            <a href={`tel:${business.phone}`} className="mt-2 block py-1.5 text-2xl font-extrabold tabular-nums text-white lg:mt-4">
               {business.phoneDisplay}
             </a>
           )}
           {business.email && (
-            <a href={`mailto:${business.email}`} className="mt-1 block break-all hover:text-white">
+            <a href={`mailto:${business.email}`} className="block break-all py-2 hover:text-white">
               {business.email}
             </a>
           )}
@@ -58,7 +58,7 @@ export function Footer() {
                   href={map}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 flex min-h-12 w-fit items-center rounded border border-white/60 px-5 text-[16px] font-bold text-white hover:bg-white/10"
+                  className="-my-2 ml-3 inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4 max-lg:hidden"
                 >
                   길찾기 <span aria-hidden="true" className="ml-1">↗</span>
                 </a>
@@ -69,7 +69,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-1 text-sm lg:py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-1 text-[15px] lg:py-4 sm:px-6">
           <Link href="/privacy" className="inline-flex min-h-11 items-center font-bold text-white hover:underline">
             개인정보처리방침
           </Link>

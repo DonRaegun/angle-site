@@ -8,7 +8,7 @@ import { ShelfDrawing } from "./ShelfDrawing";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
 import { PreviewNotes, ShelfPreview } from "./design/ShelfPreview";
 
-const field = "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
+const field = "max-lg:scroll-mt-72 block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
 const sizes = [
   ["width", "가로 (mm)", "예: 1200"],
   ["depth", "깊이 (mm)", "예: 450"],
@@ -101,7 +101,7 @@ export function DesignTool() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <div className="grid gap-4">
         <label className="grid gap-1 font-bold">
           제품
@@ -166,7 +166,7 @@ export function DesignTool() {
         )}
         <div ref={sizeRef} className="grid grid-cols-2 gap-3">
           {sizes.map(([k, label, hint]) => (
-            <label key={k} className="grid content-start gap-1 text-[15px] font-bold">
+            <label key={k} className="grid content-start gap-1 text-base font-bold">
               {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
               {specFor(d, k) ? (
                 <select
@@ -185,7 +185,7 @@ export function DesignTool() {
               ) : (
                 <input data-size={k} aria-describedby={k === "tiers" ? "tiers-hint" : undefined} aria-required="true" aria-invalid={missing.includes(k)} inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
               )}
-              {k === "tiers" && <span id="tiers-hint" className="text-sm font-normal text-muted">4단이면 선반 4개입니다.</span>}
+              {k === "tiers" && <span id="tiers-hint" className="text-[15px] font-normal text-muted">4단이면 선반 4개입니다.</span>}
             </label>
           ))}
         </div>
@@ -209,7 +209,7 @@ export function DesignTool() {
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 gap-4 max-lg:contents">
         <div aria-live="polite" className="grid gap-3 empty:hidden">
           {limited && <p className="border-l-4 border-navy bg-paper px-4 py-3">조립식앵글은 3000mm까지 맞춰 드립니다. 그림과 견적에는 최대 길이로 담습니다.</p>}
           {bays && (
@@ -227,16 +227,18 @@ export function DesignTool() {
         </div>
         {missingSizes(fitted).length > 0 ? (
           // 그림이 나온 뒤와 높이가 같도록, 안내·버튼 자리를 보이지 않게 잡아 둔다
-          <div className="relative bg-steel-100 bg-blueprint p-3">
+          <div className="relative bg-steel-100 bg-blueprint p-3 max-lg:contents">
             {/* 치수 위치를 알려 주는 그림은 상자 전체의 한가운데. 아래 자리잡기는 높이만 맡는다 */}
-            <div className="h-[22rem]" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-              <ShelfDrawing className="max-w-[15rem]" />
-              <p className="break-keep font-bold text-steel-600">
-                {smallText ?? "치수를 입력하면 내 선반을 입체로 볼 수 있습니다."}
-              </p>
+            <div className="relative lg:contents max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint max-lg:z-10 max-lg:[@media(min-height:500px)]:sticky max-lg:top-[65px]">
+              <div className="h-[13rem] lg:h-[22rem]" />
+              <div className="absolute inset-0 flex items-center justify-center gap-3 px-3 text-center lg:flex-col lg:gap-4 lg:px-6">
+                <ShelfDrawing className="max-w-[15rem] max-lg:w-[9.5rem] max-lg:shrink-0 max-lg:[&_text]:text-[30px]" />
+                <p className="break-keep font-bold text-steel-600 max-lg:text-[15px]">
+                  {smallText ?? "치수를 입력하면 내 선반을 입체로 볼 수 있습니다."}
+                </p>
+              </div>
             </div>
-            <div className="invisible" aria-hidden="true" inert>
+            <div className="invisible max-lg:hidden" aria-hidden="true" inert>
               <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
             </div>
           </div>
@@ -267,7 +269,7 @@ export function DesignTool() {
                   {groupDesigns(cart).map(({ design: item, count }, i) => (
                     <li key={i} className="unfold">
                       <div className="flex items-center justify-between gap-3 border-b border-line py-2">
-                        <span className="text-[15px]">
+                        <span className="text-base">
                           {i + 1}. {describe(item)}
                           {count > 1 && <b className="text-navy"> × {count}개</b>}
                         </span>
@@ -275,7 +277,7 @@ export function DesignTool() {
                           type="button"
                           aria-label={`${i + 1}번 선반 삭제`}
                           onClick={() => saveCart(cart.filter((c) => JSON.stringify(c) !== JSON.stringify(item)))}
-                          className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
+                          className="min-h-11 shrink-0 px-2 text-base font-bold text-muted underline hover:text-accent"
                         >
                           삭제
                         </button>

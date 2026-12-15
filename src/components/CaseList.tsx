@@ -30,14 +30,14 @@ export function CaseList({
                   className="transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               </div>
-              <p className="mt-2 text-sm font-bold text-muted sm:mt-4">
+              <p className="mt-2 text-[15px] font-bold text-muted sm:mt-4">
                 {c.kind} · {c.purpose}
               </p>
-              <p className="mt-1 text-[15px] leading-snug font-extrabold break-keep group-hover:text-navy sm:text-lg">
+              <p className="mt-1 text-base leading-snug font-extrabold break-keep group-hover:text-navy sm:text-lg">
                 {c.title}
                 {c.isSample && <SampleBadge />}
               </p>
-              {c.region && <p className="text-[15px] text-muted">{c.region}</p>}
+              {c.region && <p className="text-base text-muted">{c.region}</p>}
             </Link>
           </li>
         );

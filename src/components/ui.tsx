@@ -23,7 +23,7 @@ export function PageTitle({ children, lead, eyebrow }: { children: ReactNode; le
 /** 섹션 위 작은 분류 글자 (짧은 선 + 한글) */
 export function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-3 flex items-center gap-3 text-sm font-bold ${dark ? "text-steel-300" : "text-muted"}`}>
+    <p className={`mb-3 flex items-center gap-3 text-[15px] font-bold ${dark ? "text-steel-300" : "text-muted"}`}>
       <span aria-hidden="true" className={`h-[2px] w-6 ${dark ? "bg-steel-300" : "bg-navy"}`} />
       {children}
     </p>
@@ -128,7 +128,7 @@ export function Photo({
     );
   return (
     <div
-      className={`${ratio} flex w-full items-center justify-center p-4 text-center text-sm ${
+      className={`${ratio} flex w-full items-center justify-center p-4 text-center text-[15px] ${
         dark ? "bg-white/[0.06] text-steel-300" : "bg-steel-100 text-muted"
       } ${className}`}
     >

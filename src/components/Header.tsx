@@ -32,7 +32,7 @@ export function Header() {
           <img src="/logo-mark.webp" alt="" className="h-10 w-auto lg:h-12" />
           <span className="grid leading-tight">
             <span className="text-xl font-extrabold tracking-tight lg:text-[22px]">{business.shortName}</span>
-            <span className="text-[13px] font-bold text-muted">철제앵글·랙 전문</span>
+            <span className="text-[14px] font-bold text-muted">철제앵글·랙 전문</span>
           </span>
         </Link>
 
@@ -47,7 +47,7 @@ export function Header() {
                     href={item.href}
                     onMouseUp={(e) => e.currentTarget.blur()}
                     aria-current={current(item.href)}
-                    className="relative block px-3 py-6 text-[15px] font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-navy after:opacity-0 group-hover:text-navy group-hover:after:opacity-100 group-focus-within:text-navy group-focus-within:after:opacity-100 aria-[current=page]:text-navy aria-[current=page]:after:opacity-100"
+                    className="relative block px-3 py-6 text-base font-semibold text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-navy after:opacity-0 group-hover:text-navy group-hover:after:opacity-100 group-focus-within:text-navy group-focus-within:after:opacity-100 aria-[current=page]:text-navy aria-[current=page]:after:opacity-100"
                   >
                     {item.label}
                   </Link>
@@ -58,7 +58,7 @@ export function Header() {
                           <Link
                             href={c.href}
                             onMouseUp={(e) => e.currentTarget.blur()}
-                            className="block whitespace-nowrap px-5 py-2.5 text-[15px] text-ink hover:bg-paper hover:text-navy focus-visible:bg-paper"
+                            className="block whitespace-nowrap px-5 py-2.5 text-base text-ink hover:bg-paper hover:text-navy focus-visible:bg-paper"
                           >
                             {c.label}
                           </Link>
@@ -87,7 +87,7 @@ export function Header() {
           </ul>
         </nav>
 
-        <Link href="/about#location" className="ml-auto inline-flex min-h-11 items-center text-[15px] font-semibold text-ink lg:hidden">
+        <Link href="/about#location" className="ml-auto inline-flex min-h-11 items-center text-base font-semibold text-ink lg:hidden">
           오시는 길
         </Link>
 
@@ -127,7 +127,7 @@ export function Header() {
           {business.phone && (
             <div className="border-t border-line bg-paper px-4 py-4 sm:px-6">
               <a href={`tel:${business.phone}`} className="block">
-                <span className="block text-sm text-muted">전화 상담</span>
+                <span className="block text-[15px] text-muted">전화 상담</span>
                 <span className="text-xl font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
               </a>
             </div>

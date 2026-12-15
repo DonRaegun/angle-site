@@ -145,7 +145,7 @@ test("첫 배너 시공사진: 점 버튼으로 전환, 멈춤", async ({ page }
   await photos.getByRole("button", { name: "사진 자동 전환 일시 정지" }).click();
   await photos.getByRole("button", { name: "2번 사진 보기" }).click();
   await expect(photos.getByRole("button", { name: "2번 사진 보기" })).toHaveAttribute("aria-current", "true");
-  await expect(page.getByRole("img", { name: "사무실에 설치한 조립식앵글 선반" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "바퀴 달린 이동식 경량랙" })).toBeVisible();
 });
 
 test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", async ({ page }) => {
@@ -153,9 +153,10 @@ test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", a
   await expect(page.locator('a:visible[href="/quote?type=custom&product=assembly-angle"]').first()).toBeVisible();
 });
 
-test("홈 용도별 찾기와 제품 목록", async ({ page }) => {
+test("홈 제품 칸에 쓰는 곳 표시, 제품 목록", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "어떤 곳에 쓰실 건가요?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "용도에 맞는 네 가지 제품" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /조립식앵글/ }).filter({ hasText: "가정·베란다" }).first()).toBeVisible();
   await page.goto("/products");
   await expect(page.getByRole("heading", { name: "취급 제품" })).toBeVisible();
 });

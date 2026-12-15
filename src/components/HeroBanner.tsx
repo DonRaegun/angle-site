@@ -4,12 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
-
-const photos = [
-  { src: "/cases/cold-storage-pallet-rack.webp", caption: "파레트랙 · 저온창고 시공", alt: "저온창고에 설치한 파레트랙" },
-  { src: "/cases/office-assembly-angle-620.webp", caption: "조립식앵글 · 사무실 시공", alt: "사무실에 설치한 조립식앵글 선반" },
-  { src: "/cases/light-rack-office.webp", caption: "경량랙 · 사무실 시공", alt: "사무실에 설치한 경량랙" },
-];
+import { heroPhotos as photos } from "@/content/hero";
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = (cb: () => void) => {
@@ -49,8 +44,8 @@ export function HeroBanner() {
             className={`absolute inset-0 h-full w-full object-cover transition-[opacity,visibility] duration-700 motion-reduce:transition-none ${i === index ? "" : "invisible opacity-0"}`}
           />
         ))}
-        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-navy-deep/90 via-navy-deep/70 via-40% to-navy-deep/10 lg:block" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] bg-linear-to-b from-transparent via-navy-deep/60 to-navy-deep lg:hidden" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-navy-deep/80 via-navy-deep/50 via-40% to-transparent to-70% lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[60px] bg-linear-to-b from-transparent to-navy-deep lg:hidden" />
         <div
           role="group"
           aria-label="시공사진 넘기기"
@@ -58,9 +53,9 @@ export function HeroBanner() {
           onMouseLeave={() => setHeld(false)}
           onFocusCapture={(e) => setHeld(e.target.matches(":focus-visible"))}
           onBlurCapture={() => setHeld(false)}
-          className="absolute inset-x-0 top-0 flex items-center justify-between gap-4 bg-linear-to-b from-black/70 to-transparent px-4 pt-1 pb-6 lg:top-auto lg:bottom-0 lg:left-auto lg:rounded-tl-lg lg:bg-none lg:bg-black/50 lg:pt-1 lg:pb-1"
+          className="absolute inset-x-0 top-0 flex items-center justify-between gap-4 bg-linear-to-b from-black/40 to-transparent px-4 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] pt-1 pb-6 lg:top-auto lg:bottom-0 lg:left-auto lg:rounded-tl-lg lg:bg-none lg:bg-black/50 lg:pt-1 lg:pb-1"
         >
-          <p className="text-[14px] font-bold">{photos[index].caption}</p>
+          <p className="text-[15px] font-bold">{photos[index].caption}</p>
           <div className="flex">
             {photos.map((p, i) => (
               <button
@@ -79,7 +74,7 @@ export function HeroBanner() {
               disabled={reduced}
               onClick={() => setPaused((p) => !p)}
               aria-label={reduced ? "모션 감소 설정으로 자동 전환 꺼짐" : paused ? "사진 자동 전환 재생" : "사진 자동 전환 일시 정지"}
-              className="grid size-11 place-items-center text-sm disabled:opacity-40"
+              className="grid size-11 place-items-center text-[15px] disabled:opacity-40"
             >
               {paused || reduced ? "▶" : "Ⅱ"}
             </button>
@@ -87,9 +82,9 @@ export function HeroBanner() {
         </div>
       </div>
 
-      <div className="relative -mt-10 px-5 pb-7 lg:pointer-events-none lg:mt-0 lg:py-7 lg:flex lg:h-full lg:items-center lg:px-10 xl:px-20">
-        <div className="lg:pointer-events-auto lg:max-w-[540px]">
-          <p className="text-[14px] font-semibold lg:text-[16px]">대전 대덕구 · 1995년부터</p>
+      <div className="relative -mt-2.5 px-5 pb-7 lg:pointer-events-none lg:mt-0 lg:py-7 lg:flex lg:h-full lg:items-center lg:px-10 xl:px-20">
+        <div className="lg:pointer-events-auto lg:max-w-[540px] lg:[text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
+          <p className="text-[15px] font-semibold lg:text-[16px]">대전 대덕구 · 1995년부터</p>
           <h1 className="mt-3.5 break-keep text-[36px] leading-[1.15] font-extrabold tracking-[-0.03em] lg:text-[60px]">
             공간에 딱 맞는
             <br />
@@ -113,7 +108,7 @@ export function HeroBanner() {
               치수 넣고 3D로 미리 보기 →
             </Link>
           </div>
-          <p className="mt-3.5 break-keep text-[15px] text-[#f3f5f7] max-lg:text-center"><span className="max-lg:block">치수를 몰라도 괜찮습니다.</span> <span className="max-lg:block">치수 상담도 해 드립니다.</span></p>
+          <p className="mt-3.5 break-keep text-base text-[#f3f5f7] max-lg:text-center"><span className="max-lg:block">치수를 몰라도 괜찮습니다.</span> <span className="max-lg:block">치수 상담도 해 드립니다.</span></p>
         </div>
       </div>
     </section>

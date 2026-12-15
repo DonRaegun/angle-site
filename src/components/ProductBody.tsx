@@ -25,7 +25,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[15px] text-muted">공간과 용도를 알려 주시면 알맞은 크기와 구성으로 안내해 드립니다.</p>
+            <p className="mt-6 text-base text-muted">공간과 용도를 알려 주시면 알맞은 크기와 구성으로 안내해 드립니다.</p>
           </div>
           {p.image ? (
             <Photo img={p.image} eager className="order-first lg:order-1" />
@@ -46,12 +46,12 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
               {z.groups.map((g, gi) => (
                 <div key={gi}>
                   <h3 className="mb-4 border-b-2 border-navy pb-2 text-xl font-extrabold">{g.title}</h3>
-                  <ul className={`grid gap-4 sm:grid-cols-4 lg:gap-6 ${g.items.length === 3 ? "grid-cols-3" : "grid-cols-2"} ${sideBySide(z.groups) ? (g.items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2") : ""}`}>
+                  <ul className={`grid gap-4 sm:grid-cols-4 lg:gap-6 grid-cols-3 ${sideBySide(z.groups) ? (g.items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2") : ""}`}>
                     {g.items.map((x, xi) => (
                       <li key={xi}>
                         <Photo img={x.img} ratio="aspect-square" className="border border-line bg-white" />
                         <p className="mt-3 text-center font-bold">{x.label}</p>
-                        {x.note && <p className="mt-1 text-center text-sm text-muted">{x.note}</p>}
+                        {x.note && <p className="mt-1 text-center text-[15px] text-muted">{x.note}</p>}
                       </li>
                     ))}
                   </ul>
@@ -76,7 +76,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
               ))}
             </dl>
           )}
-          <p className="mt-4 text-[15px] text-muted">
+          <p className="mt-4 text-base text-muted">
             {unknown.length > 0 && `${unknown.map((s) => s.title).join(", ")} 등 `}세부 규격은 상담 시 안내해 드립니다. 궁금한 점은 전화로
             문의해 주세요.
           </p>

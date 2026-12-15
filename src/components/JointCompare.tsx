@@ -191,15 +191,15 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
           <span className="text-[16px] font-bold sm:text-[18px] lg:text-[20px]">
             {slide.name}
           </span>
-          <span className="text-[13px] text-[#d3d9df]">| {slide.feature}</span>
+          <span className="text-[14px] text-[#d3d9df]">| {slide.feature}</span>
         </span>
         <span className="mt-3 hidden lg:block">
           <JointImage bolt={slide.bolt} />
         </span>
-        <span className="mt-2 line-clamp-2 hidden break-keep text-[15px] leading-[1.5] sm:block lg:mt-3">
+        <span className="mt-2 line-clamp-2 hidden break-keep text-base leading-[1.5] sm:block lg:mt-3">
           {slide.desc}
         </span>
-        <span className="mt-2 block text-[13px] text-[#d3d9df]">
+        <span className="mt-2 block text-[14px] text-[#d3d9df]">
           확대는 실제 사진 · 선반은 예시 이미지
         </span>
       </span>

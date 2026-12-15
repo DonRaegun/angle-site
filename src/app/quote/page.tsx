@@ -21,7 +21,7 @@ export default function QuotePage() {
         {/* 전화가 편한 손님용 — 넓은 화면은 오른쪽 고정, 좁은 화면은 한 줄 안내(하단 고정바에 전화 버튼이 있음) */}
         <aside className="lg:order-2">
           {business.phone && (
-            <p className="border-l-4 border-navy bg-paper px-4 py-3 text-[15px] lg:hidden">
+            <p className="border-l-4 border-navy bg-paper px-4 py-3 text-base lg:hidden">
               전화가 편하시면{" "}
               <a href={`tel:${business.phone}`} className="font-extrabold whitespace-nowrap text-navy underline">
                 {business.phoneDisplay}
@@ -38,11 +38,11 @@ export default function QuotePage() {
               <p className="mt-2 text-xl">{business.phoneDisplay}</p>
             )}
             {business.email && (
-              <a href={`mailto:${business.email}`} className="mt-1 block break-all text-[15px] text-steel-300 hover:text-white">
+              <a href={`mailto:${business.email}`} className="mt-1 block break-all text-base text-steel-300 hover:text-white">
                 {business.email}
               </a>
             )}
-            <p className="mt-3 text-[15px] text-steel-300">양식 작성이 번거로우시면 전화로 치수만 말씀해 주세요. 도면·사진은 이메일로 보내셔도 됩니다.</p>
+            <p className="mt-3 text-base text-steel-300">양식 작성이 번거로우시면 전화로 치수만 말씀해 주세요. 도면·사진은 이메일로 보내셔도 됩니다.</p>
             <TextLink href="/about#location" className="mt-6 text-white!">
               오시는 길
             </TextLink>

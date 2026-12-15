@@ -205,8 +205,8 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
             </span>
           </summary>
           <div className="mt-4 grid gap-4">
-            <details className="bg-paper px-4 py-3 text-[15px]">
-              <summary className="cursor-pointer font-bold text-navy">치수 재는 법 보기</summary>
+            <details className="bg-paper px-4 py-3 text-base">
+              <summary className="flex min-h-11 cursor-pointer items-center font-bold text-navy">치수 재는 법 보기</summary>
               <dl className="mt-3 grid grid-cols-[3rem_1fr] gap-x-3 gap-y-1.5">
                 <dt className="font-bold">가로</dt>
                 <dd className="text-muted">설치할 공간의 너비</dd>
@@ -230,7 +230,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                   <button
                     type="button"
                     onClick={() => setRows((r) => r.filter((x) => x !== id))}
-                    className="min-h-11 px-2 text-[15px] font-bold text-muted underline hover:text-accent"
+                    className="min-h-11 px-2 text-base font-bold text-muted underline hover:text-accent"
                   >
                     {i + 1}번 삭제
                   </button>
@@ -277,11 +277,11 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                 />
               </div>
               {/* 무볼트앵글을 고른 줄에만: 가로·깊이는 정해진 규격이라는 안내 */}
-              <p className="hidden border-l-4 border-navy bg-paper p-3 text-sm group-has-[option[value=boltless-angle]:checked]/row:block">
+              <p className="hidden border-l-4 border-navy bg-paper p-3 text-[15px] group-has-[option[value=boltless-angle]:checked]/row:block">
                 무볼트앵글은 가로·깊이를 100mm 단위 규격에서 고르고, 높이는 단별로 조절합니다. 적어 주신 크기에 맞는 규격으로 안내해
                 드립니다.
               </p>
-              <p className="hidden border-l-4 border-navy bg-paper p-3 text-sm group-has-[option[value=light-rack]:checked]/row:block group-has-[option[value=heavy-rack]:checked]/row:block">
+              <p className="hidden border-l-4 border-navy bg-paper p-3 text-[15px] group-has-[option[value=light-rack]:checked]/row:block group-has-[option[value=heavy-rack]:checked]/row:block">
                 경량랙·중량랙은 가로·깊이·높이를 규격에서 고릅니다. 적어 주신 크기에 맞는 규격으로 안내해 드립니다.
               </p>
               {/* 연결형을 고른 줄에만 보임 (CSS만으로) */}
@@ -289,7 +289,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                 <Field label="연결 개수" unit="개" error={errors[`bays.${i}`]} id={`bays.${i}`}>
                   <input id={`bays.${i}`} name={`bays.${i}`} inputMode="numeric" defaultValue={v(`bays.${i}`)} className={input} {...err(`bays.${i}`)} />
                 </Field>
-                <p className="text-sm text-muted sm:pb-3">연결형은 가로에 이어 붙인 전체 길이를 적어 주세요.</p>
+                <p className="text-[15px] text-muted sm:pb-3">연결형은 가로에 이어 붙인 전체 길이를 적어 주세요.</p>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {(
@@ -371,7 +371,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
                   <span aria-hidden="true" className="text-2xl leading-none">
                     +
                   </span>
-                  <span className="text-sm font-bold">사진 추가</span>
+                  <span className="text-[15px] font-bold">사진 추가</span>
                   {/* name 없음: 사진은 서버 저장소가 연결되면 따로 올린다 */}
                   <input
                     type="file"
@@ -388,7 +388,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
               </li>
             )}
           </ul>
-          {photoNote && <p className="mt-2 text-sm font-bold text-accent">{photoNote}</p>}
+          {photoNote && <p className="mt-2 text-[15px] font-bold text-accent">{photoNote}</p>}
         </div>
         <Field label="문의 내용" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
           <textarea
@@ -404,7 +404,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
       </Fieldset>
 
       <div className="grid gap-5 border-t-2 border-navy pt-8">
-        <div className="bg-paper p-5 text-[15px]">
+        <div className="bg-paper p-5 text-base">
           <p className="font-bold">개인정보 수집·이용 안내</p>
           <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
             <dt className="font-bold text-ink">수집 항목</dt>
@@ -438,7 +438,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
         {state.status === "not_connected" && (
           <div role="status" className="border-l-4 border-warn bg-[#fff7ed] p-5">
             <p className="font-bold">입력 내용은 확인됐지만, 온라인 접수는 아직 준비 중입니다</p>
-            <p className="mt-1 text-[15px] text-muted">
+            <p className="mt-1 text-base text-muted">
               문의가 전송되지 않았습니다. 번거로우시겠지만 전화로 문의해 주세요.{" "}
               {business.phone && (
                 <a href={`tel:${business.phone}`} className="font-bold whitespace-nowrap text-navy underline">
@@ -480,7 +480,7 @@ function Fieldset({ title, note, className = "", children }: { title: string; no
         />
         <span className="text-[22px] font-extrabold">{title}</span>
       </legend>
-      {note && <p className="-mt-2 text-[15px] text-muted">{note}</p>}
+      {note && <p className="-mt-2 text-base text-muted">{note}</p>}
       {children}
     </fieldset>
   );
@@ -510,7 +510,7 @@ function Field({
         {required && <span className="ml-1 text-accent">(필수)</span>}
         {unit && <span className="ml-1 font-normal text-muted">({unit})</span>}
       </label>
-      {hint && <p className="mb-1.5 text-sm text-muted">{hint}</p>}
+      {hint && <p className="mb-1.5 text-[15px] text-muted">{hint}</p>}
       {children}
       <ErrorText id={id} error={error} />
     </div>
@@ -519,7 +519,7 @@ function Field({
 
 function ErrorText({ id, error }: { id: string; error?: string }) {
   return error ? (
-    <p id={`${id}-error`} className="mt-1.5 text-sm font-bold text-accent">
+    <p id={`${id}-error`} className="mt-1.5 text-[15px] font-bold text-accent">
       {error}
     </p>
   ) : null;
@@ -559,7 +559,7 @@ function Choices({
         {legend}
         {required && <span className="ml-1 text-accent">(필수)</span>}
       </p>
-      {hint && <p className="mb-1.5 text-sm text-muted">{hint}</p>}
+      {hint && <p className="mb-1.5 text-[15px] text-muted">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <label key={o.value || "none"} className="cursor-pointer">

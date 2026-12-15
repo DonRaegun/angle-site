@@ -101,24 +101,24 @@ function Person() {
 export function PreviewNotes({ angle, setAngle, person, setPerson }: { angle: number; setAngle: (v: number) => void; person: boolean; setPerson: (next: (on: boolean) => boolean) => void }) {
   return (
     <>
-      <p className="text-center text-[14px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
+      <p className="text-center text-[15px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
       <button
         type="button"
         aria-pressed={person}
         onClick={() => setPerson((on) => !on)}
-        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[14px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
+        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[15px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
       >
         {person && <span aria-hidden="true" className="mr-1">✓</span>}
         사람 크기 비교
       </button>
       {/* 막대는 키보드로 선택했을 때만 보인다 */}
-      <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[14px] focus-within:font-bold focus-within:text-navy">
+      <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[15px] focus-within:font-bold focus-within:text-navy">
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
-      <figcaption className="text-center text-[14px] text-steel-600">
+      <figcaption className="text-center text-[15px] text-steel-600">
         단위 mm · 예시 그림이며 실물과 다를 수 있습니다
-        <span className="mt-2 block px-2 text-[15px] font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
+        <span className="mt-2 block px-2 text-base font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
       </figcaption>
     </>
   );
@@ -207,12 +207,15 @@ export function ShelfPreview({
   const label = `가로 ${width}mm, 깊이 ${depth}mm, 높이 ${height}mm, ${tiers}단${bays > 1 ? `, ${bays}개 연결` : ""} 선반 그림${person ? ", 옆에 키 170cm 사람" : ""}`;
 
   return (
-    <figure className="bg-steel-100 bg-blueprint p-3">
-      <div className="relative">
+    <figure className="bg-steel-100 bg-blueprint p-3 max-lg:contents">
+      {/* 휴대폰에서는 치수를 넣는 동안 그림만 위에 붙어 있고, 나머지 안내는 입력 아래로 간다 */}
+      <div className="relative max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint max-lg:z-10 max-lg:[@media(min-height:500px)]:sticky max-lg:top-[65px]">
         {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} board={design.board} />}
         <svg
           viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
-          className="relative block h-[22rem] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+          // 휴대폰은 그림이 작아 글자만 1.4배
+          style={{ "--label": `${view.font * 1.4}px` } as React.CSSProperties}
+          className="relative block h-[13rem] lg:h-[22rem] max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
           role="img"
           aria-label={label}
           onPointerDown={startDrag}

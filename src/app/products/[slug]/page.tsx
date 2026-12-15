@@ -38,7 +38,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       {/* 제품 탭: 다른 제품으로 바로 이동 (전체 목록은 상단 메뉴 "제품 안내") */}
       <nav aria-label="제품 선택" className="border-b border-line bg-white">
         <Container>
-          <ul className="flex justify-between overflow-x-auto text-[14px] font-bold whitespace-nowrap sm:-ml-4 sm:justify-start sm:gap-1 sm:text-base">
+          <ul className="flex justify-between overflow-x-auto text-[15px] font-bold whitespace-nowrap sm:-ml-4 sm:justify-start sm:gap-1 sm:text-base">
             {products.map((o) => (
               <li key={o.slug}>
                 <Link

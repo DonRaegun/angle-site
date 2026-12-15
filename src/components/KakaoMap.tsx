@@ -30,7 +30,7 @@ export function KakaoMap() {
           map,
           position: center,
           yAnchor: 2.3,
-          content: `<div class="rounded bg-navy px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white shadow">${business.name}</div>`,
+          content: `<div class="rounded bg-navy px-3 py-1.5 text-[15px] font-bold whitespace-nowrap text-white shadow">${business.name}</div>`,
         });
         setAt({ lat, lng });
       });
@@ -39,7 +39,7 @@ export function KakaoMap() {
 
   return (
     <>
-      <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-muted">
+      <p className="absolute inset-0 grid place-items-center px-6 text-center text-[15px] text-muted">
         {failed ? "지도·길찾기 버튼을 누르면 위치를 볼 수 있습니다." : "지도를 불러오는 중입니다. 잠시만 기다려 주세요."}
       </p>
       <div ref={box} role="region" aria-label={`${business.name} 위치 지도`} className="absolute! inset-0" />
@@ -48,7 +48,7 @@ export function KakaoMap() {
           href={`https://map.kakao.com/link/to/${encodeURIComponent(business.name)},${at.lat},${at.lng}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="absolute bottom-3 right-3 z-10 flex min-h-11 items-center rounded bg-[#fee500] px-4 text-sm font-bold text-[#191919] shadow"
+          className="absolute bottom-3 right-3 z-10 flex min-h-11 items-center rounded bg-[#fee500] px-4 text-[15px] font-bold text-[#191919] shadow"
         >
           카카오맵 길찾기
         </a>

@@ -41,12 +41,12 @@ function FilterLinks({
   // 필터를 바꾸면 1쪽부터
   const href = (value?: string) => listHref({ ...current, [name]: value });
   const chip =
-    "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border px-4 text-[15px] font-bold border-line bg-white hover:border-navy aria-[current=true]:border-navy aria-[current=true]:bg-navy aria-[current=true]:text-white";
+    "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border px-4 text-base font-bold border-line bg-white hover:border-navy aria-[current=true]:border-navy aria-[current=true]:bg-navy aria-[current=true]:text-white";
   return (
     <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[4rem_minmax(0,1fr)]">
-      <span className="text-sm font-bold text-muted">{label}</span>
+      <span className="text-[15px] font-bold text-muted">{label}</span>
       {/* 휴대폰은 한 줄로 옆으로 밀어 보기 (사진이 첫 화면에 보이게) */}
-      <div className="flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] max-sm:pr-10 max-sm:[mask-image:linear-gradient(to_right,black_80%,transparent)] sm:flex-wrap">
+      <div className="flex flex-wrap gap-2 py-1">
       <Link href={href(undefined)} aria-current={!current[name]} className={chip}>
         전체
       </Link>
@@ -102,7 +102,7 @@ async function Results({ current, page: wanted }: { current: Filter; page: numbe
         />
         <FilterLinks label="용도" name="purpose" current={current} options={purposes.filter((p) => has("purpose", p)).map((p) => ({ value: p, label: p }))} />
       </nav>
-      <p className="pt-4 text-[15px] text-muted sm:pt-8">
+      <p className="pt-4 text-base text-muted sm:pt-8">
         {list.length}건{pages > 1 && ` · ${page}/${pages}쪽`}
       </p>
       <div className="pt-4 pb-16 lg:pb-24">

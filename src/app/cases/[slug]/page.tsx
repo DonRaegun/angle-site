@@ -127,7 +127,7 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
                   <div className="overflow-hidden">
                     <Photo img={o.images[0]} label="사진 준비 중" className="transition-transform duration-300 group-hover:scale-[1.02]" />
                   </div>
-                  <p className="mt-2 line-clamp-2 text-sm font-bold group-hover:text-navy sm:text-base">{o.title}</p>
+                  <p className="mt-2 line-clamp-2 text-[15px] font-bold group-hover:text-navy sm:text-base">{o.title}</p>
                 </Link>
               </li>
             ))}
