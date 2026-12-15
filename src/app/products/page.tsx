@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container, PageTitle } from "@/components/ui";
 import { ProductCatalog } from "@/components/sections";
+import { JointCompare } from "@/components/JointCompare";
 
 export const metadata: Metadata = {
   title: "제품 안내",
@@ -17,6 +18,7 @@ export default function ProductsPage() {
       <Container className="py-9 lg:py-16">
         <ProductCatalog headingLevel="h2" />
       </Container>
+      <JointCompare />
     </>
   );
 }

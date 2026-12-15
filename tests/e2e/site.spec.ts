@@ -132,22 +132,20 @@ test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(
   await expect(page.getByRole("checkbox", { name: /세금계산서/ })).toBeVisible();
 });
 
-test("메인 배너 슬라이드: 멈춤, 점 버튼으로 전환", async ({ page }) => {
+test("조립 방식 비교는 제품 안내에 두 제품이 나란히", async ({ page }) => {
+  await page.goto("/products");
+  const compare = page.getByRole("region", { name: "조립 방식 비교" });
+  await expect(compare.getByRole("link", { name: /조립식앵글/ })).toBeVisible();
+  await expect(compare.getByRole("link", { name: /무볼트앵글/ })).toBeVisible();
+});
+
+test("첫 배너 시공사진: 점 버튼으로 전환, 멈춤", async ({ page }) => {
   await page.goto("/");
-  const carousel = page.getByRole("region", { name: "앵글 결합 방식 비교" });
-  const current = (name: string) => carousel.getByRole("button", { name: `${name} 보기` });
-  await carousel.getByRole("button", { name: "자동 전환 일시 정지" }).click();
-  await expect(carousel.getByRole("button", { name: "자동 전환 재생" })).toBeVisible();
-  await expect(current("무볼트앵글")).toHaveAttribute("aria-current", "true");
-
-  await expect(carousel.getByRole("button", { name: /제품$/ })).toHaveCount(0); // 화살표 없음
-  await current("조립식앵글").click();
-  await expect(current("조립식앵글")).toHaveAttribute("aria-current", "true");
-  await expect(carousel.getByRole("group", { name: /조립식앵글/ }).getByRole("link")).toBeVisible();
-
-  await current("무볼트앵글").click();
-  await expect(current("무볼트앵글")).toHaveAttribute("aria-current", "true");
-  await expect(carousel.getByRole("group", { name: /무볼트앵글/ }).getByRole("link")).toBeVisible();
+  const photos = page.getByRole("group", { name: "시공사진 넘기기" });
+  await photos.getByRole("button", { name: "사진 자동 전환 일시 정지" }).click();
+  await photos.getByRole("button", { name: "2번 사진 보기" }).click();
+  await expect(photos.getByRole("button", { name: "2번 사진 보기" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("img", { name: "사무실에 설치한 조립식앵글 선반" })).toBeVisible();
 });
 
 test("홈 용도별 찾기와 제품 목록", async ({ page }) => {

@@ -87,6 +87,10 @@ export function Header() {
           </ul>
         </nav>
 
+        <Link href="/about#location" className="ml-auto inline-flex min-h-11 items-center text-[15px] font-semibold text-ink lg:hidden">
+          오시는 길
+        </Link>
+
         <button
           type="button"
           className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"

@@ -37,23 +37,23 @@ export function MobileActionBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white shadow-[0_-2px_8px_rgba(15,29,48,0.08)] in-[.menu-open]:hidden lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto grid h-[var(--action-bar-h)] max-w-[1200px] grid-cols-2 gap-2 px-4 py-2 sm:px-6">
+      <div className="mx-auto grid h-[var(--action-bar-h)] max-w-[1200px] grid-cols-[2fr_3fr] gap-2 px-4 py-2 sm:px-6">
         {business.phone ? (
           <a
             href={`tel:${business.phone}`}
-            className="flex items-center justify-center rounded bg-navy font-bold text-white"
+            className="flex items-center justify-center rounded-lg bg-navy text-[17px] font-bold text-white"
           >
             전화 문의
           </a>
         ) : (
-          <span className="flex items-center justify-center rounded border border-line text-sm text-muted">
+          <span className="flex items-center justify-center rounded-lg border border-line text-sm text-muted">
             전화번호 준비 중
           </span>
         )}
         {/* 견적 문의 페이지에서는 같은 페이지로 가지 않고 양식 첫 칸으로 */}
         <Link
           href={onQuote ? "#quote-form" : "/quote"}
-          className="flex items-center justify-center rounded bg-accent font-bold text-white"
+          className="flex items-center justify-center rounded-lg bg-accent text-[17px] font-bold text-white"
         >
           {onQuote ? "양식 작성하기" : "견적 문의"}
         </Link>

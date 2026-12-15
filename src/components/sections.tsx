@@ -79,7 +79,7 @@ export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "
           <Link href={`/products/${p.slug}`} className="group block">
             <div className="overflow-hidden">
               {p.image ? (
-                <Photo img={p.image} className="transition-transform duration-300 group-hover:scale-[1.02]" />
+                <Photo img={p.image} ratio="aspect-[4/3] max-sm:aspect-[3/2]" className="transition-transform duration-300 group-hover:scale-[1.02]" />
               ) : (
                 <ProductDrawing slug={p.slug} className="transition-transform duration-300 group-hover:scale-[1.02]" />
               )}
@@ -112,134 +112,30 @@ export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "
 export function ProcessSection() {
   const steps = [
     // 사업주 확인(2026-12-01): 보통 손님이 치수를 재 오면 바로 견적, 현장에 따라 방문 확인, 직접 수령도 있음
-    { title: "문의", body: "전화나 방문으로 용도와 치수(가로·깊이·높이·단수)를 알려 주세요." },
-    { title: "견적", body: "알려 주신 치수로 바로 견적을 안내해 드립니다. 현장에 따라 방문해 확인하기도 합니다." },
-    { title: "제작", body: "앵글을 필요한 길이로 잘라 맞춤 제작합니다." },
-    { title: "수령·설치", body: "가게에서 직접 가져가시거나 출장 설치를 맡기실 수 있습니다. 설치비는 견적에 함께 안내해 드립니다." },
+    { title: "문의", body: "전화나 방문으로 용도와 치수를 알려 주세요." },
+    { title: "견적", body: "바로 견적을 안내해 드립니다." },
+    { title: "제작", body: "필요한 길이로 잘라 만듭니다." },
+    { title: "수령·설치", body: "직접 수령 또는 출장 설치. 설치비는 견적에 안내해 드립니다." },
   ];
   return (
     <section className="on-dark relative overflow-hidden bg-navy text-white">
       <div aria-hidden="true" className="bg-holes-dark absolute inset-0" />
-      <Container className="relative py-9 lg:py-[72px]">
+      <Container className="relative py-7 lg:py-[72px]">
         <Eyebrow dark>진행 순서</Eyebrow>
         <h2 className="text-[26px] font-extrabold lg:text-[34px]">치수만 알려 주시면 바로 견적</h2>
         {/* 휴대폰에서도 2×2 — 한 줄씩 쌓으면 한 화면을 넘는다 */}
-        <ol className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 lg:mt-10 lg:grid-cols-4 lg:gap-0">
+        <ol className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 lg:mt-10 lg:grid-cols-4 lg:gap-0">
           {steps.map((s, i) => (
-            <li key={s.title} className="border-t-2 border-white/30 pt-5 lg:pr-8">
-              <span className="text-[32px] leading-none font-extrabold text-white/40 tabular-nums lg:text-[40px]">
+            <li key={s.title} className="border-t-2 border-white/30 pt-3 lg:pt-5 lg:pr-8">
+              <span className="text-[22px] leading-none font-extrabold text-white/40 tabular-nums lg:text-[40px]">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <p className="mt-2 text-lg font-bold lg:mt-3 lg:text-xl">{s.title}</p>
+              <p className="mt-1 text-lg font-bold lg:mt-3 lg:text-xl">{s.title}</p>
               <p className="mt-1.5 break-keep text-[15px] text-white/90 lg:mt-2">{s.body}</p>
             </li>
           ))}
         </ol>
       </Container>
     </section>
-  );
-}
-
-/** 맞춤 제작 문의 시 필요한 치수 안내 (견적 문의·맞춤 제작 페이지 공용) */
-export function DimensionGuide({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
-  const H = headingLevel;
-  const dimensions = [
-    { title: "가로", body: "설치할 공간의 너비" },
-    { title: "깊이", body: "물품을 올리는 데 필요한 폭" },
-    { title: "높이", body: "원하는 선반 전체 높이" },
-    { title: "단수", body: "필요한 선반 개수" },
-    { title: "칸", body: "선반과 선반 사이 공간. 4단이면 3칸입니다 (단수와 다름)" },
-  ];
-  return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-      <div>
-        <H className="text-[24px] font-extrabold lg:text-[28px]">맞춤 제작 문의 시 필요한 치수</H>
-        <p className="mt-2 text-muted">단위는 mm로 재 주세요. 정확하지 않아도 대략적인 크기면 상담할 수 있습니다.</p>
-        <dl className="mt-6 border-t-2 border-navy">
-          {dimensions.map((d) => (
-            <div key={d.title} className="grid grid-cols-[5rem_1fr] border-b border-line py-4">
-              <dt className="font-bold">{d.title}</dt>
-              <dd className="text-muted">{d.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <div>
-        <ShelfDrawing caption="치수 안내용 개념도 · 실제 제작 도면이 아닙니다" className="max-w-[360px]" />
-      </div>
-    </div>
-  );
-}
-
-/** 선반 구조·치수 설명 그림 (사진이 아닌 개념도). tone: 배경 밝기 */
-export function ShelfDrawing({
-  tone = "light",
-  caption = "설명용 그림 · 실제 제품 도면이 아닙니다",
-  className = "",
-}: {
-  tone?: "light" | "dark";
-  caption?: string;
-  className?: string;
-}) {
-  const shelves = [70, 170, 270, 370];
-  const dark = tone === "dark";
-  return (
-    <figure className={`mx-auto w-full max-w-[420px] ${className}`}>
-      <svg
-        viewBox="0 0 400 460"
-        className={`w-full ${dark ? "text-steel-300" : "text-steel-600"}`}
-        fill="none"
-        stroke="currentColor"
-        aria-hidden="true"
-      >
-        {/* 뒤쪽 기둥·선반 (깊이) */}
-        <g strokeOpacity="0.35" strokeWidth="1.5">
-          <line x1="150" y1="30" x2="150" y2="370" />
-          <line x1="330" y1="30" x2="330" y2="370" />
-          {shelves.map((y) => (
-            <line key={y} x1="150" y1={y - 40} x2="330" y2={y - 40} />
-          ))}
-        </g>
-        {/* 깊이 연결선 */}
-        <g strokeOpacity="0.5" strokeWidth="1.5">
-          {shelves.map((y) => (
-            <g key={y}>
-              <line x1="90" y1={y} x2="150" y2={y - 40} />
-              <line x1="270" y1={y} x2="330" y2={y - 40} />
-            </g>
-          ))}
-        </g>
-        {/* 앞쪽 기둥·선반 */}
-        <g stroke={dark ? "#fff" : "var(--color-navy)"} strokeWidth="3">
-          <line x1="90" y1="70" x2="90" y2="410" />
-          <line x1="270" y1="70" x2="270" y2="410" />
-          {shelves.map((y) => (
-            <line key={y} x1="90" y1={y} x2="270" y2={y} />
-          ))}
-        </g>
-        {/* 치수선 */}
-        <g strokeWidth="1">
-          <line x1="90" y1="440" x2="270" y2="440" />
-          <line x1="90" y1="432" x2="90" y2="448" />
-          <line x1="270" y1="432" x2="270" y2="448" />
-          <line x1="50" y1="70" x2="50" y2="410" />
-          <line x1="42" y1="70" x2="58" y2="70" />
-          <line x1="42" y1="410" x2="58" y2="410" />
-          <line x1="280" y1="425" x2="340" y2="385" />
-        </g>
-        <g fill="currentColor" stroke="none" fontSize="15" fontWeight="700">
-          <text x="180" y="432" textAnchor="middle">
-            가로
-          </text>
-          <text x="42" y="245" textAnchor="end">
-            높이
-          </text>
-          <text x="350" y="388">
-            깊이
-          </text>
-        </g>
-      </svg>
-      <figcaption className={`mt-3 text-center text-sm ${dark ? "text-steel-300" : "text-muted"}`}>{caption}</figcaption>
-    </figure>
   );
 }

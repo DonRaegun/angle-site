@@ -14,7 +14,7 @@ export function CaseList({
 }) {
   if (items.length === 0) return <p className="border-y border-line py-12 text-center text-muted">등록된 시공사례가 없습니다.</p>;
   return (
-    <ul className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 ${dense ? "xl:grid-cols-4" : ""}`}>
+    <ul className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 ${feature && items.length === 2 ? "" : "lg:grid-cols-3"} ${dense ? "xl:grid-cols-4" : ""}`}>
       {items.map((c, i) => {
         const big = feature && i === 0 && items.length > 2;
         // 휴대폰은 두 칸씩 보여 주고, 홀수면 첫 사례를 넓게 해 빈칸을 없앤다

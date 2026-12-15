@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { business, isTBD } from "@/content/business";
+import { business, isTBD, mapUrl } from "@/content/business";
 import { navItems } from "./nav";
 
 export function Footer() {
+  const map = mapUrl();
   return (
     <footer className="on-dark bg-navy-deep text-steel-200">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-7 text-[15px] leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
@@ -21,9 +22,9 @@ export function Footer() {
           )}
         </div>
 
-        <nav aria-label="하단 메뉴">
+        <nav aria-label="하단 메뉴" className="max-lg:hidden">
           <p className="sr-only font-bold text-white lg:not-sr-only">바로가기</p>
-          {/* 휴대폰은 한 줄로 흘려 써서 높이를 줄인다 */}
+          {/* 휴대폰은 상단 메뉴가 있어 숨긴다 */}
           <ul className="flex flex-wrap gap-x-5 lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-6">
             {navItems.map((item) => (
               <li key={item.href}>
@@ -50,7 +51,19 @@ export function Footer() {
               </>
             )}
             <dt>주소</dt>
-            <dd>{business.address}</dd>
+            <dd>
+              {business.address}
+              {map && (
+                <a
+                  href={map}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex min-h-12 w-fit items-center rounded border border-white/60 px-5 text-[16px] font-bold text-white hover:bg-white/10"
+                >
+                  길찾기 <span aria-hidden="true" className="ml-1">↗</span>
+                </a>
+              )}
+            </dd>
             {/* 전화번호는 위에 크게 있으므로 여기서는 생략 */}
           </dl>
         </div>
