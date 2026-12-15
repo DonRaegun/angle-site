@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { allCases, caseBySlug } from "@/lib/siteCases";
 import { productBySlug } from "@/content/products";
 import { ButtonLink, Container, Eyebrow, Photo, SampleBadge, TextLink } from "@/components/ui";
+import { CaseGallery } from "@/components/CaseGallery";
 
 // 모든 실제 slug는 generateStaticParams로 미리 생성됨. 없는 주소만 블로킹 렌더(404 화면).
 export const instant = false;
@@ -30,7 +31,6 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
   const c = await caseBySlug((await props.params).slug);
   if (!c) notFound();
   const product = c.product ? productBySlug(c.product) : undefined;
-  const [main, ...rest] = c.images;
   // 다른 사례 3건 — 같은 제품 먼저 (사례를 보고 끝나지 않게)
   const others = (await allCases())
     .filter((o) => o.slug !== c.slug && !o.isSample)
@@ -52,25 +52,8 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
         <div className="grid gap-4">
-          {/* 사진을 누르면 원본을 열어 확대(모바일은 기본 핀치 확대) */}
-          {main ? (
-            <a href={main.src} target="_blank" rel="noopener">
-              <Photo img={main} eager ratio="aspect-[4/3]" />
-            </a>
-          ) : (
-            <Photo label="시공 사진 준비 중" />
-          )}
-          {rest.length > 0 && (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              {rest.map((img) => (
-                <li key={img.src}>
-                  <a href={img.src} target="_blank" rel="noopener">
-                    <Photo img={img} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          {/* 사진 한 장은 원본 열기, 여러 장은 전체 화면에서 옆으로 넘겨 보기 */}
+          <CaseGallery images={c.images} />
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <dl className="grid grid-cols-[5rem_1fr] gap-y-3 border-t-2 border-navy pt-5">
@@ -120,9 +103,10 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
       {others.length > 0 && (
         <section className="mt-14 border-t border-line pt-10">
           <h2 className="text-xl font-extrabold">다른 시공사례</h2>
-          <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-6">
+          {/* 휴대폰은 두 칸: 세 칸이면 제목이 잘려서 세 번째는 숨김 */}
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
             {others.map((o) => (
-              <li key={o.slug}>
+              <li key={o.slug} className="max-sm:nth-3:hidden">
                 <Link href={`/cases/${o.slug}`} className="group block">
                   <div className="overflow-hidden">
                     <Photo img={o.images[0]} label="사진 준비 중" className="transition-transform duration-300 group-hover:scale-[1.02]" />

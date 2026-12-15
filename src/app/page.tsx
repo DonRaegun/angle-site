@@ -1,7 +1,7 @@
 import { filterCases } from "@/content/cases";
 import { allCases } from "@/lib/siteCases";
 import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
-import { ProcessSection, ProductCatalog, ProductPicker } from "@/components/sections";
+import { ProcessSection, ProductPicker } from "@/components/sections";
 import { HeroBanner } from "@/components/HeroBanner";
 import { CaseList } from "@/components/CaseList";
 
@@ -19,10 +19,9 @@ export default async function Home() {
         <Container className="py-7 lg:py-20">
           <SectionHead
             eyebrow="취급 제품"
-            title="용도에 맞는 네 가지 제품"
+            title="무엇을 보관하실 건가요?"
           />
           <ProductPicker />
-          <ProductCatalog />
           <div className="mt-3 text-center sm:mt-8">
             <TextLink href="/products#joint-compare">조립 방식 비교하기</TextLink>
           </div>

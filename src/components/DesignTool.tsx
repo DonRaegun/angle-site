@@ -1,20 +1,27 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ButtonLink } from "@/components/ui";
 import { assemblyAngle, boards, hasBoard, products, specSizes } from "@/content/products";
 import { bayText, snapDesign, drawingSize, CART_KEY, groupDesigns, limitDesign, missingSizes, quoteHref, suggestedBays, tooSmall, MIN_MM, type Design } from "@/lib/design";
 import { ShelfDrawing } from "./ShelfDrawing";
 import { layouts, MAX_ITEMS } from "@/lib/quote";
-import { PreviewNotes, ShelfPreview } from "./design/ShelfPreview";
+import { isSample, PreviewNotes, ShelfPreview } from "./design/ShelfPreview";
 
-const field = "max-lg:scroll-mt-72 block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
+const field = "max-lg:scroll-mt-[21rem] block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
 const sizes = [
-  ["width", "가로 (mm)", "예: 1200"],
-  ["depth", "깊이 (mm)", "예: 450"],
-  ["height", "높이 (mm)", "예: 1800"],
-  ["tiers", "단수 (선반 개수)", "예: 4"],
+  ["width", "가로", 1200],
+  ["depth", "깊이", 450],
+  ["height", "높이", 1800],
+  ["tiers", "단수 (선반 개수)", 4],
 ] as const;
+type Unit = "mm" | "cm";
+/** 저장은 늘 mm. cm로 보여 줄 때만 10으로 나눈다 */
+const showCm = (mmValue: string) => {
+  const n = Number(mmValue.replace(/[,\s]/g, ""));
+  return mmValue && Number.isFinite(n) ? String(n / 10) : mmValue;
+};
 
 /** 이 제품에서 규격으로 고르는 치수의 목록. 연결형 가로는 전체 길이를 적으므로 제외 */
 const specFor = (d: Design, k: string) =>
@@ -52,16 +59,25 @@ function describe(d: Design) {
   return [name, d.layout === "connected" && `연결형${d.bays && !bayText(d) ? ` ${d.bays}칸` : ""}`, bayText(d), ...size.slice(d.layout === "connected" ? 1 : 0), ...color, board].filter(Boolean).join(" · ");
 }
 
-export function DesignTool() {
+/** 제품 상세에서 넘어온 ?product= 를 읽어 그 제품을 미리 골라 둔다 (견적 양식과 같은 방식) */
+export function DesignToolFromParams() {
+  const product = useSearchParams().get("product") ?? "";
+  return <DesignTool initialProduct={products.some((p) => p.slug === product) ? product : ""} />;
+}
+
+export function DesignTool({ initialProduct = "" }: { initialProduct?: string }) {
   // 치수를 지웠다 다시 넣어도 돌린 각도와 사람 비교가 유지되도록 여기에 둔다
   const [angle, setAngle] = useState(-30);
   const [person, setPerson] = useState(false);
   const [cart, saveCart] = useCart();
   // 담기를 눌렀는데 치수가 비어 있었는지 (채우면 안내가 사라진다)
   const [tried, setTried] = useState(false);
+  // cm로 적는 동안 "12."처럼 쓰다 만 글자가 사라지지 않게 칸별로 적은 그대로를 둔다
+  const [unit, setUnit] = useState<Unit>("mm");
+  const [draft, setDraft] = useState<Record<string, string>>({});
   const sizeRef = useRef<HTMLDivElement>(null);
   const [d, setD] = useState<Design>({
-    product: "", layout: "single", bays: "", width: "", depth: "",
+    product: initialProduct, layout: "single", bays: "", width: "", depth: "",
     height: "", tiers: "", angleSize: "", color: "", board: "",
   });
 
@@ -88,7 +104,20 @@ export function DesignTool() {
     const n = Number(fitted[k].replace(/[,\s]/g, ""));
     return n > 0 && tooSmall(k, n);
   });
-  const smallText = smallKey && `mm 단위입니다. ${{ width: "가로", depth: "깊이", height: "높이" }[smallKey]}는 ${MIN_MM[smallKey]} 이상 적어 주세요. (120cm는 1200)`;
+  const smallName = smallKey && { width: "가로", depth: "깊이", height: "높이" }[smallKey];
+  const smallText = smallKey && (unit === "cm"
+    ? `${smallName}는 ${MIN_MM[smallKey] / 10}cm 이상 적어 주세요.`
+    : `mm 단위입니다. ${smallName}는 ${MIN_MM[smallKey]} 이상 적어 주세요. (120cm는 1200)`);
+  // cm 칸에 적은 글자를 mm 값으로 바꿔 저장 (숫자와 소수점 한 자리만 받는다)
+  const typeCm = (k: "width" | "depth" | "height", text: string) => {
+    if (!/^\d*\.?\d?$/.test(text)) return;
+    setDraft((p) => ({ ...p, [k]: text }));
+    set(k, text === "" || text === "." ? "" : String(Math.round(Number(text) * 10)));
+  };
+  const pickUnit = (u: Unit) => {
+    setUnit(u);
+    setDraft({});
+  };
   const add = () => {
     const empty = missingSizes(fitted);
     setTried(empty.length > 0);
@@ -112,41 +141,6 @@ export function DesignTool() {
             ))}
           </select>
         </label>
-        {d.product === "assembly-angle" && (
-          <div className="grid grid-cols-2 gap-3">
-            <label className="grid gap-1 font-bold">
-              규격
-              <select value={d.angleSize} onChange={(e) => set("angleSize", e.target.value)} className={field}>
-                <option value="" disabled hidden>선택 전</option>
-                {assemblyAngle.sizes.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1 font-bold">
-              색상
-              <select value={d.color} onChange={(e) => set("color", e.target.value)} className={field}>
-                <option value="" disabled hidden>선택 전</option>
-                {assemblyAngle.colors.map((c) => (
-                  <option key={c.value} value={c.value} disabled={c.value === "zinc" && d.angleSize !== "" && !zincOk(d.angleSize)}>
-                    {c.value === "zinc" ? "아연 (620)" : c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-        {hasBoard(d.product) && (
-          <label className="grid gap-1 font-bold">
-            선반판
-            <select value={d.board} onChange={(e) => set("board", e.target.value)} className={field}>
-              <option value="" disabled hidden>선택 전</option>
-              {boards.map((b) => (
-                <option key={b.value} value={b.value}>{b.label}</option>
-              ))}
-            </select>
-          </label>
-        )}
         <fieldset>
           <legend className="mb-1 font-bold">구성</legend>
           <div className="flex gap-5">
@@ -164,10 +158,24 @@ export function DesignTool() {
             <input inputMode="numeric" placeholder="2" value={d.bays} onChange={(e) => set("bays", e.target.value)} className={field} />
           </label>
         )}
+        <div role="group" aria-label="치수 단위" className="flex items-center gap-2">
+          <span className="font-bold">단위</span>
+          {(["mm", "cm"] as const).map((u) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={unit === u}
+              onClick={() => pickUnit(u)}
+              className="min-h-11 min-w-14 rounded-[2px] border border-navy bg-white px-3 text-[15px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
+            >
+              {u}
+            </button>
+          ))}
+        </div>
         <div ref={sizeRef} className="grid grid-cols-2 gap-3">
-          {sizes.map(([k, label, hint]) => (
+          {sizes.map(([k, label, example]) => (
             <label key={k} className="grid content-start gap-1 text-base font-bold">
-              {k === "width" && d.layout === "connected" ? "전체 가로 (mm)" : label}
+              {k === "tiers" ? label : `${k === "width" && d.layout === "connected" ? "전체 가로" : label} (${unit})`}
               {specFor(d, k) ? (
                 <select
                   data-size={k}
@@ -179,16 +187,69 @@ export function DesignTool() {
                 >
                   <option value="" disabled hidden>규격 선택</option>
                   {specFor(d, k)!.map((s) => (
-                    <option key={s} value={s}>{s}</option>
+                    <option key={s} value={s}>{unit === "cm" ? s / 10 : s}</option>
                   ))}
                 </select>
+              ) : k === "tiers" || unit === "mm" ? (
+                <input data-size={k} aria-describedby={k === "tiers" ? "tiers-hint" : undefined} aria-required="true" aria-invalid={missing.includes(k)} inputMode="numeric" placeholder={`예: ${example}`} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
               ) : (
-                <input data-size={k} aria-describedby={k === "tiers" ? "tiers-hint" : undefined} aria-required="true" aria-invalid={missing.includes(k)} inputMode="numeric" placeholder={hint} value={d[k]} onChange={(e) => set(k, e.target.value)} className={field} />
+                <input
+                  data-size={k}
+                  aria-required="true"
+                  aria-invalid={missing.includes(k)}
+                  inputMode="decimal"
+                  placeholder={`예: ${example / 10}`}
+                  value={draft[k] ?? showCm(d[k])}
+                  onChange={(e) => typeCm(k, e.target.value)}
+                  onBlur={() => setDraft((p) => Object.fromEntries(Object.entries(p).filter(([key]) => key !== k)))}
+                  className={field}
+                />
               )}
               {k === "tiers" && <span id="tiers-hint" className="text-[15px] font-normal text-muted">4단이면 선반 4개입니다.</span>}
             </label>
           ))}
         </div>
+        {/* 규격·색상·선반판은 안 골라도 그림이 나오므로 치수 아래에 둔다 (필수 칸이 먼저 보이게) */}
+        {(d.product === "assembly-angle" || hasBoard(d.product)) && (
+          <fieldset className="grid gap-3">
+            <legend className="mb-1 font-bold">선택 사항 <span className="font-normal text-muted">(안 골라도 됩니다)</span></legend>
+            {d.product === "assembly-angle" && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid gap-1 font-bold">
+                  규격
+                  <select value={d.angleSize} onChange={(e) => set("angleSize", e.target.value)} className={field}>
+                    <option value="">상담 후 결정</option>
+                    {assemblyAngle.sizes.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 font-bold">
+                  색상
+                  <select value={d.color} onChange={(e) => set("color", e.target.value)} className={field}>
+                    <option value="">상담 후 결정</option>
+                    {assemblyAngle.colors.map((c) => (
+                      <option key={c.value} value={c.value} disabled={c.value === "zinc" && d.angleSize !== "" && !zincOk(d.angleSize)}>
+                        {c.value === "zinc" ? "아연 (620)" : c.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+            {hasBoard(d.product) && (
+              <label className="grid gap-1 font-bold">
+                선반판
+                <select value={d.board} onChange={(e) => set("board", e.target.value)} className={field}>
+                  <option value="">상담 후 결정</option>
+                  {boards.map((b) => (
+                    <option key={b.value} value={b.value}>{b.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </fieldset>
+        )}
         {/* 칸 크기와 맞춤 안내는 여기 한 곳에만 */}
         <div aria-live="polite" className="grid gap-1 border-l-4 border-navy bg-paper px-4 py-3 empty:hidden">
           {spans && (
@@ -229,8 +290,9 @@ export function DesignTool() {
           // 그림이 나온 뒤와 높이가 같도록, 안내·버튼 자리를 보이지 않게 잡아 둔다
           <div className="relative bg-steel-100 bg-blueprint p-3 max-lg:contents">
             {/* 치수 위치를 알려 주는 그림은 상자 전체의 한가운데. 아래 자리잡기는 높이만 맡는다 */}
-            <div className="relative lg:contents max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint max-lg:z-10 max-lg:[@media(min-height:500px)]:sticky max-lg:top-[65px]">
-              <div className="h-[13rem] lg:h-[22rem]" />
+            {/* 그림이 나오기 전에는 고정하지 않는다 (빈 안내가 화면 위를 차지하고 입력칸을 가림) */}
+            <div className="relative lg:contents max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint">
+              <div className="h-[16.75rem] lg:h-[22rem]" />
               <div className="absolute inset-0 flex items-center justify-center gap-3 px-3 text-center lg:flex-col lg:gap-4 lg:px-6">
                 <ShelfDrawing className="max-w-[15rem] max-lg:w-[9.5rem] max-lg:shrink-0 max-lg:[&_text]:text-[30px]" />
                 <p className="break-keep font-bold text-steel-600 max-lg:text-[15px]">
@@ -239,7 +301,7 @@ export function DesignTool() {
               </div>
             </div>
             <div className="invisible max-lg:hidden" aria-hidden="true" inert>
-              <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
+              <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} sample={isSample(d)} />
             </div>
           </div>
         ) : (

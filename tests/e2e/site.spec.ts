@@ -155,7 +155,7 @@ test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", a
 
 test("홈에서 올릴 물건으로 제품 고르기, 제품 목록", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "용도에 맞는 네 가지 제품" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "무엇을 보관하실 건가요?" })).toBeVisible();
   await page.getByRole("link", { name: /옷·수납박스·생활용품/ }).click();
   await expect(page).toHaveURL(/\/products\/boltless-angle/);
   await page.goto("/products");

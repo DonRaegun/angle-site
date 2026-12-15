@@ -82,7 +82,7 @@ export function HeroBanner() {
         </div>
       </div>
 
-      <div className="relative -mt-2.5 px-5 pb-7 lg:pointer-events-none lg:mt-0 lg:py-7 lg:flex lg:h-full lg:items-center lg:px-10 xl:px-20">
+      <div className="relative -mt-2.5 px-4 pb-7 sm:px-6 lg:pointer-events-none lg:mx-auto lg:mt-0 lg:flex lg:h-full lg:max-w-[1200px] lg:items-center lg:px-6 lg:py-7">
         <div className="lg:pointer-events-auto lg:max-w-[540px] lg:[text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
           <p className="text-[15px] font-semibold lg:text-[16px]">대전 대덕구 · 1995년부터</p>
           <h1 className="mt-3.5 break-keep text-[36px] leading-[1.15] font-extrabold tracking-[-0.03em] lg:text-[60px]">
@@ -90,12 +90,13 @@ export function HeroBanner() {
             <br />
             철제 앵글·랙
           </h1>
-          <p className="mt-5 break-keep text-[16px] leading-[1.6] font-medium text-[#f3f5f7] lg:text-[19px]">
+          <p className="mt-5 break-keep text-[18px] leading-[1.6] font-medium text-[#f3f5f7] lg:text-[22px]">
             가정·매장·창고
             <br />
-            맞춤 제작과 출장 설치
+            <b className="font-extrabold">맞춤 제작과 출장 설치</b>
           </p>
-          <div className="mt-7 flex flex-wrap gap-2.5 lg:max-w-[370px]">
+          {/* 휴대폰은 하단 고정 바에 전화·견적이 있어 여기서는 숨김 */}
+          <div className="mt-7 flex flex-wrap gap-2.5 max-lg:hidden lg:max-w-[370px]">
             <Link href="/quote" className={`${button} bg-accent hover:bg-accent-dark`}>
               견적 문의하기
             </Link>
@@ -104,10 +105,11 @@ export function HeroBanner() {
                 전화 상담
               </a>
             )}
-            <Link href="/design" className="inline-flex min-h-[52px] items-center justify-center rounded-lg border-[1.5px] border-white/60 px-5 font-bold hover:bg-white/10 max-lg:w-full max-lg:bg-navy lg:w-full">
-              치수 넣고 3D로 미리 보기 →
-            </Link>
           </div>
+          {/* 3D는 선택 경로라 버튼이 아니라 글자 링크 (견적은 치수 없이도 접수됨) */}
+          <Link href="/design" className="mt-7 inline-flex min-h-11 items-center text-[17px] font-bold underline underline-offset-4 hover:text-white/80 max-lg:w-full max-lg:justify-center lg:mt-2 lg:text-[18px]">
+            치수 넣고 3D로 미리 보기 →
+          </Link>
           <p className="mt-3.5 break-keep text-base text-[#f3f5f7] max-lg:text-center"><span className="max-lg:block">치수를 몰라도 괜찮습니다.</span> <span className="max-lg:block">치수 상담도 해 드립니다.</span></p>
         </div>
       </div>

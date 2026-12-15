@@ -10,7 +10,7 @@ export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
     <dl className="@container border-t-2 border-navy">
       {showPhone && (
         <div className={row}>
-          <dt className="font-bold">전화</dt>
+          <dt className="font-bold @md:flex @md:min-h-11 @md:items-center">전화</dt>
           <dd>
             {business.phone ? (
               <a href={`tel:${business.phone}`} className="inline-flex min-h-11 items-center font-extrabold tabular-nums text-navy underline-offset-4 hover:underline">
@@ -24,7 +24,7 @@ export function ContactInfo({ showPhone = true }: { showPhone?: boolean }) {
       )}
       {business.email && (
         <div className={row}>
-          <dt className="font-bold">이메일</dt>
+          <dt className="font-bold @md:flex @md:min-h-11 @md:items-center">이메일</dt>
           <dd>
             <a href={`mailto:${business.email}`} className="inline-flex min-h-11 items-center break-all text-navy underline-offset-4 hover:underline">
               {business.email}

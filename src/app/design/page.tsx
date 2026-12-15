@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Container } from "@/components/ui";
-import { DesignTool } from "@/components/DesignTool";
+import { DesignTool, DesignToolFromParams } from "@/components/DesignTool";
 
 export const metadata: Metadata = {
   title: "3D 치수 보기",
@@ -16,7 +17,10 @@ export default function DesignPage() {
       <Container className="pt-6 pb-12 lg:pt-10 lg:pb-16">
         <h1 className="text-[26px] font-extrabold lg:text-[32px]">치수를 넣어 3D로 미리 보기</h1>
         <p className="mt-1 mb-6 text-muted">설치할 공간의 치수를 넣으면 선반 모양을 그려 드립니다. 그대로 견적을 문의할 수 있습니다.</p>
-        <DesignTool />
+        {/* 주소의 ?product= 를 읽는 부분만 클라이언트에서 — 미리 그려 둔 화면은 제품을 안 고른 상태 */}
+        <Suspense fallback={<DesignTool />}>
+          <DesignToolFromParams />
+        </Suspense>
       </Container>
     </>
   );

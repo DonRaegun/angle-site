@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { splitBays, drawingSize, PITCH, project, type Design } from "@/lib/design";
+import { hasBoard } from "@/content/products";
 import { type Dimensions, boardPaint, shelfLevels, boltlessScene, rackScene, assemblyScene, type PreviewBox, drawAssembly } from "./scene";
 
 function AssemblyCanvas({
@@ -97,28 +98,40 @@ function Person() {
   );
 }
 
+/** 손님이 안 고른 색상·규격·선반판은 그림이 기본 모양으로 그린다 */
+export const isSample = (d: Design) =>
+  (d.product === "assembly-angle" && (!d.color || !d.angleSize)) || (hasBoard(d.product) && !d.board);
+
+function PersonButton({ person, setPerson, className }: { person: boolean; setPerson: (next: (on: boolean) => boolean) => void; className: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={person}
+      onClick={() => setPerson((on) => !on)}
+      className={`flex min-h-11 items-center rounded-[2px] border border-navy bg-white text-[15px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white ${className}`}
+    >
+      {person && <span aria-hidden="true" className="mr-1">✓</span>}
+      사람 크기 비교
+    </button>
+  );
+}
+
 /** 그림 아래의 돌려 보기 안내·사람 비교 버튼·주의 문구 */
-export function PreviewNotes({ angle, setAngle, person, setPerson }: { angle: number; setAngle: (v: number) => void; person: boolean; setPerson: (next: (on: boolean) => boolean) => void }) {
+export function PreviewNotes({ angle, setAngle, person, setPerson, sample = false }: { angle: number; setAngle: (v: number) => void; person: boolean; setPerson: (next: (on: boolean) => boolean) => void; sample?: boolean }) {
   return (
     <>
-      <p className="text-center text-[15px] font-bold text-navy">그림을 좌우로 끌어 돌려 보세요</p>
-      <button
-        type="button"
-        aria-pressed={person}
-        onClick={() => setPerson((on) => !on)}
-        className="mx-auto mt-2 flex min-h-11 items-center rounded-[2px] border border-navy bg-white px-4 text-[15px] font-bold text-navy aria-pressed:bg-navy aria-pressed:text-white"
-      >
-        {person && <span aria-hidden="true" className="mr-1">✓</span>}
-        사람 크기 비교
-      </button>
+      {/* 휴대폰은 같은 안내·버튼이 그림 바로 아래(고정 영역)에 있다 */}
+      <p className="text-center text-[15px] font-bold text-navy max-lg:hidden">그림을 좌우로 끌어 돌려 보세요</p>
+      <PersonButton person={person} setPerson={setPerson} className="mx-auto mt-2 px-4 max-lg:hidden" />
       {/* 막대는 키보드로 선택했을 때만 보인다 */}
       <label className="sr-only focus-within:not-sr-only focus-within:flex focus-within:items-center focus-within:gap-3 focus-within:text-[15px] focus-within:font-bold focus-within:text-navy">
         돌려 보기
         <input type="range" min={-180} max={180} value={Math.round(angle)} onChange={(e) => setAngle(Number(e.target.value))} className="min-h-11 flex-1 accent-navy" />
       </label>
       <figcaption className="text-center text-[15px] text-steel-600">
-        단위 mm · 예시 그림이며 실물과 다를 수 있습니다
-        <span className="mt-2 block px-2 text-base font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 설치에 필요한 여유는 상담하면서 맞춰 드립니다.</span>
+        그림의 숫자는 mm · 예시 그림이며 실물과 다를 수 있습니다
+        {sample && <span className="block">고르지 않은 색상·규격·선반판은 예시로 그렸습니다.</span>}
+        <span className="mt-2 block px-2 text-base font-bold break-keep text-ink">설치할 곳의 치수를 그대로 알려 주세요. 입력한 공간 기준이며, 실제 제작 치수는 상담 후 확정합니다.</span>
       </figcaption>
     </>
   );
@@ -142,6 +155,7 @@ export function ShelfPreview({
   const { width, depth, height, tiers, bays } = size;
   const solid = ["assembly-angle", "boltless-angle", "light-rack", "heavy-rack"].includes(design.product); // 입체 그림이 있는 제품
   const yaw = (angle * Math.PI) / 180;
+  const sample = isSample(design);
   const at: ProjectAt = (x, y, z) => project(x - width / 2, y - height / 2, z - depth / 2, yaw);
   const view = useMemo(() => {
     const radius = Math.hypot(width, depth) / 2;
@@ -210,12 +224,14 @@ export function ShelfPreview({
     <figure className="bg-steel-100 bg-blueprint p-3 max-lg:contents">
       {/* 휴대폰에서는 치수를 넣는 동안 그림만 위에 붙어 있고, 나머지 안내는 입력 아래로 간다 */}
       <div className="relative max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint max-lg:z-10 max-lg:[@media(min-height:500px)]:sticky max-lg:top-[65px]">
+        {/* 캔버스는 그림(svg)과 같은 크기여야 사람·치수 글자가 맞는다. 아래 안내 줄은 이 칸 밖 */}
+        <div className="relative">
         {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} board={design.board} />}
         <svg
           viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
           // 휴대폰은 그림이 작아 글자만 1.4배
           style={{ "--label": `${view.font * 1.4}px` } as React.CSSProperties}
-          className="relative block h-[13rem] lg:h-[22rem] max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+          className="relative block h-[14rem] lg:h-[22rem] max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
           role="img"
           aria-label={label}
           onPointerDown={startDrag}
@@ -241,8 +257,14 @@ export function ShelfPreview({
             ))}
           </g>
         </svg>
+        </div>
+        {/* 휴대폰: 돌려 보기 안내와 사람 비교를 그림과 함께 고정. 높이 h-11은 DesignTool의 빈 자리(16.75rem)와 맞춘 값 */}
+        <div className="flex h-11 items-center justify-between gap-2 px-2 lg:hidden">
+          <p className="min-w-0 text-[14px] leading-tight font-bold break-keep text-navy">좌우로 끌어 돌려 보세요</p>
+          <PersonButton person={person} setPerson={setPerson} className="shrink-0 px-3" />
+        </div>
       </div>
-      <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} />
+      <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} sample={sample} />
     </figure>
   );
 }

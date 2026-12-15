@@ -62,7 +62,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             <h2 className="text-[22px] font-extrabold lg:text-[26px]">원하는 크기를 먼저 그려 보세요</h2>
             <p className="mt-2 text-steel-300">치수를 넣으면 선반 모양을 돌려 보고 그대로 견적을 문의할 수 있습니다.</p>
           </div>
-          <ButtonLink href="/design" variant="accent" className="px-8">
+          <ButtonLink href={`/design?product=${p.slug}`} variant="accent" className="px-8">
             치수 넣어 보기
           </ButtonLink>
         </Container>
