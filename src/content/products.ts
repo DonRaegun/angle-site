@@ -57,7 +57,7 @@ export const products: Product[] = [
     name: "조립식앵글",
     summary: "구멍이 뚫린 앵글을 볼트·너트로 체결하는 방식. 원하는 길이로 절단해 맞춤 제작합니다.",
     features: ["볼트·너트 체결 구조", "원하는 길이로 절단 가공", "620은 청회색·백색·아연, 420은 청회색·백색"],
-    image: { src: "/cases/office-assembly-angle-620.webp", alt: "실내에 두 줄로 설치한 청회색 조립식앵글 합판 선반 (실제 시공 사진)" },
+    image: { src: "/cases/office-assembly-angle-620-room.webp", alt: "벽면을 따라 청회색 조립식앵글 선반을 둘러 설치한 실내 (실제 시공 사진)" },
     sections: [
       { title: "제품 특징", body: TBD },
       { title: "자재 두께", body: TBD },

@@ -1,6 +1,4 @@
 import { filterCases } from "@/content/cases";
-import { heroPhotos } from "@/content/hero";
-import { products } from "@/content/products";
 import { allCases } from "@/lib/siteCases";
 import { ButtonLink, Container, SectionHead, TextLink } from "@/components/ui";
 import { ProcessSection, ProductCatalog } from "@/components/sections";
@@ -8,8 +6,6 @@ import { HeroBanner } from "@/components/HeroBanner";
 import { CaseList } from "@/components/CaseList";
 
 const HOME_CASES = 2;
-// 배너·제품 칸에 이미 나온 사진의 사례는 홈에서 건너뛴다
-const shownOnHome = new Set([...heroPhotos, ...products.map((p) => p.image)].map((i) => i?.src));
 
 export default async function Home() {
   // 실제 시공사례가 생기기 전까지는 예시 사례 대신 활용 공간을 보여 준다 (실제 사례로 오인 방지)
@@ -40,7 +36,7 @@ export default async function Home() {
               title="최근 시공 현장"
             />
             {/* 첫 화면은 2건만 — 나머지는 시공사례 페이지로 유도 */}
-            <CaseList items={realCases.filter((c) => !shownOnHome.has(c.images[0]?.src)).slice(0, HOME_CASES)} feature />
+            <CaseList items={realCases.slice(0, HOME_CASES)} feature />
             <div className="mt-6 flex justify-center sm:mt-10">
               <ButtonLink href="/cases" variant="secondary" className="w-full sm:w-auto sm:min-w-72">
                 시공사례 더보기
