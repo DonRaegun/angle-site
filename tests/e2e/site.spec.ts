@@ -285,3 +285,14 @@ test("가로로 돌린 휴대폰 화면에서도 넘침 없음", async ({ page, 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
   }
 });
+
+test("3D: 너무 작은 치수에는 조정 안내 없이 최소값 안내만", async ({ page }) => {
+  await page.goto("/design?product=assembly-angle");
+  await expect(page.locator("main select").first()).toHaveValue("assembly-angle");
+  const width = page.getByRole("textbox", { name: /^가로/ });
+  await width.fill("120");
+  await expect(page.getByText("가로는 200 이상 적어 주세요").first()).toBeVisible();
+  await expect(page.getByText("조정했습니다")).toHaveCount(0);
+  await width.fill("1230");
+  await expect(page.getByText("조정했습니다")).toBeVisible();
+});

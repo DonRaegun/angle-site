@@ -258,7 +258,7 @@ export function DesignTool({ initialProduct = "" }: { initialProduct?: string })
               <p>{spans.split(" = ")[0]}</p>
             </>
           )}
-          {snapped && (
+          {snapped && !smallKey && (
             <p>
               {d.product === "assembly-angle"
                 ? `50mm 단위에 맞춰 가로 ${fitted.width || "-"}mm · 깊이 ${fitted.depth || "-"}mm로 조정했습니다.`
