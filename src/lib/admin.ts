@@ -63,7 +63,7 @@ async function rows(query: string): Promise<Row[]> {
 const isRequestNo = (no: string) => /^\d{8}-\d{3,}$/.test(no);
 
 // shortcut: 최근 1000건만 세고 보여 준다(Supabase 기본 최대치), 넘으면 서버에서 상태별로 세고 쪽을 나눈다
-export const listQuotes = () => rows("select=request_no,created_at,status,name,company,inquiry_type&order=created_at.desc&limit=1000");
+export const listQuotes = () => rows("select=request_no,created_at,status,name,company,phone,region,message,inquiry_type&order=created_at.desc&limit=1000");
 
 /** 내려받기용: 전체를 1000건씩 나눠 읽는다 (Supabase 한 번 최대치) */
 export async function allQuotes() {

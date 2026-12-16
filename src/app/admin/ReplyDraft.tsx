@@ -56,11 +56,15 @@ export function ReplyDraft({ no, status, name, phone, email }: { no: string; sta
           <input inputMode="numeric" value={install} onChange={(e) => setInstall(e.target.value)} className={field} />
         </label>
       </div>
-      <p aria-label="보낼 내용" className="border border-line bg-paper p-4 break-words whitespace-pre-wrap">{text}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => { setUsed(true); void copy(text, "견적 내용을"); }} className="min-h-12 rounded bg-accent px-4 font-bold text-white">견적 내용 복사</button>
-        <button type="button" onClick={() => copy(formatPhone(phone), "받는 번호를")} className={button}>번호 {formatPhone(phone)} 복사</button>
-        <a href={`sms:${phone}?body=${encodeURIComponent(text)}`} onClick={() => setUsed(true)} className={button}>휴대폰 문자 앱 열기</a>
+      <div className="rounded-xl border border-line bg-paper p-4">
+        <h3 className="font-bold">손님이 받는 문자</h3>
+        <p aria-label="보낼 내용" className="mt-1 break-words whitespace-pre-wrap">{text}</p>
+      </div>
+      <a href={`sms:${phone}?body=${encodeURIComponent(text)}`} onClick={() => setUsed(true)} className="inline-flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-white">문자로 견적 보내기</a>
+      <p className="-mt-1 text-center text-sm text-muted">문자 앱이 열립니다. 확인하고 전송을 눌러 주세요.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => { setUsed(true); void copy(text, "견적 내용을"); }} className={button}>내용 복사</button>
+        <button type="button" onClick={() => copy(formatPhone(phone), "받는 번호를")} className={button}>번호 복사</button>
         {email && (
           <a href={`mailto:${email}?subject=${encodeURIComponent(`[${business.name}] 견적 안내`)}&body=${encodeURIComponent(text)}`} onClick={() => setUsed(true)} className={button}>
             메일 앱 열기

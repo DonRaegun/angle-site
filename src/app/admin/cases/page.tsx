@@ -7,9 +7,7 @@ import { isAdmin } from "@/lib/admin";
 import { listCases } from "@/lib/adminCases";
 import { imageSrc } from "@/lib/siteCases";
 import { Skeleton } from "../Skeleton";
-import { btnGhost, btnPrimary, card, field } from "../ui";
-import { deleteCase } from "./actions";
-import { DeleteButton } from "./DeleteButton";
+import { btnGhost, btnPrimary, field } from "../ui";
 
 export const metadata: Metadata = { title: "시공사례 관리", robots: { index: false, follow: false } };
 
@@ -26,8 +24,8 @@ export default function AdminCasesPage(props: PageProps<"/admin/cases">) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-[24px] font-extrabold">시공사례</h1>
-        <Link href="/admin/cases/new" className={`${btnPrimary} min-h-12 w-full sm:w-auto`}>＋ 새 사례 올리기</Link>
+        <h1 className="text-[24px] font-extrabold">시공사진</h1>
+        <Link href="/admin/cases/new" className={`${btnPrimary} min-h-12 w-full sm:w-auto`}>＋ 새 시공사진 올리기</Link>
       </div>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
@@ -54,26 +52,18 @@ async function Content({ searchParams }: Pick<PageProps<"/admin/cases">, "search
         {q ? `“${q}” 검색 결과 ${found.length}건` : `사이트에 나오는 사례 ${all.length}건`}
         {q && <Link href="/admin/cases" className="ml-3 font-bold text-navy underline">검색 지우기</Link>}
       </p>
-      {all.length === 0 && <p className="mt-3 text-muted">관리 목록이 비어 있어요. 기존 사례를 옮기는 SQL을 아직 실행하지 않았다면 먼저 실행해 주세요.</p>}
+      {all.length === 0 && <p className="mt-3 text-muted">아직 올린 사례가 없습니다.</p>}
       {all.length > 0 && found.length === 0 && <p className="mt-3 font-bold">찾는 사례가 없어요. 다른 말로 찾아 보세요.</p>}
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-3 grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
         {items.map((c) => (
-          <li key={c.slug} className={`${card} grid content-between gap-3`}>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {c.images[0] && <img src={imageSrc(c.images[0])} alt="" className="size-20 shrink-0 rounded-lg object-cover" />}
-              <div className="min-w-0 flex-1">
-                <Link href={`/cases/${c.slug}`} className="line-clamp-2 font-bold underline">{c.title}</Link>
-                <span className="text-[15px] text-muted">{c.purpose} · 사진 {c.images.length}장</span>
-              </div>
+          <li key={c.slug} className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {c.images[0] && <img src={imageSrc(c.images[0])} alt="" className="size-[92px] shrink-0 rounded-lg object-cover" />}
+            <div className="min-w-0 flex-1">
+              <Link href={`/cases/${c.slug}`} className="line-clamp-2 break-words font-bold underline">{c.title}</Link>
+              <span className="text-[15px] text-muted">{c.purpose} · 사진 {c.images.length}장</span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <Link href={`/admin/cases/${c.slug}`} className={`${btnGhost} min-h-12 flex-1`}>수정</Link>
-              <form action={deleteCase}>
-                <input type="hidden" name="slug" value={c.slug} />
-                <DeleteButton />
-              </form>
-            </div>
+            <Link href={`/admin/cases/${c.slug}`} className={`${btnGhost} min-h-12 shrink-0 px-4 text-base`}>수정</Link>
           </li>
         ))}
       </ul>

@@ -7,6 +7,7 @@ import { canDelete } from "@/lib/adminStatus";
 import { buildQuoteEmail, itemLine } from "@/lib/quoteEmail";
 import { formatPhone } from "@/lib/quote";
 import { removeQuote } from "../actions";
+import { Inbox, inboxParams, inboxQuery } from "../Inbox";
 import { MarkRead } from "../MarkRead";
 import { Opening } from "../Opening";
 import { Skeleton } from "../Skeleton";
@@ -18,15 +19,32 @@ import { SubmitButton } from "../SubmitButton";
 export const metadata: Metadata = { title: "문의 내용", robots: { index: false, follow: false } };
 export const instant = false;
 
-export default function QuoteDetailPage({ params }: PageProps<"/admin/[no]">) {
+export default function QuoteDetailPage({ params, searchParams }: PageProps<"/admin/[no]">) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
-      <Link href="/admin" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 문의 목록<Opening /></Link>
-      <Suspense fallback={<Skeleton />}>
-        <Detail params={params} />
-      </Suspense>
+    <div className="px-4 py-4 sm:px-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:py-5">
+      <div className="hidden min-w-0 lg:block">
+        <Suspense fallback={<Skeleton />}>
+          <List params={params} searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <div className="min-w-0">
+        <Suspense fallback={<span className="inline-block min-h-11 lg:hidden" />}>
+          <Back searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={<Skeleton />}>
+          <Detail params={params} />
+        </Suspense>
+      </div>
     </div>
   );
+}
+
+async function List({ params, searchParams }: PageProps<"/admin/[no]">) {
+  return <Inbox params={inboxParams(await searchParams)} selected={(await params).no} />;
+}
+
+async function Back({ searchParams }: Pick<PageProps<"/admin/[no]">, "searchParams">) {
+  return <Link href={`/admin${inboxQuery(inboxParams(await searchParams))}`} className="inline-flex min-h-11 items-center font-bold text-navy underline lg:hidden">← 문의 목록<Opening /></Link>;
 }
 
 async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
@@ -61,9 +79,27 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
         {buttons}
       </div>
 
-      {/* PC(1024px 이상): 왼쪽은 읽는 곳, 오른쪽은 답하는 곳 */}
-      <div className="lg:grid lg:grid-cols-[42fr_58fr] lg:items-start lg:gap-6">
+      {/* 넓은 PC: 왼쪽은 읽는 곳, 오른쪽은 답하는 곳 */}
+      <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-4">
       <div className="min-w-0">
+      {(q.message || photos.length > 0) && (
+        <section className={card}>
+          <h2 className={heading}>남긴 말씀</h2>
+          {q.message && <p className="mt-2 whitespace-pre-wrap text-lg">{q.message}</p>}
+          {photos.length > 0 && (
+            <ul className="mt-3 grid grid-cols-3 gap-2">
+              {photos.map((url, i) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- 10분짜리 비공개 주소 */}
+                    <img src={url} alt={`첨부 사진 ${i + 1}`} className="aspect-square w-full rounded-lg border border-line object-cover" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       {q.items.length > 0 && (
         <section className={card}>
           <h2 className={heading}>요청 제품</h2>
@@ -74,12 +110,6 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
           </ol>
         </section>
       )}
-      {q.message && (
-        <section className={card}>
-          <h2 className={heading}>남긴 말씀</h2>
-          <p className="mt-2 whitespace-pre-wrap">{q.message}</p>
-        </section>
-      )}
       <section className={card}>
         <h2 className={heading}>고객·설치 정보</h2>
         <ul className="mt-2 grid gap-1">
@@ -88,28 +118,13 @@ async function Detail({ params }: Pick<PageProps<"/admin/[no]">, "params">) {
           ))}
         </ul>
       </section>
-
-      {photos.length > 0 && (
-        <ul className="mt-4 grid grid-cols-3 gap-2">
-          {photos.map((url, i) => (
-            <li key={url}>
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element -- 10분짜리 비공개 주소 */}
-                <img src={url} alt={`첨부 사진 ${i + 1}`} className="aspect-square w-full border border-line object-cover" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-
+      <section className={card}>
+        <h2 className={heading}>지금 어디까지 했나요?</h2>
+        <StatusButtons no={row.request_no} status={row.status} />
+      </section>
       </div>
       <div className="min-w-0">
       <ReplyDraft key={row.request_no} no={row.request_no} status={row.status} name={row.name} phone={row.phone} email={row.email} />
-
-      <section className={card}>
-        <h2 className={heading}>처리 상태</h2>
-        <StatusButtons no={row.request_no} status={row.status} />
-      </section>
       {(row.status === "done" || row.status === "canceled") &&
         (canDelete(row.status, row.created_at) ? (
           // 두 번 눌러야 지워진다

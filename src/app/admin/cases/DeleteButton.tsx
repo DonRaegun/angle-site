@@ -6,7 +6,7 @@ import { linkDanger } from "../ui";
 export function DeleteButton() {
   return (
     <button className={linkDanger} onClick={(e) => { if (!confirm("이 사례를 사이트에서 지울까요? 되돌릴 수 없어요.")) e.preventDefault(); }}>
-      삭제
+      이 시공사례 삭제
     </button>
   );
 }

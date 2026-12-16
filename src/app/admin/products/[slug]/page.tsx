@@ -36,7 +36,7 @@ async function Content({ params }: Pick<PageProps<"/admin/products/[slug]">, "pa
   const changed = await getProductText(slug);
   const t = changed ?? { summary: p.summary, features: p.features, sections: p.sections };
   // 비어 있는 항목은 입력칸도 비워 둔다
-  const sections = t.sections.map((s) => ({ title: s.title, body: s.body === TBD ? "" : s.body }));
+  const sections = t.sections.map((s) => ({ title: s.title, body: s.body.split(/(?<=\.)\s+/).filter((x) => !x.includes(TBD)).join(" "), raw: s.body === TBD ? "" : s.body }));
   return (
     <div className="mt-2 grid gap-4">
       <p className="text-[19px] font-bold text-navy">{p.name}</p>

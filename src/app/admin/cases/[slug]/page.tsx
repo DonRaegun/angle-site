@@ -5,6 +5,8 @@ import { isAdmin } from "@/lib/admin";
 import { getCase } from "@/lib/adminCases";
 import { imageKey, imageSrc } from "@/lib/siteCases";
 import { Skeleton } from "../../Skeleton";
+import { deleteCase } from "../actions";
+import { DeleteButton } from "../DeleteButton";
 import { EditForm } from "./EditForm";
 
 export const metadata: Metadata = { title: "시공사례 수정", robots: { index: false, follow: false } };
@@ -31,6 +33,11 @@ async function Content({ params }: Pick<PageProps<"/admin/cases/[slug]">, "param
   return (
     <div className="mt-4">
       <EditForm slug={c.slug} defaults={defaults} photos={photos} />
+      <form action={deleteCase} className="mt-8 text-center">
+        <input type="hidden" name="slug" value={c.slug} />
+        <input type="hidden" name="back" value="1" />
+        <DeleteButton />
+      </form>
     </div>
   );
 }

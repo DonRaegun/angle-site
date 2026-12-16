@@ -30,27 +30,29 @@ export function PhotoPicker({ items, onChange, max, error, onError }: { items: P
     onChange([...items, ...next]);
     onError(unreadable ? "읽지 못한 사진이 있어요. 사진 파일인지 확인해 주세요." : (files?.length ?? 0) > room ? `사진은 ${max}장까지 올릴 수 있어요.` : "");
   }
-  const toFront = (i: number) => onChange([items[i], ...items.filter((_, j) => j !== i)]);
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...items];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    onChange(next);
+  };
+  const arrow = "min-h-12 rounded-lg border border-navy font-bold text-navy disabled:opacity-30";
 
   return (
     <div className="grid gap-3">
       {items.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-3 gap-2">
           {items.map((p, i) => (
-            <li key={p.key} className="grid gap-2 rounded-lg border border-line p-2">
+            <li key={p.key} className="grid content-start gap-1.5">
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.url} alt={`사진 ${i + 1}`} className="aspect-[4/3] w-full rounded object-cover" />
+                <img src={p.url} alt={`사진 ${i + 1}`} className={`aspect-square w-full rounded-lg object-cover ${i === 0 ? "outline-3 outline-navy" : ""}`} />
                 {i === 0 && <span className="absolute left-1 top-1 rounded bg-navy px-2 py-0.5 text-sm font-bold text-white">대표</span>}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {i > 0 ? (
-                  <button type="button" onClick={() => toFront(i)} className="min-h-12 rounded-lg border border-navy font-bold text-navy">대표로</button>
-                ) : (
-                  <span />
-                )}
-                <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="min-h-12 rounded-lg border border-accent font-bold text-accent">삭제</button>
+              <div className="grid grid-cols-2 gap-1">
+                <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className={arrow} aria-label={`사진 ${i + 1} 앞으로`}>←</button>
+                <button type="button" disabled={i === items.length - 1} onClick={() => move(i, 1)} className={arrow} aria-label={`사진 ${i + 1} 뒤로`}>→</button>
               </div>
+              <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="min-h-12 rounded-lg border border-accent font-bold text-accent">빼기</button>
             </li>
           ))}
         </ul>

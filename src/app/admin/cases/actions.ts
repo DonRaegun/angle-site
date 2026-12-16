@@ -59,5 +59,6 @@ export async function saveCase(slug: string, _: CaseState, formData: FormData): 
 
 export async function deleteCase(formData: FormData) {
   await removeCase(String(formData.get("slug") ?? ""));
+  if (formData.get("back")) redirect("/admin/cases"); // 수정 화면에서 지우면 목록으로
   refresh();
 }

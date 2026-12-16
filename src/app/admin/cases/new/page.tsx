@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "새 시공사례", robots: { index: 
 export default function NewCasePage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6"><div className="max-w-[720px]">
-      <Link href="/admin/cases" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 사례 목록</Link>
-      <h1 className="mt-1 text-[24px] font-extrabold">새 사례 올리기</h1>
+      <Link href="/admin/cases" className="inline-flex min-h-11 items-center font-bold text-navy underline">← 시공사진 목록</Link>
+      <h1 className="mt-1 text-[24px] font-extrabold">새 시공사진 올리기</h1>
       <Suspense fallback={<Skeleton />}>
         <Gate />
       </Suspense>
