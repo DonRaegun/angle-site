@@ -106,35 +106,42 @@ export function Header() {
         </button>
       </div>
 
-      {open && (
-        <nav id="mobile-menu" aria-label="모바일 메뉴" className="unfold border-t border-line bg-white lg:hidden">
-          <ul className="mx-auto max-w-[1200px] px-4 py-2 sm:px-6">
-            {navItems.map((item) => (
-              <li key={item.href} className="border-b border-line last:border-0">
-                <Link
-                  href={item.href}
-                  aria-current={current(item.href)}
-                  className="flex min-h-14 items-center justify-between text-[18px] font-bold aria-[current=page]:text-navy"
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                  <span aria-hidden="true" className="text-steel-300">
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {business.phone && (
-            <div className="border-t border-line bg-paper px-4 py-4 sm:px-6">
-              <a href={`tel:${business.phone}`} className="block">
-                <span className="block text-[15px] text-muted">전화 상담</span>
-                <span className="text-xl font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
-              </a>
-            </div>
-          )}
-        </nav>
-      )}
+      {/* 닫힐 때도 접히도록 늘 그려 두고, invisible 로 초점·화면 읽기에서 뺀다 */}
+      <nav
+        id="mobile-menu"
+        aria-label="모바일 메뉴"
+        className={`grid bg-white transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none lg:hidden ${open ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr] opacity-0"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="border-t border-line">
+            <ul className="mx-auto max-w-[1200px] px-4 py-2 sm:px-6">
+              {navItems.map((item) => (
+                <li key={item.href} className="border-b border-line last:border-0">
+                  <Link
+                    href={item.href}
+                    aria-current={current(item.href)}
+                    className="flex min-h-14 items-center justify-between text-[18px] font-bold aria-[current=page]:text-navy"
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                    <span aria-hidden="true" className="text-steel-300">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {business.phone && (
+              <div className="border-t border-line bg-paper px-4 py-4 sm:px-6">
+                <a href={`tel:${business.phone}`} className="block">
+                  <span className="block text-[15px] text-muted">전화 상담</span>
+                  <span className="text-xl font-extrabold tabular-nums text-navy">{business.phoneDisplay}</span>
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </nav>
     </header>
   );
 }

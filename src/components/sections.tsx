@@ -30,7 +30,7 @@ export async function ProductPicker() {
                   <ProductDrawing slug={p.slug} className="transition-transform duration-300 group-hover:scale-[1.02]" />
                 )}
               </div>
-              <p className="mt-2 text-base leading-snug font-bold text-ink max-sm:min-h-[2.75em] sm:mt-4 sm:text-lg">{k.what}</p>
+              <p className="mt-2 text-base leading-snug font-bold text-ink sm:mt-4 sm:text-lg">{k.what}</p>
               <div className="mt-1 flex items-baseline justify-between gap-2 sm:border-b sm:border-line sm:pb-3">
                 <span className="font-bold text-navy group-hover:underline sm:text-[17px]">{p.name}</span>
                 <span aria-hidden="true" className="font-bold text-navy">

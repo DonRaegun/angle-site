@@ -58,7 +58,7 @@ export function CaseGallery({ images }: { images: Img[] }) {
       >
         <div className="flex min-h-14 items-center justify-between px-4">
           <p aria-live="polite" className="font-bold tabular-nums">{many && `${now + 1} / ${images.length}`}</p>
-          <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 min-w-11 px-3 font-bold">
+          <button type="button" onClick={() => dialog.current?.close()} className="min-h-12 rounded border border-white/60 bg-white/15 px-5 text-lg font-bold">
             닫기
           </button>
         </div>
