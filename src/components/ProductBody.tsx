@@ -5,6 +5,10 @@ import { Container, Photo, SectionHead } from "./ui";
 import { ProductDrawing } from "./ProductDrawing";
 
 /** 제품 페이지 본문 (소개 · 사진 카드 구역 · 구조와 규격). 손님 화면과 관리자 미리보기가 같이 쓴다 */
+// 일부만 미확정인 설명은 미확정 문장을 빼고 보여 준다. 상담 안내는 표 아래 한 번만.
+const body = (text: string) =>
+  text.split(/(?<=\.)\s+/).filter((s) => !s.includes(TBD)).join(" ") || text.replace(TBD, CONSULT);
+
 export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "summary" | "features" | "image" | "zones" | "sections"> }) {
   const known = p.sections.filter((s) => s.body !== TBD);
   const unknown = p.sections.filter((s) => s.body === TBD);
@@ -71,7 +75,7 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
               {known.map((s) => (
                 <div key={s.title} className="grid border-b border-line sm:grid-cols-[14rem_1fr]">
                   <dt className="px-4 pt-4 font-bold text-navy sm:bg-paper sm:py-5">{s.title}</dt>
-                  <dd className="px-4 pt-1 pb-4 sm:px-6 sm:py-5">{s.body.replace(TBD, CONSULT)}</dd>
+                  <dd className="px-4 pt-1 pb-4 sm:px-6 sm:py-5">{body(s.body)}</dd>
                 </div>
               ))}
             </dl>

@@ -132,7 +132,7 @@ export const products: Product[] = [
       { title: "선반 단수", body: TBD },
       { title: "연결 구성", body: TBD },
       // 하중은 출처가 확인된 값만 게시한다 (REQUIREMENTS 4장 #1)
-      { title: "적재하중 정보", body: "적재하중은 제품 규격과 설치 조건에 따라 다르므로 상담 시 안내해 드립니다." },
+      { title: "적재하중 정보", body: "적재하중은 제품 규격과 설치 조건에 맞춰 정해 드립니다." },
       { title: "활용 사례", body: TBD },
     ],
   },
@@ -148,7 +148,7 @@ export const products: Product[] = [
       { title: "기둥 및 빔 구조", body: TBD },
       { title: "보강 구조", body: TBD },
       { title: "선반 규격", body: "가로 900·1200·1500·1800mm, 깊이 450·600·900mm, 높이 900~2400mm(300mm 단위) 중에서 골라 맞춰 드립니다." },
-      { title: "적재하중 정보", body: "적재하중은 제품 규격과 설치 조건에 따라 다르므로 상담 시 안내해 드립니다." },
+      { title: "적재하중 정보", body: "적재하중은 제품 규격과 설치 조건에 맞춰 정해 드립니다." },
       { title: "설치 환경", body: TBD },
       { title: "활용 사례", body: TBD },
     ],

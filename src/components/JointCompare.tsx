@@ -82,7 +82,7 @@ function Dim({
         x={lx}
         y={ly}
         textAnchor={anchor}
-        fill="#e1e6eb"
+        fill="#434d59"
         fontSize="4.2"
         className="text-[7.5px] lg:text-[4.2px]" // 휴대폰에서는 그림이 작아 글자를 키움
         fontWeight="600"
@@ -159,7 +159,7 @@ function Rack({ bolt }: { bolt: boolean }) {
         {/* 결합부 표시 점 + 오른쪽 카드까지 가는 지시선 (카드와 나란히 놓이는 넓은 화면만) */}
         <span
           aria-hidden="true"
-          className="absolute hidden h-px bg-white lg:block"
+          className="absolute hidden h-px bg-navy lg:block"
           style={{
             left: `${jx}%`,
             top: `${(jy / 150) * 100}%`,
@@ -168,7 +168,7 @@ function Rack({ bolt }: { bolt: boolean }) {
         />
         <span
           aria-hidden="true"
-          className="absolute hidden size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-navy-deep lg:block"
+          className="absolute hidden size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-white lg:block"
           style={{ left: `${jx}%`, top: `${(jy / 150) * 100}%` }}
         />
       </div>
@@ -181,7 +181,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
   return (
     <Link
       href={slide.href}
-      className="block rounded-[2px] border border-[#A9B3BE]/70 bg-navy-deep p-2.5 hover:border-white sm:p-[14px] lg:w-full lg:max-w-[300px]"
+      className="block rounded-[2px] border border-line bg-white p-2.5 hover:border-navy sm:p-[14px] lg:w-full lg:max-w-[300px]"
     >
       <span className="mb-2 block lg:hidden">
         <JointImage bolt={slide.bolt} />
@@ -191,7 +191,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
           <span className="text-[16px] font-bold sm:text-[18px] lg:text-[20px]">
             {slide.name}
           </span>
-          <span className="text-[14px] text-[#d3d9df]">| {slide.feature}</span>
+          <span className="text-[14px] text-muted">| {slide.feature}</span>
         </span>
         <span className="mt-3 hidden lg:block">
           <JointImage bolt={slide.bolt} />
@@ -199,7 +199,7 @@ function JointCard({ slide }: { slide: (typeof slides)[number] }) {
         <span className="mt-2 line-clamp-2 hidden break-keep text-base leading-[1.5] sm:block lg:mt-3">
           {slide.desc}
         </span>
-        <span className="mt-2 block text-[14px] text-[#d3d9df]">
+        <span className="mt-2 block text-[14px] text-muted">
           확대는 실제 사진 · 선반은 예시 이미지
         </span>
       </span>
@@ -227,7 +227,7 @@ function JointImage({ bolt }: { bolt: boolean }) {
 
 export function JointCompare() {
   return (
-    <section id="joint-compare" aria-labelledby="joint-compare-title" className="on-dark scroll-mt-20 bg-navy-deep text-white">
+    <section id="joint-compare" aria-labelledby="joint-compare-title" className="scroll-mt-20 bg-paper">
       <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-16">
         <h2 id="joint-compare-title" className="text-center text-[26px] font-extrabold break-keep lg:text-[32px]">조립 방식 비교</h2>
         <ul className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-8">

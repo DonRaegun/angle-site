@@ -296,3 +296,11 @@ test("3D: 너무 작은 치수에는 조정 안내 없이 최소값 안내만", 
   await width.fill("1230");
   await expect(page.getByText("조정했습니다")).toBeVisible();
 });
+
+test("제품 상세: 상담 안내 문구는 한 번만", async ({ page }) => {
+  for (const slug of ["assembly-angle", "boltless-angle", "light-rack", "heavy-rack"]) {
+    await page.goto(`/products/${slug}`);
+    const text = await page.locator("main").innerText();
+    expect(text.match(/상담 시 안내/g) ?? [], slug).toHaveLength(1);
+  }
+});
