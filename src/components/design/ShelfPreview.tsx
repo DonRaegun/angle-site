@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type PointerEvent, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { splitBays, drawingSize, PITCH, project, type Design } from "@/lib/design";
 import { hasBoard } from "@/content/products";
 import { type Dimensions, boardPaint, shelfLevels, boltlessScene, rackScene, assemblyScene, type PreviewBox, drawAssembly } from "./scene";
@@ -175,6 +175,13 @@ export function ShelfPreview({
 
   useEffect(() => () => cancelAnimationFrame(drag.current?.frame ?? 0), []);
 
+  // 휴대폰에서 그림을 크게 보는 창 (열 때만 그려 캔버스가 둘이 되지 않게)
+  const [big, setBig] = useState(false);
+  const bigDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (big) bigDialog.current?.showModal();
+  }, [big]);
+
   function startDrag(e: PointerEvent<SVGSVGElement>) {
     if (drag.current || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -220,50 +227,82 @@ export function ShelfPreview({
   ];
   const label = `가로 ${width}mm, 깊이 ${depth}mm, 높이 ${height}mm, ${tiers}단${bays > 1 ? `, ${bays}개 연결` : ""} 선반 그림${person ? ", 옆에 키 170cm 사람" : ""}`;
 
+  // 같은 그림을 화면 안과 크게 보기 창에 각각 그린다
+  const drawing = (cls: string) => (
+    <div className="relative">
+    {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} board={design.board} />}
+    <svg
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      // 휴대폰은 그림이 작아 글자만 1.4배
+      style={{ "--label": `${view.font * 1.4}px` } as React.CSSProperties}
+      className={cls}
+      role="img"
+      aria-label={label}
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+    >
+      {!solid && <SimpleShelf size={size} at={at} />}
+      {person && (
+        <g transform={`translate(${view.personX} ${feet})`}>
+          {/* 발밑 바닥선 */}
+          <line x1={-PERSON_HALF * 1.4} x2={PERSON_HALF * 1.4} stroke="#8a94a3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <g transform={`scale(1 ${Math.cos(PITCH)})`}>
+            <Person />
+          </g>
+          <text y={-PERSON * Math.cos(PITCH) - view.font * 0.5} fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle">170cm</text>
+        </g>
+      )}
+      <g fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle" paintOrder="stroke" stroke="#fff" strokeWidth={view.font * 0.25}>
+        {dims.map(({ key, text, p, dy }) => (
+          <text key={key} x={p.x} y={p.y + dy}>{text}</text>
+        ))}
+      </g>
+    </svg>
+    </div>
+  );
+
   return (
     <figure className="bg-steel-100 bg-blueprint p-3 max-lg:contents">
       {/* 휴대폰에서는 치수를 넣는 동안 그림만 위에 붙어 있고, 나머지 안내는 입력 아래로 간다 */}
       <div className="relative max-lg:order-first max-lg:bg-steel-100 max-lg:bg-blueprint max-lg:z-10 max-lg:[@media(min-height:500px)]:sticky max-lg:top-[65px]">
         {/* 캔버스는 그림(svg)과 같은 크기여야 사람·치수 글자가 맞는다. 아래 안내 줄은 이 칸 밖 */}
-        <div className="relative">
-        {solid && <AssemblyCanvas size={size} view={view} yaw={yaw} spec={design.angleSize} color={design.color} product={design.product} board={design.board} />}
-        <svg
-          viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
-          // 휴대폰은 그림이 작아 글자만 1.4배
-          style={{ "--label": `${view.font * 1.4}px` } as React.CSSProperties}
-          className="relative block h-[14rem] lg:h-[22rem] max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
-          role="img"
-          aria-label={label}
-          onPointerDown={startDrag}
-          onPointerMove={moveDrag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
-        >
-          {!solid && <SimpleShelf size={size} at={at} />}
-          {person && (
-            <g transform={`translate(${view.personX} ${feet})`}>
-              {/* 발밑 바닥선 */}
-              <line x1={-PERSON_HALF * 1.4} x2={PERSON_HALF * 1.4} stroke="#8a94a3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-              <g transform={`scale(1 ${Math.cos(PITCH)})`}>
-                <Person />
-              </g>
-              <text y={-PERSON * Math.cos(PITCH) - view.font * 0.5} fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle">170cm</text>
-            </g>
-          )}
-          <g fill="var(--color-navy)" fontSize={view.font} fontWeight="700" textAnchor="middle" paintOrder="stroke" stroke="#fff" strokeWidth={view.font * 0.25}>
-            {dims.map(({ key, text, p, dy }) => (
-              <text key={key} x={p.x} y={p.y + dy}>{text}</text>
-            ))}
-          </g>
-        </svg>
-        </div>
+        {drawing("relative block h-[14rem] lg:h-[22rem] max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing")}
         {/* 휴대폰: 돌려 보기 안내와 사람 비교를 그림과 함께 고정. 높이 h-11은 DesignTool의 빈 자리(16.75rem)와 맞춘 값 */}
         <div className="flex h-11 items-center justify-between gap-2 px-2 lg:hidden">
           <p className="min-w-0 text-[14px] leading-tight font-bold break-keep text-navy">좌우로 끌어 돌려 보세요</p>
-          <PersonButton person={person} setPerson={setPerson} className="shrink-0 px-3" />
+          <div className="flex shrink-0 gap-2">
+            <button type="button" onClick={() => setBig(true)} className="min-h-11 rounded border border-navy bg-white px-3 text-[14px] font-bold text-navy">
+              크게 보기
+            </button>
+            <PersonButton person={person} setPerson={setPerson} className="px-3" />
+          </div>
         </div>
       </div>
+      {big && (
+        <dialog
+          ref={bigDialog}
+          aria-label="선반 그림 크게 보기"
+          onClose={() => setBig(false)}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none bg-white p-0 open:flex open:flex-col"
+        >
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+            <p className="font-bold text-navy">{`가로 ${width} × 깊이 ${depth} × 높이 ${height}mm · ${tiers}단${bays > 1 ? ` · ${bays}개 연결` : ""}`}</p>
+            <button type="button" onClick={() => bigDialog.current?.close()} className="min-h-12 shrink-0 rounded border border-navy px-5 text-lg font-bold text-navy">
+              닫기
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 bg-steel-100 bg-blueprint [&>div]:h-full">
+            {drawing("relative block h-full max-lg:[&_text]:text-(length:--label) w-full cursor-grab touch-pan-y select-none active:cursor-grabbing")}
+          </div>
+          <div className="flex min-h-14 items-center justify-between gap-2 px-4">
+            <p className="text-[14px] font-bold text-navy">좌우로 끌어 돌려 보세요</p>
+            <PersonButton person={person} setPerson={setPerson} className="px-3" />
+          </div>
+        </dialog>
+      )}
       <PreviewNotes angle={angle} setAngle={setAngle} person={person} setPerson={setPerson} sample={sample} />
     </figure>
   );
