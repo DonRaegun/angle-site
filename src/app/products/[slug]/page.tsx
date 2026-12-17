@@ -56,11 +56,11 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
       <ProductBody p={p} />
 
-      <section className="on-dark bg-navy-deep text-white">
-        <Container className="flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
+      <section className="bg-paper">
+        <Container className="flex flex-col gap-4 py-7 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-12">
           <div>
-            <h2 className="text-[22px] font-extrabold lg:text-[26px]">원하는 크기를 먼저 그려 보세요</h2>
-            <p className="mt-2 text-steel-300">치수를 넣으면 선반 모양을 돌려 보고 그대로 견적을 문의할 수 있습니다.</p>
+            <h2 className="text-[20px] font-extrabold text-navy lg:text-[26px]">원하는 크기를 먼저 그려 보세요</h2>
+            <p className="mt-1 text-muted lg:mt-2">치수를 넣으면 선반 모양을 돌려 보고 그대로 견적을 문의할 수 있습니다.</p>
           </div>
           <ButtonLink href={`/design?product=${p.slug}`} variant="accent" className="px-8">
             치수 넣어 보기
@@ -76,7 +76,13 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               title={`${p.name} 시공사례`}
               action={<TextLink href={`/cases?product=${p.slug}`}>전체 보기</TextLink>}
             />
-            <CaseList items={related} />
+            {/* 휴대폰은 두 건만 (나머지는 '전체 보기'), 태블릿 이상은 세 건 */}
+            <div className="sm:hidden">
+              <CaseList items={related.slice(0, 2)} />
+            </div>
+            <div className="max-sm:hidden">
+              <CaseList items={related} />
+            </div>
           </Container>
         </section>
       )}
