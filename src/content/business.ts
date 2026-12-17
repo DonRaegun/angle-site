@@ -20,9 +20,9 @@ export const business = {
   // 카카오맵 JavaScript 키. 브라우저에 공개되는 키이며, 카카오에 등록한 도메인에서만 동작한다
   kakaoJsKey: "601b13d3b4d326ecf54de7ad9f255414",
   hours: [
-    { label: "평일", value: TBD },
-    { label: "토요일", value: TBD },
-    { label: "일요일·공휴일", value: TBD },
+    { label: "평일", value: "08:00 ~ 17:00" },
+    { label: "토요일", value: "08:00 ~ 12:00" },
+    { label: "일요일", value: "휴무" },
   ],
   ownerName: "공영우",
   bizRegNo: TBD,
