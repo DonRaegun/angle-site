@@ -497,7 +497,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
 }
 
 const input =
-  "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base text-ink placeholder:text-steel-300 focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
+  "block min-h-12 w-full rounded-[2px] border border-steel-300 bg-white px-3 text-base text-ink placeholder:text-[#667180] focus:border-navy focus:outline-2 focus:outline-navy/30 aria-[invalid=true]:border-accent";
 
 // 단계 번호는 CSS 카운터 — 숨긴 단계는 세지 않아 번호가 건너뛰지 않는다
 function Fieldset({ title, note, className = "", children }: { title: string; note?: ReactNode; className?: string; children: ReactNode }) {
