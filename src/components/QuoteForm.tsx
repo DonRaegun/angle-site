@@ -61,6 +61,14 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   const itemsOpen =
     Object.keys(values).some((k) => rowKey.test(k) && values[k]) || Object.keys(errors).some((k) => rowKey.test(k));
 
+  // 휴대폰에서는 '제품·크기·받는 방법·사진'을 한 줄로 접어 둔다(PC는 항상 펼침). 값이 있거나 오류가 있으면 펼친 채로
+  const moreKeys = ["receiveMode", "region", "floor", "elevator"];
+  const inMore = (k: string) => rowKey.test(k) || moreKeys.includes(k);
+  const moreErrors = Object.keys(errors).some(inMore);
+  const moreFilled = Object.keys(values).some((k) => inMore(k) && values[k]);
+  const [moreChoice, setMoreChoice] = useState<boolean | null>(null);
+  const moreOpen = moreErrors || (moreChoice ?? moreFilled);
+
   // 접수가 끝나면 설계 도구에 담아 둔 목록을 비운다
   useEffect(() => {
     if (state.status === "done") sessionStorage.removeItem(CART_KEY);
@@ -99,7 +107,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
   };
 
   return (
-    <form ref={formRef} action={submit} noValidate className="group/form grid gap-10 [counter-reset:step]">
+    <form ref={formRef} action={submit} noValidate className="group/form grid gap-8 lg:gap-10 [counter-reset:step]">
       {/* 스팸 봇용 숨김 칸 — 사람은 보지도 채우지도 않는다 */}
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label>
@@ -188,8 +196,38 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
         <div className="hidden group-has-[input[name=customerType][value=business]:checked]/form:block">
           <Choices name="place" groupId="place-biz" legend="설치 장소" options={bizPlaces} value={v("place")} />
         </div>
+        <Field label="자세한 내용 (선택)" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
+          <textarea
+            id="message"
+            name="message"
+            rows={4}
+            maxLength={2000}
+            defaultValue={v("message")}
+            placeholder={"예) 베란다에 백색 조립식앵글 선반\n가로 1200 × 깊이 450 × 높이 1800mm, 4단, 2세트\n아래 칸은 높게, 위는 낮게 해 주세요"}
+            className={`${input} py-3 placeholder:leading-relaxed`}
+          />
+        </Field>
       </Fieldset>
 
+      <div className="lg:hidden">
+        <button
+          type="button"
+          aria-expanded={moreOpen}
+          aria-controls="quote-more"
+          onClick={() => setMoreChoice(!moreOpen)}
+          className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 border border-navy px-4 text-left font-bold text-navy"
+        >
+          <span>
+            제품·크기를 알려 주시면 견적이 빨라요 <span className="font-normal text-muted">(선택)</span>
+          </span>
+          <span aria-hidden="true" className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}>
+            ▾
+          </span>
+        </button>
+        {!moreOpen && <p className="mt-2 text-base text-muted">제품·크기, 받는 방법, 사진은 비워 두셔도 전화로 상담해 드립니다.</p>}
+      </div>
+
+      <div id="quote-more" className={`grid gap-8 lg:gap-10 ${moreOpen ? "" : "max-lg:hidden"}`}>
       {/* 문의 유형이 '기타'면 제품·크기 단계를 숨긴다 (서버도 이때 크기를 무시) */}
       <Fieldset
         title="제품·크기"
@@ -345,12 +383,12 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
         </div>
       </Fieldset>
 
-      <Fieldset title="사진·추가 내용" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
+      <Fieldset title="사진" note="설치할 곳이나 원하는 모양 사진이 있으면 상담이 빠릅니다.">
         <div>
           <p className="mb-2 font-bold">
             사진 <span className="font-normal text-muted">(최대 {MAX_PHOTOS}장)</span>
           </p>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <ul className="grid grid-cols-5 gap-2">
             {photos.map((p, i) => (
               <li key={p.url} className="relative aspect-square">
                 {/* eslint-disable-next-line @next/next/no-img-element -- 업로드 전 미리보기(blob URL) */}
@@ -390,18 +428,8 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
           </ul>
           {photoNote && <p className="mt-2 text-[15px] font-bold text-accent">{photoNote}</p>}
         </div>
-        <Field label="문의 내용" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
-          <textarea
-            id="message"
-            name="message"
-            rows={5}
-            maxLength={2000}
-            defaultValue={v("message")}
-            placeholder={"예) 베란다에 백색 조립식앵글 선반\n가로 1200 × 깊이 450 × 높이 1800mm, 4단, 2세트\n아래 칸은 높게, 위는 낮게 해 주세요"}
-            className={`${input} py-3 placeholder:leading-relaxed`}
-          />
-        </Field>
       </Fieldset>
+      </div>
 
       <div className="grid gap-5 border-t-2 border-navy pt-8">
         <div className="bg-paper p-5 text-base">
