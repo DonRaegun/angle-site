@@ -91,7 +91,7 @@ export function HeroBanner() {
             철제 앵글·랙
           </h1>
           <p className="mt-5 break-keep text-[18px] leading-[1.6] font-medium text-[#f3f5f7] lg:text-[22px]">
-            가정·매장·창고
+            가정·매장·창고, 원하는 크기로
             <br />
             <b className="font-extrabold">맞춤 제작과 출장 설치</b>
           </p>
