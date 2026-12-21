@@ -95,9 +95,17 @@ test("하위 메뉴: 클릭한 메뉴는 닫히고 마우스·키보드로 펼�
   await expect(about).toBeFocused();
 });
 
+// 휴대폰·태블릿은 제품·크기·받는 방법·사진이 접혀 있다
+async function openQuoteMore(page: import("@playwright/test").Page) {
+  await page.waitForLoadState("networkidle");
+  const more = page.getByRole("button", { name: /제품·크기를 알려/ });
+  if (await more.isVisible()) await more.click();
+}
+
 test("견적 문의 양식: 필수 오류 표시, 올바르면 미연결 안내(전송했다고 하지 않음)", async ({ page }) => {
   await page.goto("/quote?type=custom");
   await expect(page.getByRole("radio", { name: "제작 견적" })).toBeChecked();
+  await openQuoteMore(page);
   // 설치 지역은 받는 방법에서 출장 설치를 골라야 보임
   await expect(page.getByLabel(/^설치 지역/)).toBeHidden();
   await page.getByRole("radiogroup", { name: /받는 방법/ }).getByRole("radio", { name: "출장 설치" }).check({ force: true });
@@ -268,7 +276,7 @@ test("제품 상세로 이동하고 뒤로가기로 돌아옴", async ({ page })
 
 test("견적 양식에 사진 첨부·삭제", async ({ page }) => {
   await page.goto("/quote");
-  await page.waitForLoadState("networkidle"); // 화면이 준비(hydration)되기 전 넣은 파일은 무시됨
+  await openQuoteMore(page); // 화면이 준비(hydration)되기 전 넣은 파일은 무시됨
   // 1×1 PNG
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   await page.locator('input[type="file"]').setInputFiles({ name: "space.png", mimeType: "image/png", buffer: png });
