@@ -46,3 +46,11 @@ next-env.d.ts
 
 # 리뷰용 화면 캡처 (커밋 안 함)
 /review/
+
+# 내부 메모 (로컬에만 보관)
+/docs/PROGRESS.md
+/docs/OWNER_ASK_NOW.md
+/docs/OWNER_QUESTIONS.md
+/docs/SITE_EVALUATION_*.md
+# 링크드인 게시 자료
+/linkedin/

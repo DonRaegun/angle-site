@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { business } from "@/content/business";
 import { paginate } from "@/content/cases";
 import { listQuotes } from "@/lib/admin";
 import { age, statuses, views, type Status } from "@/lib/adminStatus";
@@ -42,6 +43,10 @@ export async function Inbox({ params, selected }: { params: InboxParams; selecte
   const path = selected ? `/admin/${selected}` : "/admin";
   const count = (key: string) => all.filter((r) => views.find((v) => v.key === key)!.has(r.status)).length;
   const unread = count("new");
+  // 처리방침의 보유 기간: 자동 삭제가 없어 알려 준다. 완료(거래) 건은 법정 기간 보관이라 뺀다
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - Number(business.retentionMonths));
+  const expired = all.filter((r) => r.status !== "done" && new Date(r.created_at) < cutoff).length;
   const seg = (on: boolean) => `flex min-h-12 items-center justify-center gap-1 rounded-lg px-1 text-center text-[15px] font-bold ${on ? "bg-white text-navy shadow-sm" : "text-muted"}`;
   const other = !["open", "closed"].includes(view);
   return (
@@ -49,6 +54,7 @@ export async function Inbox({ params, selected }: { params: InboxParams; selecte
       <h2 className="text-[24px] font-extrabold">
         {unread > 0 ? <>안 읽은 문의가 <span className="text-accent">{unread}건</span> 있어요</> : "문의"}
       </h2>
+      {expired > 0 && <p className="mt-2 font-bold text-accent">보관 기간({business.retentionMonths}개월)이 지난 문의가 {expired}건 있습니다. 취소로 바꾼 뒤 삭제해 주세요.</p>}
       <nav aria-label="문의 상태" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-steel-100 p-1">
         <Link href={`${path}${inboxQuery({ q: params.q })}`} aria-current={view === "open" ? "page" : undefined} className={seg(view === "open")}>처리할 문의 {count("open")}</Link>
         <Link href={`${path}${inboxQuery({ view: "closed", q: params.q })}`} aria-current={view === "closed" ? "page" : undefined} className={seg(view === "closed")}>끝난 문의 {count("closed")}</Link>

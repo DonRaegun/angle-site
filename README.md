@@ -1,8 +1,19 @@
-# 앵글 전문업체 홈페이지 · 맞춤 설계 · 견적 관리 시스템
+# 대한앵글산업 홈페이지
 
-실제 운영 중인 철제 앵글 업체(조립식앵글·무볼트앵글·경량랙·중량랙)의 공식 홈페이지, 고객용 3D 맞춤 설계·견적 문의, 사업주용 견적·업체 관리 시스템.
+아버지가 운영하시는 철제 앵글·랙 맞춤 제작 업체의 홈페이지입니다. AI와 함께 만들고, 직접 써 보고, 고치며 운영하고 있습니다.
 
-**현재 단계: Phase 1(홈페이지 MVP) 구현 완료, 검토 대기.** 진행 상황은 [PROGRESS](docs/PROGRESS.md).
+**배포 사이트: https://daehan-angle.vercel.app**
+
+![홈 화면](docs/screenshots/home.png)
+
+## 주요 기능
+- 치수를 넣으면 선반을 3D로 미리 보고 견적 요청
+- 제품·용도별로 골라 보는 시공사례
+- 문의 확인, 시공사례·제품 사진 수정, 엑셀 내려받기를 하는 관리자 화면
+
+![치수를 넣어 3D로 보는 화면](docs/screenshots/design.png)
+
+사용 기술: Next.js, TypeScript, Supabase, Resend, Vercel
 
 ## 실행
 ```
@@ -45,8 +56,7 @@ DB 표·사진 저장소는 `supabase/migrations/0001_quote_requests.sql`을 Sup
 | [SECURITY](docs/SECURITY.md) | 보안·개인정보 |
 | [ROADMAP](docs/ROADMAP.md) | Phase별 범위·완료 기준 |
 | [TEST_PLAN](docs/TEST_PLAN.md) | 테스트 계획 |
-| [OWNER_QUESTIONS](docs/OWNER_QUESTIONS.md) | 사업주 확인 질문 |
-| [PROGRESS](docs/PROGRESS.md) · [DECISIONS](docs/DECISIONS.md) · [CHANGELOG](CHANGELOG.md) | 진행·결정·변경 기록 |
+| [DECISIONS](docs/DECISIONS.md) · [CHANGELOG](CHANGELOG.md) | 결정·변경 기록 |
 
 ## 데이터 원칙
 업체 정보·규격·하중·가격·시공 실적은 사업주 확인 전까지 `[미확정]`/임시로 표시하며, 공개 배포 전 자동 검사로 차단한다.

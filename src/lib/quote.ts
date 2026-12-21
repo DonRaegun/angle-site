@@ -30,7 +30,7 @@ export const customerTypes = [
   { value: "business", label: "사업체" },
 ] as const;
 
-// 고객 구분별 설치 장소 — 개인과 사업체에 서로 다른 선택지를 보여 준다
+// 설치 장소는 폼에서 뺐다. 아래 목록은 이전 접수분을 메일·엑셀에 표시할 때 쓴다
 export const homePlaces = [
   { value: "balcony", label: "베란다" },
   { value: "utility", label: "다용도실" },

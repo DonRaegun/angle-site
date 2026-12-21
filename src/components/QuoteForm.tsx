@@ -8,7 +8,7 @@ import { business } from "@/content/business";
 import { assemblyAngle, products, boards } from "@/content/products";
 import { CART_KEY, quoteHref, type Design } from "@/lib/design";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
-import { bizPlaces, customerTypes, elevators, formatPhone, homePlaces, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
+import { customerTypes, elevators, formatPhone, inquiryTypes, layouts, MAX_ITEMS, receiveModes } from "@/lib/quote";
 
 const MAX_PHOTOS = 5;
 const initial: QuoteState = { status: "idle" };
@@ -189,13 +189,6 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
           value={v("inquiryType")}
           error={errors.inquiryType}
         />
-        {/* 설치 장소: 개인은 집 안 공간, 사업체는 사업장 종류 */}
-        <div className="group-has-[input[name=customerType][value=business]:checked]/form:hidden">
-          <Choices name="place" groupId="place-home" legend="설치 장소" options={homePlaces} value={v("place")} />
-        </div>
-        <div className="hidden group-has-[input[name=customerType][value=business]:checked]/form:block">
-          <Choices name="place" groupId="place-biz" legend="설치 장소" options={bizPlaces} value={v("place")} />
-        </div>
         <Field label="자세한 내용 (선택)" hint="보관할 물건, 원하는 단 간격 등 자유롭게 적어 주세요" id="message">
           <textarea
             id="message"
@@ -445,7 +438,7 @@ export function QuoteForm({ prefill = {} }: { prefill?: Record<string, string> }
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-navy">수집 항목·동의 안내 보기</summary>
             <dl className="grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-muted">
               <dt className="font-bold text-ink">수집 항목</dt>
-              <dd>이름, 연락처, 업체명·이메일, 설치 장소·지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
+              <dd>이름, 연락처, 업체명·이메일, 설치 지역·층수, 제품·치수, 희망 납기, 문의 내용, 첨부 사진</dd>
               <dt className="font-bold text-ink">동의 안내</dt>
               <dd>동의하지 않으셔도 되지만, 이 경우 온라인 문의는 접수할 수 없습니다. 전화로 문의해 주세요.</dd>
             </dl>
@@ -558,7 +551,6 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
 /** 버튼처럼 보이는 라디오 묶음 */
 function Choices({
   name,
-  groupId = name,
   legend,
   options,
   value,
@@ -568,8 +560,6 @@ function Choices({
   hideLegend,
 }: {
   name: string;
-  /** 같은 name을 두 묶음이 나눠 쓸 때 id가 겹치지 않게 */
-  groupId?: string;
   legend: string;
   options: readonly { value: string; label: string }[];
   value: string;
@@ -581,11 +571,11 @@ function Choices({
   return (
     <div
       role="radiogroup"
-      aria-labelledby={`${groupId}-label`}
+      aria-labelledby={`${name}-label`}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? `${groupId}-error` : undefined}
+      aria-describedby={error ? `${name}-error` : undefined}
     >
-      <p id={`${groupId}-label`} className={hideLegend ? "sr-only" : "mb-1.5 font-bold"}>
+      <p id={`${name}-label`} className={hideLegend ? "sr-only" : "mb-1.5 font-bold"}>
         {legend}
         {required && <span className="ml-1 text-accent">(필수)</span>}
       </p>
@@ -606,7 +596,7 @@ function Choices({
           </label>
         ))}
       </div>
-      <ErrorText id={groupId} error={error} />
+      <ErrorText id={name} error={error} />
     </div>
   );
 }
