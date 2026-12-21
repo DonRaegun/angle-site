@@ -4,7 +4,7 @@ import { navItems } from "./nav";
 
 export function Footer() {
   const map = mapUrl();
-  const hours = business.hours.filter((h) => !isTBD(h.value)).map((h) => `${h.label} ${h.value}`).join(" · ");
+  const hours = business.hours.filter((h) => !isTBD(h.value));
   return (
     <footer className="on-dark bg-navy-deep text-steel-200">
       <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-7 text-base leading-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr] lg:gap-10 lg:py-16">
@@ -16,7 +16,19 @@ export function Footer() {
               {business.phoneDisplay}
             </a>
           )}
-          {hours && <p className="mt-1">영업시간 {hours}</p>}
+          {hours.length > 0 && (
+            <div className="mt-2 tabular-nums">
+              <p className="font-bold text-white">영업시간</p>
+              <ul>
+                {hours.map((h) => (
+                  <li key={h.label}>
+                    <span className="mr-3 inline-block min-w-14">{h.label}</span>
+                    {h.value}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {business.email && (
             <a href={`mailto:${business.email}`} className="block break-all py-2 hover:text-white">
               {business.email}
