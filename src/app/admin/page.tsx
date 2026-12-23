@@ -21,7 +21,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 async function Content({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   const sp = await searchParams;
   if (!(await isAdmin())) {
-    if (!adminConfigured()) return <p className="mt-6">관리 화면 설정이 필요합니다.</p>;
+    if (!adminConfigured()) return <p className="mx-auto mt-6 max-w-[1152px]">관리 화면 설정이 필요합니다.</p>;
     return <LoginForm wrong={Boolean(sp.wrong)} />;
   }
   return (

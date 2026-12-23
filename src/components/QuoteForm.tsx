@@ -25,10 +25,12 @@ function cartPrefill(raw: string) {
   }
 }
 
-/** 주소의 ?type=, ?product=, 치수 값(설계 도구)으로 첫 번째 제품 줄을 미리 채운다 */
+/** 주소의 ?type=, ?product=, 치수 값(설계 도구)으로 첫 번째 제품 줄을, ?case=(시공사례 이름)로 자세한 내용을 미리 채운다 */
 export function QuoteFormFromParams() {
   const params = useSearchParams();
   const prefill: Record<string, string> = { inquiryType: params.get("type") ?? "" };
+  const seen = params.get("case");
+  if (seen) prefill.message = `시공사례 '${seen.slice(0, 100)}'처럼 제작하고 싶습니다.\n`;
   for (let i = 0; i < MAX_ITEMS; i++) {
     for (const k of ["product", "layout", "bays", "width", "depth", "height", "tiers", "quantity", "angleSize", "color", "board"]) {
       // 번호 없는 ?product= 는 첫 번째 줄

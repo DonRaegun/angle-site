@@ -5,7 +5,7 @@ export function ShelfDrawing({ className = "" }: { className?: string }) {
     <div className={`mx-auto w-full ${className}`}>
       <svg
         viewBox="0 0 400 480"
-        className="w-full text-steel-600"
+        className="w-full overflow-visible text-steel-600"
         fill="none"
         stroke="currentColor"
         aria-hidden="true"

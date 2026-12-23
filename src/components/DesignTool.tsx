@@ -159,7 +159,7 @@ export function DesignTool({ initialProduct = "" }: { initialProduct?: string })
           </label>
         )}
         <div role="group" aria-label="치수 단위" className="flex items-center gap-2">
-          <span className="font-bold">단위</span>
+          <span className="mr-auto font-bold">크기</span>
           {(["mm", "cm"] as const).map((u) => (
             <button
               key={u}

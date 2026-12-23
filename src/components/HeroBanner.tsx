@@ -1,6 +1,7 @@
 "use client";
 
 // 첫 배너: 시공사진 3장. 좁은 화면은 사진 아래가 남색으로 녹아들고 글이 살짝 겹침, 넓은 화면은 사진을 화면 가득 깔고 왼쪽에 글.
+// 넓은 화면에서는 4:3 사진의 위아래가 절반쯤 잘리므로 사진마다 보일 높이(position)를 정해 둔다. PC는 글 뒤만 어둡게.
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { business } from "@/content/business";
@@ -41,10 +42,11 @@ export function HeroBanner() {
             height={900}
             loading={i === 0 ? "eager" : "lazy"}
             aria-hidden={i !== index}
+            style={{ objectPosition: p.position }}
             className={`absolute inset-0 h-full w-full object-cover transition-[opacity,visibility] duration-700 motion-reduce:transition-none ${i === index ? "" : "invisible opacity-0"}`}
           />
         ))}
-        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-navy-deep/80 via-navy-deep/50 via-40% to-transparent to-70% md:block" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-navy-deep/80 via-navy-deep/50 via-40% to-transparent to-70% md:block lg:from-navy-deep/86 lg:via-navy-deep/74 lg:via-34% lg:to-58%" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[320px] bg-linear-to-b from-transparent via-navy-deep/45 to-navy-deep md:hidden" />
         <div
           role="group"

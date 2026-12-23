@@ -30,7 +30,8 @@ export async function ProductPicker() {
                   <ProductDrawing slug={p.slug} className="transition-transform duration-300 group-hover:scale-[1.02]" />
                 )}
               </div>
-              <p className="mt-2 text-base leading-snug font-bold text-ink sm:mt-4 sm:text-lg">{k.what}</p>
+              {/* 휴대폰은 두 칸씩 놓여 한 칸만 두 줄로 넘어가면 제품 이름 줄이 어긋나므로 두 줄 높이를 잡아 둔다 */}
+              <p className="mt-2 text-base leading-snug font-bold text-ink max-sm:min-h-[2.75em] sm:mt-4 sm:text-lg">{k.what}</p>
               <div className="mt-1 flex items-baseline justify-between gap-2 sm:border-b sm:border-line sm:pb-3">
                 <span className="font-bold text-navy group-hover:underline sm:text-[17px]">{p.name}</span>
                 <span aria-hidden="true" className="font-bold text-navy">
@@ -72,8 +73,9 @@ export async function ProductCatalog({ headingLevel = "h3" }: { headingLevel?: "
               <p className="mt-2 text-muted max-sm:hidden">{p.summary}</p>
               <ul className="mt-4 mb-4 hidden gap-1 text-base font-bold text-ink sm:grid">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-[2px] w-3 bg-navy" />
+                  <li key={f} className="flex items-start gap-2">
+                    {/* 두 줄로 넘어가도 표시가 첫 줄 가운데에 오게 */}
+                    <span aria-hidden="true" className="mt-[0.7em] h-[2px] w-3 shrink-0 bg-navy" />
                     {f}
                   </li>
                 ))}

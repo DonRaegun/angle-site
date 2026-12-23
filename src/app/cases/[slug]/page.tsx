@@ -37,6 +37,9 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
     .sort((a, b) => Number(b.product === c.product && !!c.product) - Number(a.product === c.product && !!c.product))
     .slice(0, 3);
 
+  // 어떤 사례를 보고 온 문의인지 알 수 있게 사례 이름을 견적서로 넘긴다
+  const quote = new URLSearchParams({ type: "custom", ...(c.product && { product: c.product }), case: c.title });
+
   return (
     <Container className="py-10 lg:py-14">
       <Eyebrow>
@@ -52,7 +55,6 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
         <div className="grid gap-4">
-          {/* 사진 한 장은 원본 열기, 여러 장은 전체 화면에서 옆으로 넘겨 보기 */}
           <CaseGallery images={c.images} />
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -91,7 +93,7 @@ export default async function CasePage(props: PageProps<"/cases/[slug]">) {
               <p className="mt-2 text-muted">{c.work}</p>
             </div>
           )}
-          <ButtonLink href={c.product ? `/quote?type=custom&product=${c.product}` : "/quote?type=custom"} variant="accent" className="mt-8 w-full">
+          <ButtonLink href={`/quote?${quote}`} variant="accent" className="mt-8 w-full">
             비슷한 제작 견적 문의
           </ButtonLink>
           <TextLink href="/cases" className="mt-3">

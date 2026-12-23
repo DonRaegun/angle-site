@@ -23,8 +23,8 @@ export function ProductBody({ p }: { p: Pick<SiteProduct, "slug" | "name" | "sum
             <p className="mt-4 text-[17px] text-muted lg:text-lg">{p.summary}</p>
             <ul className="mt-6 grid gap-2 border-t border-line pt-6 font-bold">
               {p.features.map((f) => (
-                <li key={f} className="flex items-center gap-3">
-                  <span aria-hidden="true" className="h-[2px] w-4 bg-navy" />
+                <li key={f} className="flex items-start gap-3">
+                  <span aria-hidden="true" className="mt-[0.7em] h-[2px] w-4 shrink-0 bg-navy" />
                   {f}
                 </li>
               ))}

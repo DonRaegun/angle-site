@@ -161,6 +161,14 @@ test("제품 상세의 견적 문의는 그 제품을 선택한 견적서로", a
   await expect(page.locator('a:visible[href="/quote?type=custom&product=assembly-angle"]').first()).toBeVisible();
 });
 
+test("시공사례의 견적 문의는 어떤 사례인지 문의 내용에 적힌 견적서로", async ({ page }) => {
+  await page.goto("/cases/light-rack-office");
+  const title = (await page.locator("h1").innerText()).trim();
+  await page.getByRole("link", { name: "비슷한 제작 견적 문의" }).click();
+  await expect(page.getByLabel(/^자세한 내용/)).toHaveValue(new RegExp(title));
+  await expect(page.locator('select[name="product.0"]')).toHaveValue("light-rack");
+});
+
 test("홈에서 올릴 물건으로 제품 고르기, 제품 목록", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "무엇을 보관하실 건가요?" })).toBeVisible();
